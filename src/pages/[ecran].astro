@@ -1,0 +1,52 @@
+---
+/**
+ * Les deux écrans que la coquille est seule à avoir : l'accueil, à `/accueil`,
+ * et la présentation rejouée, à `/bienvenue`.
+ *
+ * Ils n'existent que dans le build « app » : hors de la coquille,
+ * `getStaticPaths` ne rend rien et les pages ne sont pas construites. C'est ce
+ * qui laisse `index.astro`, la page d'accueil du site, intacte au dernier
+ * octet : la coquille ouvre sur `/accueil`, et son routeur y ramène aussi `/`.
+ *
+ * Une route dynamique, c'est le seul moyen qu'Astro donne de construire une
+ * page sous condition, et deux routes d'un seul segment se disputeraient dans
+ * le serveur de développement : d'où un fichier pour les deux. La présentation
+ * se montre aussi sur `/accueil`, une fois, avant tout (`Bienvenue.tsx`). Chaque
+ * onglet est sa propre webview : rejouée depuis les Réglages, elle est une page
+ * à part, dans l'onglet où l'on est, qui se ferme en revenant en arrière.
+ */
+import Base from '../layouts/Base.astro';
+import AccueilApp from '../components/AccueilApp.tsx';
+import Bienvenue from '../components/Bienvenue.tsx';
+import { POUR_APP } from '../lib/cible';
+import { questionsPubliees } from '../lib/banque';
+import { questionDEssai } from '../lib/bienvenue';
+import { leconsDuParcours } from '../lib/parcours';
+
+export function getStaticPaths() {
+  return POUR_APP ? [{ params: { ecran: 'accueil' } }, { params: { ecran: 'bienvenue' } }] : [];
+}
+
+const { ecran } = Astro.params;
+const questions = await questionsPubliees();
+// La question de l'étape 3 de la présentation : la banque affichable, typographie comprise.
+const essai = questionDEssai(questions);
+// Les mêmes leçons que le plan du cours, avec le titre de leur chapitre.
+const lecons = leconsDuParcours().map((l) => ({
+  code: l.notion.code,
+  nom: l.notion.nom,
+  chemin: l.chemin,
+  chapitre: l.cours.titre,
+}));
+---
+
+{ecran === 'bienvenue' ? (
+  <Base titre="Présentation de l’app" description="Ce que fait l’app, en cinq étapes." indexable={false}>
+    <Bienvenue client:only="react" question={essai} lecons={lecons} nbQuestions={questions.length} rejoue />
+  </Base>
+) : (
+  <Base titre="Accueil" description="Où tu en es, et quoi faire maintenant." indexable={false}>
+    <Bienvenue client:only="react" question={essai} lecons={lecons} nbQuestions={questions.length} />
+    <AccueilApp client:only="react" lecons={lecons} ids={questions.map((q) => q.id)} />
+  </Base>
+)}

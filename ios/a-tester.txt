@@ -1,30 +1,22 @@
-Examen blanc : une voie courte sur l’écran de départ.
+Présentation de l’app : cinq étapes au premier lancement, rejouable depuis les Réglages.
 
-Écran de départ de l’examen
-• Ouvre l’onglet Examen. Sous la liste des règles, une ligne dit « Pour te situer vite : dix questions mêlées, sans chrono. » Le bouton jaune « Commencer l’examen » reste le seul bouton de l’écran.
-• Touche « Dix questions mêlées » : une série de dix questions de thèmes différents s’ouvre, sans chrono, avec la correction après chaque réponse. À la fin, « Encore 10 » en tire dix autres.
-• Quitte la série en route, puis reviens sur l’onglet Examen : l’examen n’a pas bougé.
-• Quitte un examen en cours, reviens sur l’écran de départ : la ligne n’y est pas, seuls « Reprendre » et « Commencer un nouvel examen » restent.
-• Vérifie en taille de texte maximale (Dynamic Type) que la ligne ne chevauche rien et que le bouton collant reste visible.
+Premier lancement (app vierge, ou une mise à jour : tout le monde la voit une fois)
+• Au lancement, la présentation couvre l’écran, la barre d’onglets est cachée. Points en haut à gauche, « Passer » en haut à droite, un seul bouton jaune en bas.
+• Étape 1 : titre, trois lignes (cours en leçons courtes, « Plus de 600 questions », examen blanc du jour J) et « Gratuit, sans compte, sans publicité, hors ligne ». « Découvrir » passe à la suite.
+• Balaie horizontalement : chaque étape s’aimante, le point suit. Le bouton jaune fait la même chose.
+• Étape 2 : trois chapitres du cours. Le deuxième se remplit (rail puis disque coché) en boucle. Réglages > Accessibilité > Réduire les animations : plus rien ne bouge, l’état final reste.
+• Étape 3 : une vraie question avec son schéma. « Valider » grisé tant que rien n’est coché. Coche A et B, valide : feuille verte « ✓ Juste », explication, « Source » qui se déplie. Refais avec une mauvaise réponse : feuille rouge « ✕ Faux ». Cette réponse ne doit rien changer dans Ta fiche ni dans « À revoir ».
+• Étape 4 : l’en-tête de l’épreuve (✕, « 12 / 40 », chrono qui décompte) puis « 36 / 40 », « Reçu » et le pavillon Q, en boucle.
+• Étape 5 : « Quand passes-tu l’épreuve ? ». Pose une date : l’app demande l’autorisation des notifications. Réglages > Ton épreuve affiche la même date. « Je ne sais pas encore » ne pose rien.
+• Bouton final : « Commencer la première leçon » si aucune leçon n’est faite (avec « Aller à l’accueil » dessous), « C’est parti » sinon. La barre d’onglets revient.
+• Quitte l’app, relance : la présentation ne revient pas.
 
-Fin d’un cours : l’entraînement du thème est proposé.
+Rejouer
+• Fiche > Réglages > « Revoir la présentation » : les cinq étapes s’ouvrent dans une page à part. « Passer » ou la dernière étape ramène aux Réglages, sans toucher à la date déjà posée.
 
-Leçons
-• Ouvre la dernière leçon d’un cours (par exemple « Pictogrammes », dixième leçon de « Lire le balisage »), va jusqu’au bout et finis la vérification.
-• L’écran de fin dit « C’était la dernière leçon de … ». Le bouton jaune est « Cours suivant : … ». Dessous, « À relire la veille », puis « S’entraîner sur le thème » (les questions du thème entier). Pas de « S’entraîner sur cette notion » à cet endroit.
-• Touche « S’entraîner sur le thème » : l’entraînement du thème s’ouvre.
-• Une leçon qui n’est pas la dernière d’un cours ne propose pas « S’entraîner sur le thème », mais « S’entraîner sur cette notion ».
-• Vérifie en taille de texte maximale (Dynamic Type) que le bouton collant du bas ne cache pas les autres.
-
-Changement d’écran : plus de pages superposées ni de saut au retour.
-
-Aller d’un écran à l’autre
-• Onglet Cours, touche un chapitre, puis une leçon. L’ancien écran disparaît d’un coup et le nouveau apparaît en fondu court. À aucun moment on ne doit voir les deux écrans mêlés, textes les uns sur les autres. Avant, l’ancien restait visible sous le nouveau pendant tout le fondu.
-• Fais-le en mode clair et en mode sombre : le nouvel écran apparaît progressivement, sans rester blanc une fraction de seconde puis surgir.
-
-Revenir en arrière
-• Dans un chapitre, descends assez bas dans la liste des leçons, ouvre une leçon, puis reviens en glissant depuis le bord gauche. Tu retrouves la liste exactement où tu l’avais laissée, sans glissade ni décalage, et sans second fondu après le geste.
-• Même chose depuis l’Accueil et depuis Ta fiche : descends, ouvre un lien, reviens en glissant. La page reprend à la même hauteur (avant, elle retombait en haut).
-• Pendant que la page revient, pose le doigt et fais défiler : rien ne doit te reprendre la main.
-• Dans une leçon, retouche l’icône de l’onglet Cours : tu reviens à la liste des cours, déjà en haut, d’un coup. Avant, la liste revenait plus bas puis remontait en glissant.
-• Vérifie aussi sur iPad, en portrait et en paysage.
+Mise en page
+• iPhone SE et iPad : colonne centrée, rien ne déborde, le champ de date reste dans l’écran.
+• Taille de texte maximale (Dynamic Type) : le corps de chaque étape défile, le bouton jaune reste visible.
+• VoiceOver : chaque étape est lue « Étape n sur 5 », le focus passe au titre, les démos animées sont muettes et le texte dit la même chose.
+• Mac : flèches gauche et droite changent d’étape, Échap passe, Entrée fait ce que fait le bouton jaune (sauf dans le champ de date).
+• Mode sombre : fond sombre, aucun texte illisible, feuille verte et rouge lisibles.

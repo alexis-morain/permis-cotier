@@ -34,10 +34,17 @@ describe('les réglages de l’app', () => {
       'Ton rythme',
       'Toi',
       'Sons',
+      'Présentation',
       'Cette version',
       'Ce que l’app sait de toi',
       'Licences',
     ]);
+  });
+
+  it('propose de revoir la présentation, une page de l’app à part', () => {
+    rendre();
+    const lien = screen.getByRole('link', { name: 'Revoir la présentation' });
+    expect(lien.getAttribute('href')).toBe('/bienvenue');
   });
 
   it('n’offre aucun réglage d’apparence', () => {

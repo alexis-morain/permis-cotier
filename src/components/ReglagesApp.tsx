@@ -151,6 +151,20 @@ export default function ReglagesApp({ version, total }: Props) {
         </ul>
       </section>
 
+      {/* La présentation du premier lancement, rejouée : une page de l'app à
+          part (`/bienvenue`), dans l'onglet où l'on est. */}
+      <section aria-labelledby="reglages-presentation">
+        <h2 id="reglages-presentation" className="reglagesApp__titre">Présentation</h2>
+        <ul className="cellules">
+          <li>
+            <a className="cellules__ligne" href="/bienvenue">
+              <span>Revoir la présentation</span>
+              <span className="cellules__chevron" aria-hidden="true">›</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
       <section aria-labelledby="reglages-version">
         <h2 id="reglages-version" className="reglagesApp__titre">Cette version</h2>
         <ul className="cellules">

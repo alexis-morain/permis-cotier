@@ -863,7 +863,7 @@ mise à jour, daté de ce jour.
   Entraînement, Fiche `/profil`. Teinte de l'onglet courant (`Accent.colorset`,
   l'encre de la page depuis la page calme : `#37352f` en clair, `#e6e5e3` en sombre). Retoucher l'onglet courant ramène à sa racine puis
   en haut. Portrait seul, `arm64`, région `fr`.
-- **`/accueil`** est un écran construit pour l'app seule (`src/pages/[accueil].astro`,
+- **`/accueil`** est un écran construit pour l'app seule (`src/pages/[ecran].astro`,
   route dynamique dont `getStaticPaths` ne rend rien sur le site) : reprendre la
   leçon, questions à revoir, dernier examen, compte à rebours. `RouteurDuSite`
   y ramène aussi `/`. `index.astro`, la page d'accueil du site, n'a pas bougé.
