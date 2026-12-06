@@ -91,6 +91,8 @@
   flex-direction: column;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+  /* L'ombre de la feuille du verdict débordait sur l'étape voisine. */
+  overflow: hidden;
 }
 
 /* Le corps défile si le texte grandit (Dynamic Type) ; le pied ne bouge pas.
