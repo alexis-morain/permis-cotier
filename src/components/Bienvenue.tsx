@@ -93,11 +93,16 @@ export default function Bienvenue({ question, lecons, nbQuestions, rejoue = fals
     else evenement('bienvenue-fini', { date: charger().dateExamen ? 'oui' : 'non' });
   }
 
-  function fermer(genre: 'passe' | 'fini', versLAccueil = false) {
+  /** Ferme l'îlot sans naviguer : au retour sur l'accueil, rien ne le couvre plus. */
+  function refermer(genre: 'passe' | 'fini') {
     conclure(genre);
     setOuverte(false);
     // L'accueil de dessous a lu la progression avant la date qu'on vient de poser.
     window.dispatchEvent(new Event(PROGRESSION_CHANGEE));
+  }
+
+  function fermer(genre: 'passe' | 'fini', versLAccueil = false) {
+    refermer(genre);
     if (!rejoue) return;
     // Rejouée, la présentation est sa propre page : on rend l'écran d'avant.
     if (history.length > 1) history.back();
@@ -261,7 +266,7 @@ export default function Bienvenue({ question, lecons, nbQuestions, rejoue = fals
                 className="bouton bouton--principal bienvenue__principal"
                 href={suite.chemin}
                 data-principal
-                onClick={() => conclure('fini')}
+                onClick={() => refermer('fini')}
               >
                 Commencer la première leçon
               </a>

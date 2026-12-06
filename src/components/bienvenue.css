@@ -35,18 +35,26 @@
   justify-content: space-between;
   min-height: 2.75rem;
   margin-top: calc(env(safe-area-inset-top) + 0.5rem);
+  /* Alignés sur la colonne du corps : sur iPad, ni points ni « Passer » au bord de l'écran. */
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+  box-sizing: border-box;
   padding-inline: calc(16px + env(safe-area-inset-left)) calc(16px + env(safe-area-inset-right));
 }
 .bienvenue__points {
   display: flex;
-  gap: 0.5rem;
+  flex: 0 0 auto;
+  /* En pixels : décoratifs (le titre dit l'étape), ils ne grandissent pas avec
+     Dynamic Type et laissent la place à « Passer ». */
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .bienvenue__point {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 8px;
+  height: 8px;
   max-width: none;
   border-radius: 999px;
   background: var(--filet-fort);
@@ -64,6 +72,7 @@
   color: var(--texte-doux);
   font: inherit;
   font-weight: 600;
+  white-space: nowrap;
 }
 .bienvenue__passer:active { color: var(--texte); }
 
@@ -117,6 +126,8 @@
   line-height: 1.12;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  /* L'app coupe les mots du texte courant ; un titre se coupe entre les mots. */
+  hyphens: manual;
 }
 /* Le focus passe au titre à chaque étape : pas d'anneau sur un titre. */
 .bienvenue__titre:focus { outline: none; }
@@ -172,6 +183,7 @@
 }
 .bienvenue__ligne {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.875rem;
   max-width: none;
@@ -185,7 +197,9 @@
   border-radius: var(--rayon);
   background: var(--fond-2);
 }
-.bienvenue__ligne-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+/* Le texte veut dix fois sa taille de corps : au plus grand Dynamic Type, il
+   passe sous l'icône au lieu de casser ses mots lettre à lettre. */
+.bienvenue__ligne-texte { flex: 1 1 10rem; min-width: 0; overflow-wrap: break-word; }
 .bienvenue__sous {
   display: block;
   color: var(--texte-doux);

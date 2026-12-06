@@ -6,6 +6,7 @@ import type { QuestionAffichable } from '../lib/affichable';
 import type { LeconAccueil } from '../lib/accueil';
 import { CLE_BIENVENUE } from '../lib/bienvenue';
 import { CLE_STOCKAGE, EVENEMENT_DATE_EXAMEN, charger, etatInitial, sauvegarder, terminerLecon } from '../lib/progression';
+import { PROGRESSION_CHANGEE } from '../lib/vivant';
 
 // L'écran n'existe que dans la coquille : les composants du jeu qu'il emprunte
 // (`Sources`) le savent par `POUR_APP`.
@@ -323,6 +324,19 @@ describe('l’étape 5, les erreurs et la date', () => {
     fireEvent.click(lien);
     expect(natif.modeConcentration).toHaveBeenLastCalledWith(false);
     expect(localStorage.getItem(CLE_BIENVENUE)).not.toBeNull();
+  });
+
+  it('se ferme en partant vers la leçon, et l’accueil relit la date posée', () => {
+    // Au retour sur l'accueil, la présentation ne doit plus couvrir l'écran.
+    const relue = vi.fn();
+    window.addEventListener(PROGRESSION_CHANGEE, relue);
+    jusquALaFin();
+    const lien = principal();
+    lien.addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(lien);
+    window.removeEventListener(PROGRESSION_CHANGEE, relue);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(relue).toHaveBeenCalled();
   });
 });
 
