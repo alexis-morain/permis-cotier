@@ -5,8 +5,8 @@ Premier lancement (app vierge, ou une mise à jour : tout le monde la voit une f
 • Étape 1 : titre, trois lignes (cours en leçons courtes, « Plus de 600 questions », examen blanc du jour J) et « Gratuit, sans compte, sans publicité, hors ligne ». « Découvrir » passe à la suite.
 • Balaie horizontalement : chaque étape s’aimante, le point suit. Le bouton jaune fait la même chose.
 • Étape 2 : trois chapitres du cours. Le deuxième se remplit (rail puis disque coché) en boucle. Réglages > Accessibilité > Réduire les animations : plus rien ne bouge, l’état final reste.
-• Étape 3 : une vraie question avec son schéma. « Valider » grisé tant que rien n’est coché. Coche A et B, valide : feuille verte « ✓ Juste », explication, « Source » qui se déplie. Refais avec une mauvaise réponse : feuille rouge « ✕ Faux ». Cette réponse ne doit rien changer dans Ta fiche ni dans « À revoir ».
-• Étape 4 : l’en-tête de l’épreuve (✕, « 12 / 40 », chrono qui décompte) puis « 36 / 40 », « Reçu » et le pavillon Q, en boucle.
+• Étape 3 : une vraie question avec son schéma. « Valider » grisé tant que rien n’est coché. Coche A et B, valide : feuille verte « Juste » précédé d’une coche, explication, « Source » qui se déplie. Refais avec une mauvaise réponse : feuille rouge « Faux » précédé d’une croix. Cette réponse ne doit rien changer dans Ta fiche ni dans « À revoir ».
+• Étape 4 : l’en-tête de l’épreuve (la croix, « 12 / 40 », chrono qui décompte) puis « 36 / 40 », « Reçu » et le pavillon Q, en boucle.
 • Étape 5 : « Quand passes-tu l’épreuve ? ». Pose une date : l’app demande l’autorisation des notifications. Réglages > Ton épreuve affiche la même date. « Je ne sais pas encore » ne pose rien.
 • Bouton final : « Commencer la première leçon » si aucune leçon n’est faite (avec « Aller à l’accueil » dessous), « C’est parti » sinon. La barre d’onglets revient.
 • Quitte l’app, relance : la présentation ne revient pas.

@@ -211,15 +211,36 @@ def ecarts_de_compte(texte: str, compte: int) -> list[str]:
     return ecarts
 
 
+# Ce qu'App Store Connect refuse dans un texte (409, « contains invalid
+# characters ») : symboles divers, dingbats (✓, ✕) et emoji. ⌘, ⌃ et → passent.
+CARACTERES_REFUSES = re.compile(r"[☀-➿\U0001F000-\U0001FAFF]")
+
+
+def caracteres_refuses(texte: str) -> list[str]:
+    """Les caractères qu'App Store Connect refuserait, dans l'ordre, sans doublon."""
+    return list(dict.fromkeys(CARACTERES_REFUSES.findall(texte)))
+
+
 def verifier_fiche(chemins: list[Path], compte: int) -> None:
-    """Arrête le pipeline sur une fiche qui ne dit pas le vrai compte."""
+    """Arrête le pipeline sur une fiche qui ne dit pas le vrai compte, ou
+    qu'App Store Connect refuserait pour un caractère."""
     fautes = []
+    refuses = []
     for chemin in chemins:
         if not chemin.is_file():
             continue
-        for ecart in ecarts_de_compte(chemin.read_text(encoding="utf-8"), compte):
-            nom = chemin.relative_to(RACINE) if chemin.is_relative_to(RACINE) else chemin.name
+        texte = chemin.read_text(encoding="utf-8")
+        nom = chemin.relative_to(RACINE) if chemin.is_relative_to(RACINE) else chemin.name
+        for ecart in ecarts_de_compte(texte, compte):
             fautes.append(f"  {nom} : « {ecart} »")
+        if mauvais := caracteres_refuses(texte):
+            refuses.append(f"  {nom} : {' '.join(mauvais)}")
+    if refuses:
+        raise SystemExit(
+            "App Store Connect refuserait ces caractères (symboles, dingbats, emoji) :\n"
+            + "\n".join(refuses)
+            + "\nLes écrire en mots (« Juste », « Faux »)."
+        )
     if fautes:
         raise SystemExit(
             f"La fiche ne dit pas le vrai nombre de questions ({compte} publiées) :\n"
