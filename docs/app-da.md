@@ -478,3 +478,27 @@ premier bruitage, et rien ne la repose après un signal. Deux réponses selon ce
 que montre l'iPhone : reposer la session à chaque signal, ou le plan B, le
 greffon reçoit `signal({ motif })` et rend le son en natif depuis le même JSON.
 Ça se vérifie à la recette du lot D (H2), pas au simulateur.
+
+## Bienvenue (décembre 2026)
+
+Une présentation en cinq étapes, montrée **une fois** au lancement, à tout le
+monde, y compris à qui met à jour : `/accueil` la monte par-dessus l'écran et
+cache la barre d'onglets (`modeConcentration`) le temps qu'elle dure. La clé
+`permis-cotier:bienvenue` garde le jour où elle a été vue ; « Effacer ma
+progression » ne la remet pas à voir, les Réglages la rejouent
+(« Revoir la présentation », page `/bienvenue`, qui se ferme en revenant en
+arrière).
+
+Le parti pris : l'écran de bienvenue d'Apple pour la première étape (trois
+lignes à icône, un titre, un bouton), Duolingo et Brilliant pour la troisième
+(on **joue** une vraie question tout de suite, avec la feuille de verdict de
+l'entraînement, sans que la réponse compte), Headspace pour la brièveté : un
+bouton jaune par étape, « Passer » partout sauf à la dernière, deux
+mini-démos qui ne bougent qu'en `transform` et `opacity` et s'arrêtent sur leur
+état final sous `prefers-reduced-motion`. La dernière étape pose la date
+d'examen par les mêmes fonctions que les Réglages (enregistrement, annonce,
+rappels) et propose la première leçon tant qu'aucune n'est faite.
+
+Les nombres (chapitres, « Plus de 600 questions », 40 questions, 20 secondes,
+5 erreurs) sont lus dans les données, jamais écrits en dur. Mesure Umami :
+`bienvenue-etape`, `bienvenue-passe`, `bienvenue-fini`.
