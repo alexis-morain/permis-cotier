@@ -392,6 +392,24 @@ def test_verifier_fiche_nomme_le_fichier_et_dit_la_regle(tmp_path):
         raise AssertionError("une fiche au compte faux aurait dû arrêter le pipeline")
 
 
+def test_verifier_fiche_refuse_les_caracteres_qu_app_store_connect_refuse(tmp_path):
+    # Le 6 décembre 2026, « ✓ Juste » et « ✕ Faux » dans `a-tester.txt` ont fait
+    # rendre 409 à App Store Connect (« whatsNew contains invalid characters »),
+    # après le téléversement du build. ⌘ et ⌃ passent, eux, depuis la 1.0 Mac.
+    from app_store import caracteres_refuses, verifier_fiche
+
+    assert caracteres_refuses("« ✓ Juste », « ✕ Faux » 🙂") == ["✓", "✕", "🙂"]
+    assert caracteres_refuses("⌘N, ⌃⌘S, → « juste » − 1 + 2 > 0 • ’") == []
+    texte = tmp_path / "a-tester.txt"
+    texte.write_text("Feuille verte « ✓ Juste ».", encoding="utf-8")
+    try:
+        verifier_fiche([texte], 658)
+    except SystemExit as arret:
+        assert "a-tester.txt" in str(arret) and "✓" in str(arret)
+    else:
+        raise AssertionError("un caractère refusé aurait dû arrêter le pipeline")
+
+
 def test_la_fiche_du_depot_dit_le_vrai_compte():
     from app_store import FICHE, compte_banque, verifier_fiche
 
