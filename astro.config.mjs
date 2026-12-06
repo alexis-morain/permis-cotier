@@ -39,7 +39,7 @@ const pourApp = process.env.CIBLE === 'app';
  * - les trois feuilles `app*.css`, et celle des transitions d'Astro que
  *   `transition:animate` fait entrer, par une feuille vide ;
  * - les composants propres à l'app, par un composant vide ;
- * - l'écran `/accueil`, par une page qui ne se construit nulle part ;
+ * - les écrans `/accueil` et `/bienvenue`, par une page qui ne se construit nulle part ;
  * - `import { POUR_APP } from '…/cible'`, par la constante `false` écrite en
  *   place. Importée, la constante restait une liaison entre deux morceaux :
  *   Rollup sait qu'elle est fausse, mais garde le module `cible` et ce qui ne
@@ -61,7 +61,7 @@ const SEULEMENT_APP_ASTRO = [
   'src/components/ReglagesApp.astro',
   'src/components/OuvrirRecherche.astro',
 ];
-const ECRANS_SEULEMENT_APP = ['src/pages/[accueil].astro', 'src/pages/profil/[themes].astro'];
+const ECRANS_SEULEMENT_APP = ['src/pages/[ecran].astro', 'src/pages/profil/[themes].astro'];
 const IMPORT_CIBLE = /import\s*\{\s*POUR_APP\s*\}\s*from\s*['"][^'"]*\/cible(?:\.ts)?['"];?/g;
 
 function siteSansApp() {
