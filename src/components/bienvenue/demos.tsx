@@ -70,7 +70,8 @@ export function DemoExamen({ actif }: { actif: boolean }) {
 
   return (
     <div className={`demoExamen${reduit ? ' demoExamen--fixe' : ''}`} aria-hidden="true">
-      <div className={`demoExamen__jeu${surLeResultat && !reduit ? ' demoExamen__jeu--efface' : ''}`}>
+      {(!surLeResultat || reduit) && (
+      <div className="demoExamen__jeu">
         <div className="jeu__entete demoExamen__entete">
           <span className="jeu__croix"><span>✕</span></span>
           <div className="jeu__avancement"><span style={{ transform: `scaleX(${12 / TAILLE_EXAMEN})` }} /></div>
@@ -81,6 +82,7 @@ export function DemoExamen({ actif }: { actif: boolean }) {
         </div>
         <p className="demoExamen__legende">Une question, {SECONDES_PAR_QUESTION} secondes.</p>
       </div>
+      )}
       {surLeResultat && (
         <div className="demoExamen__resultat">
           <div className="resultat--recu">

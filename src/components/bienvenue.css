@@ -288,10 +288,8 @@
   border-radius: var(--rayon);
   background: var(--fond-carte);
 }
-.demoExamen > * { grid-area: 1 / 1; min-width: 0; }
-.demoExamen--fixe > * { grid-area: auto; }
-.demoExamen__jeu { transition: opacity var(--duree) var(--courbe); }
-.demoExamen__jeu--efface { opacity: 0; }
+.demoExamen > * { min-width: 0; }
+.demoExamen__jeu { animation: app-entree var(--duree) var(--courbe) both; }
 .demoExamen__entete { pointer-events: none; }
 .demoExamen__legende {
   margin: 0.75rem 0 0;
@@ -344,9 +342,11 @@
 .bienvenue__verdict p:not(.verdict__titre) { margin: 0 0 0.5rem; font-size: 0.9375rem; line-height: 1.45; }
 
 /* ------------------------------------------------------ Étape 5 : la date */
-.bienvenue__date { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; margin-top: 1.5rem; }
+.bienvenue__champ::-webkit-date-and-time-value { text-align: left; }
+.bienvenue__date { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; margin-top: 1.5rem; }
+.bienvenue__date > .bienvenue__inconnue { align-self: flex-start; }
 .bienvenue__etiquette { font-weight: 600; }
-.bienvenue__champ { max-width: none; min-height: 3rem; font-size: max(16px, 1em); }
+.bienvenue__champ { display: block; -webkit-appearance: none; appearance: none; text-align: left; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: 3rem; font-size: max(16px, 1em); }
 .bienvenue__inconnue { min-height: 2.75rem; padding-inline: 0; }
 .bienvenue__note {
   margin: 0;
@@ -391,5 +391,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bienvenue__pied--feuille,
   .demoExamen__resultat { animation: none; }
-  .demoExamen__jeu { transition: none; }
+  .demoExamen__jeu { animation: none; }
 }
