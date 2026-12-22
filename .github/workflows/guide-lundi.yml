@@ -1,0 +1,63 @@
+name: Guide du lundi
+
+# Les articles du guide sont datés (`publieLe`) et n'existent qu'à partir du
+# premier build de leur jour. Chaque lundi, ce workflow relance le build
+# Cloudflare Workers de `main`, attend qu'il soit en ligne, vérifie l'adresse
+# de l'article du jour et le Worker, puis prévient IndexNow. Le détail est dans
+# `scripts/reconstruire-guide.mjs`.
+#
+# Il ne commite ni ne pousse rien : `ci.yml` ne tourne pas, donc `app-ios.yml`
+# (qui suit la fin de `ci.yml` sur un push) ne part pas.
+#
+# Le cron est en UTC : « 30 5 * * 1 » donne 6 h 30 à Paris l'hiver (UTC+1) et
+# 7 h 30 l'été (UTC+2). Le jour de l'article est lu à Paris par le build. GitHub
+# peut retarder un cron de quelques minutes, et le script attend le déploiement.
+#
+# Un passage à la main (Actions > Guide du lundi > Run workflow) rejoue le
+# build. `jour` (AAAA-MM-JJ) choisit l'article à vérifier, par défaut celui
+# d'aujourd'hui à Paris ; `a_blanc` ne lance ni build ni IndexNow.
+#
+# Secrets de l'environnement `guide-lundi`, réservé à la branche `main` :
+# CLOUDFLARE_API_TOKEN (permission Workers CI écriture) et CLOUDFLARE_ACCOUNT_ID.
+# Aucun secret Cloudflare au niveau du dépôt : une PR ne peut pas les lire.
+on:
+  schedule:
+    - cron: '30 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      jour:
+        description: 'Jour de l’article à vérifier, AAAA-MM-JJ (par défaut : aujourd’hui à Paris)'
+        required: false
+        type: string
+      a_blanc:
+        description: 'À blanc : ni build ni IndexNow, seulement les vérifications du site en ligne'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-lundi
+  cancel-in-progress: false
+
+jobs:
+  reconstruire:
+    runs-on: ubuntu-latest
+    environment: guide-lundi
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Reconstruire, vérifier, signaler
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          JOUR: ${{ inputs.jour }}
+          A_BLANC: ${{ inputs.a_blanc && '1' || '' }}
+        run: node scripts/reconstruire-guide.mjs

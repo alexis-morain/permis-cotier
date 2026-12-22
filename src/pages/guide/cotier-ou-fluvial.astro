@@ -10,12 +10,12 @@ import Guide from '../../layouts/Guide.astro';
     {
       question: 'Quelle différence entre le permis côtier et le permis fluvial ?',
       reponse:
-        'Le plan d’eau, pas le niveau. L’option côtière vaut en mer jusqu’à 6 milles d’un abri, l’option eaux intérieures sur les canaux, rivières et plans d’eau, pour un bateau de moins de 20 mètres.',
+        'Le plan d’eau, pas le niveau. L’option côtière vaut en mer jusqu’à 6 milles d’un abri, l’option eaux intérieures sur les canaux, rivières et fleuves, pour un bateau de moins de 20 mètres. L’option côtière vaut aussi sur les lacs et plans d’eau fermés.',
     },
     {
       question: 'Le permis côtier permet-il de naviguer sur les canaux ?',
       reponse:
-        'Non. Ce sont deux options distinctes du même permis, et chacune ne vaut que pour ses eaux. Naviguer sur un canal demande l’option eaux intérieures.',
+        'Non. Ce sont deux options distinctes du même permis, et chacune ne vaut que pour ses eaux. Naviguer sur un canal demande l’option eaux intérieures. Les lacs et plans d’eau fermés font exception : l’option côtière y vaut l’option eaux intérieures.',
     },
     {
       question: 'Faut-il passer le côtier avant le fluvial ?',
@@ -42,9 +42,11 @@ import Guide from '../../layouts/Guide.astro';
   <p>
     Regardez où vous naviguerez, pas ce qui paraît plus complet. La mer jusqu’à
     6 milles, la location d’un bateau à moteur sur la côte, le ski nautique tracté :
-    c’est l’option côtière. Les canaux, les rivières, les lacs et les plans d’eau
-    intérieurs : c’est l’option eaux intérieures. Un lac, même grand, n’est pas de la
-    mer.
+    c’est l’option côtière. Les canaux, les rivières et les fleuves : c’est l’option
+    eaux intérieures. Les lacs et les plans d’eau fermés sont un cas à part : l’article 12
+    du décret donne à l’option côtière la valeur de l’option eaux intérieures « sur les
+    lacs et plans d’eaux fermés ». Elle n’a pas cette valeur sur les canaux ni sur les
+    rivières.
   </p>
   <p>
     Prendre les deux se justifie quand le programme de navigation change vraiment de
@@ -68,7 +70,9 @@ import Guide from '../../layouts/Guide.astro';
     sous des règles différentes : le balisage des voies navigables n’est pas celui des
     côtes, et la radiotéléphonie fluviale a son code ATIS quand la maritime a son MMSI.
     Le programme côtier ajoute les feux et marques des navires, la météorologie, la
-    carte marine et les marées, l’autonomie en carburant. Le fluvial ajoute les écluses,
+    carte marine et les marées, l’autonomie en carburant. Les écluses figurent déjà au
+    programme côtier, pour les écluses gardées ou automatiques (paragraphe 1.2) ; le
+    programme fluvial (paragraphe 2.2) ajoute les écluses manuelles et les barrages, avec
     les règles de stationnement et les menues embarcations.
   </p>
 

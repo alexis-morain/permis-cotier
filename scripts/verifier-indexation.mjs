@@ -10,7 +10,8 @@
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { INDEXABLES, PAS_ENCORE } from '../src/lib/indexation.ts';
+import { indexables, PAS_ENCORE } from '../src/lib/indexation.ts';
+import { dateDuBuild, estPublie } from '../src/lib/guide-publication.ts';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const SITE = process.env.SITE_URL ?? 'https://lepermiscotier.fr';
@@ -34,6 +35,28 @@ function cheminDe(fichier) {
   const rel = '/' + relative(DIST, fichier).replace(/\.html$/, '');
   return rel.replace(/\/index$/, '') || '/';
 }
+
+// Les guides que ce build doit contenir : les sept pages d'origine (un fichier
+// chacune, toutes anciennes) et les articles datés d'aujourd'hui ou d'avant.
+// Les autres ne doivent laisser aucune trace, nulle part. La date est celle que
+// le build a lue : `DATE_PUBLICATION` ou le jour à Paris.
+const DATE_BUILD = dateDuBuild();
+const PAGES = new URL('../src/pages/guide/', import.meta.url);
+const ARTICLES = new URL('../src/articles-guide/', import.meta.url);
+const slugsOrigine = readdirSync(PAGES)
+  .filter((f) => f.endsWith('.astro') && f !== 'index.astro' && !f.startsWith('['))
+  .map((f) => f.replace(/\.astro$/, ''));
+const articles = [];
+for (const f of existsSync(ARTICLES) ? readdirSync(ARTICLES).filter((f) => f.endsWith('.ts')) : []) {
+  const { article } = await import(new URL(f, ARTICLES).href);
+  articles.push({ slug: article.slug, publieLe: article.publieLe });
+}
+const slugsPublies = [
+  ...slugsOrigine,
+  ...articles.filter((a) => estPublie(a.publieLe, DATE_BUILD)).map((a) => a.slug),
+];
+const futurs = articles.filter((a) => !estPublie(a.publieLe, DATE_BUILD)).map((a) => a.slug);
+const INDEXABLES = indexables(slugsPublies);
 
 const erreurs = [];
 const construites = new Map();
@@ -91,7 +114,37 @@ for (const c of annoncees) if (!attendues.includes(c)) erreurs.push(`sitemap : $
 for (const c of attendues) if (!annoncees.includes(c)) erreurs.push(`sitemap : ${c} manque`);
 if (new Set(annoncees).size !== annoncees.length) erreurs.push('sitemap : adresse en double');
 
-console.log(`${construites.size} pages construites, ${attendues.length} indexables, ${annoncees.length} au sitemap, ${ouvertesHorsGoogle} ouvertes hors Google.`);
+// Un article futur n'existe pas : ni page, ni lien, ni ligne de sitemap, de
+// llms.txt ou de recherche. On cherche son adresse dans tout le texte du build.
+function fichiersTexte(racine) {
+  const trouves = [];
+  for (const nom of readdirSync(racine)) {
+    const chemin = join(racine, nom);
+    if (statSync(chemin).isDirectory()) trouves.push(...fichiersTexte(chemin));
+    else if (/\.(html|xml|txt|json|js)$/.test(nom)) trouves.push(chemin);
+  }
+  return trouves;
+}
+if (futurs.length > 0) {
+  for (const fichier of fichiersTexte(DIST)) {
+    const texte = readFileSync(fichier, 'utf-8');
+    for (const slug of futurs) {
+      if (new RegExp(`/guide/${slug}(?![a-z0-9-])`).test(texte)) {
+        erreurs.push(`${relative(DIST, fichier)} : cite /guide/${slug}, article daté d'après le build (${DATE_BUILD})`);
+      }
+    }
+  }
+}
+
+// `llms.txt` liste chaque guide publié.
+const llms = existsSync(join(DIST, 'llms.txt')) ? readFileSync(join(DIST, 'llms.txt'), 'utf-8') : '';
+if (llms.includes('/guide')) {
+  for (const slug of slugsPublies) {
+    if (!llms.includes(`/guide/${slug})`)) erreurs.push(`llms.txt : /guide/${slug} manque`);
+  }
+}
+
+console.log(`${construites.size} pages construites, ${attendues.length} indexables, ${annoncees.length} au sitemap, ${ouvertesHorsGoogle} ouvertes hors Google ; guides publiés ${slugsPublies.length}, à venir ${futurs.length} (build du ${DATE_BUILD}).`);
 if (erreurs.length) {
   console.log(`Bloquant (${erreurs.length}) :`);
   for (const e of erreurs.slice(0, 25)) console.log(`  ✗ ${e}`);

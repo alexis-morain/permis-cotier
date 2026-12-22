@@ -2,7 +2,7 @@
 
 - Référence : bande-300-metres
 - Version consultée le : 2026-09-09
-- Autorité : préfet maritime de la Méditerranée, arrêté n° 125/2013 du 24 avril 2013
+- Autorité : préfet maritime de la Méditerranée, arrêté n° 125/2013 du 10 juillet 2013
   réglementant la navigation, le mouillage et la pratique des sports nautiques dans les
   eaux territoriales françaises de Méditerranée.
 - Source : https://www.premar-mediterranee.gouv.fr/uploads/mediterranee/arretes/1430387765-index-2013-125.pdf
