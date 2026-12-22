@@ -55,7 +55,7 @@ export const article = {
     {
       question: 'D’où se mesure la bande des 300 mètres ?',
       reponse:
-        'De la limite des eaux à l’instant considéré. La bande se déplace avec la marée, et elle entoure aussi les îles, les îlots, les rochers émergés et les digues.',
+        'De la limite des eaux à l’instant considéré. La bande se déplace avec la marée, et, en Atlantique et en Méditerranée, elle entoure aussi les îles, les îlots, les rochers émergés et les digues. L’arrêté de la Manche se borne à la limite des eaux.',
     },
     {
       question: 'Y a-t-il une limite de vitesse au-delà de 300 mètres ?',
