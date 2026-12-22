@@ -15,6 +15,11 @@ export const article = {
     'L’échelle de Beaufort classe le vent moyen de 0 à 12 : la force 7, le grand frais, commence à 28 nœuds. Dès la force 7 sur la côte, Météo-France émet un avis de grand frais, un bulletin météorologique spécial (BMS).',
   sources: [
     { texte: 'Fiche « Échelle de Beaufort, état de la mer et bulletins »', ref: 'fiche-meteo' },
+    {
+      texte: 'Météo-France, « Guide marine », octobre 2022 (glossaire « Rafale », « Avis ou BMS », échelles)',
+      ref: 'meteofrance-guide-marine',
+      url: 'https://meteofrance.fr/sites/meteofrance.fr/files/files/editorial/Guide_marine_octobre2022.pdf',
+    },
     { texte: 'Arrêté du 28 septembre 2007, article 1 (programme de l’épreuve théorique)', ref: 'arrete-2007-09-28', fichier: 'article-1' },
     { texte: 'Arrêté du 28 septembre 2007, annexe I (objectif n° 4 de la formation pratique)', ref: 'arrete-2007-09-28', fichier: 'article-annexe-i' },
     { texte: 'Division 240, article 240-2.05 (matériel semi-hauturier)', ref: 'division-240', fichier: 'article-240-2-05' },
