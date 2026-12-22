@@ -1,22 +1,16 @@
-Présentation de l’app : cinq étapes au premier lancement, rejouable depuis les Réglages.
+Demande de note : la fenêtre d’Apple arrive à plus de moments. Rien de visible dans l’app, aucun écran ni texte ajouté.
 
-Premier lancement (app vierge, ou une mise à jour : tout le monde la voit une fois)
-• Au lancement, la présentation couvre l’écran, la barre d’onglets est cachée. Points en haut à gauche, « Passer » en haut à droite, un seul bouton jaune en bas.
-• Étape 1 : titre, trois lignes (cours en leçons courtes, « Plus de 600 questions », examen blanc du jour J) et « Gratuit, sans compte, sans publicité, hors ligne ». « Découvrir » passe à la suite.
-• Balaie horizontalement : chaque étape s’aimante, le point suit. Le bouton jaune fait la même chose.
-• Étape 2 : trois chapitres du cours. Le deuxième se remplit (rail puis disque coché) en boucle. Réglages > Accessibilité > Réduire les animations : plus rien ne bouge, l’état final reste.
-• Étape 3 : une vraie question avec son schéma. « Valider » grisé tant que rien n’est coché. Coche A et B, valide : feuille verte « Juste » précédé d’une coche, explication, « Source » qui se déplie. Refais avec une mauvaise réponse : feuille rouge « Faux » précédé d’une croix. Cette réponse ne doit rien changer dans Ta fiche ni dans « À revoir ».
-• Étape 4 : l’en-tête de l’épreuve (la croix, « 12 / 40 », chrono qui décompte) puis « 36 / 40 », « Reçu » et le pavillon Q, en boucle.
-• Étape 5 : « Quand passes-tu l’épreuve ? ». Pose une date : l’app demande l’autorisation des notifications. Réglages > Ton épreuve affiche la même date. « Je ne sais pas encore » ne pose rien.
-• Bouton final : « Commencer la première leçon » si aucune leçon n’est faite (avec « Aller à l’accueil » dessous), « C’est parti » sinon. La barre d’onglets revient.
-• Quitte l’app, relance : la présentation ne revient pas.
+À savoir d’abord
+• Sur TestFlight, la fenêtre « Vous aimez Permis Côtier ? » ne s’affiche JAMAIS : le système la masque dans les builds de test. On ne peut donc pas la voir ici, seulement vérifier que rien d’autre ne change. Elle ne se voit qu’en version App Store, et Apple l’affiche au plus trois fois par an.
 
-Rejouer
-• Fiche > Réglages > « Revoir la présentation » : les cinq étapes s’ouvrent dans une page à part. « Passer » ou la dernière étape ramène aux Réglages, sans toucher à la date déjà posée.
+Les moments où l’app la demande (délai de 120 jours entre deux demandes, ou version majeure nouvelle)
+• Examen blanc réussi : comme avant.
+• Examen blanc de 40 questions recalé avec au moins 30 bonnes réponses, à partir du 3e examen fini.
+• Dernière leçon d’un chapitre du cours, à l’écran « Leçon faite ».
+• Jamais en plein examen, jamais à un examen interrompu, jamais à un recalé sous 30 bonnes, jamais sur le site.
 
-Mise en page
-• iPhone SE et iPad : colonne centrée, rien ne déborde, le champ de date reste dans l’écran.
-• Taille de texte maximale (Dynamic Type) : le corps de chaque étape défile, le bouton jaune reste visible.
-• VoiceOver : chaque étape est lue « Étape n sur 5 », le focus passe au titre, les démos animées sont muettes et le texte dit la même chose.
-• Mac : flèches gauche et droite changent d’étape, Échap passe, Entrée fait ce que fait le bouton jaune (sauf dans le champ de date).
-• Mode sombre : fond sombre, aucun texte illisible, feuille verte et rouge lisibles.
+À vérifier sur iPhone (TestFlight)
+• Finir un examen réussi, un recalé à 30 bonnes ou plus (3e examen et suivants), puis la dernière leçon d’un chapitre : le verdict et l’écran « Leçon faite » s’affichent comme avant, sans blocage ni délai, vibration comprise.
+• Un 2e examen recalé à 33 bonnes, ou un recalé à 25 bonnes : rien de nouveau non plus.
+• Une leçon qui n’est pas la dernière du chapitre : rien de nouveau.
+• Avion activé : même comportement, la demande ne dépend pas du réseau.

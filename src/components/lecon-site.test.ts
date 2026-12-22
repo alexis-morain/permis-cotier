@@ -484,12 +484,19 @@ describe('le retour de chaque geste', () => {
     expect(vi.mocked(vibrer).mock.calls).toEqual([['lecon']]);
   });
 
-  it('ne propose pas la note à la fin d’une leçon : elle attend un examen blanc réussi', () => {
+  it('propose la note à la fin de la dernière leçon d’un chapitre, une seule fois', () => {
     vi.mocked(proposerLaNote).mockClear();
     monter(courte, null);
     cliquer('Terminer la leçon');
     cliquer('Tout lire d’une traite');
     cliquer('Reprendre pas à pas');
+    expect(proposerLaNote).toHaveBeenCalledTimes(1);
+  });
+
+  it('ne propose pas la note à la fin d’une leçon qui n’est pas la dernière du chapitre', () => {
+    vi.mocked(proposerLaNote).mockClear();
+    monter(courte);
+    cliquer('Terminer la leçon');
     expect(proposerLaNote).not.toHaveBeenCalled();
   });
 });

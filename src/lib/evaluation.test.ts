@@ -1,5 +1,44 @@
 import { describe, it, expect } from 'vitest';
-import { CLE_EVALUATION, DELAI_JOURS, lireEtat, marquerDemandee, noteDue } from './evaluation';
+import { CLE_EVALUATION, DELAI_JOURS, lireEtat, marquerDemandee, momentDeNote, noteDue } from './evaluation';
+
+describe('momentDeNote', () => {
+  const examen = (bonnes: number, examensFinis: number, extra: object = {}) => ({
+    type: 'examen' as const,
+    bonnes,
+    total: 40,
+    reussi: 40 - bonnes <= 5,
+    examensFinis,
+    ...extra,
+  });
+
+  it('propose la note à un examen réussi, dès le premier', () => {
+    expect(momentDeNote(examen(38, 1))).toBe(true);
+    expect(momentDeNote(examen(35, 1))).toBe(true);
+  });
+
+  it('propose la note à un examen recalé à 30 bonnes ou plus, au 3e examen fini', () => {
+    expect(momentDeNote(examen(30, 3))).toBe(true);
+    expect(momentDeNote(examen(34, 7))).toBe(true);
+  });
+
+  it('se tait à un recalé avant le 3e examen fini', () => {
+    expect(momentDeNote(examen(33, 1))).toBe(false);
+    expect(momentDeNote(examen(33, 2))).toBe(false);
+  });
+
+  it('se tait à un recalé sous 30, quel que soit le nombre d’examens', () => {
+    expect(momentDeNote(examen(29, 10))).toBe(false);
+    expect(momentDeNote(examen(12, 3))).toBe(false);
+  });
+
+  it('ne compte pas pour un examen fini une série de moins de 40 questions', () => {
+    expect(momentDeNote({ type: 'examen', bonnes: 30, total: 31, reussi: false, examensFinis: 5 })).toBe(false);
+  });
+
+  it('propose la note à la fin du dernier cours d’un chapitre', () => {
+    expect(momentDeNote({ type: 'chapitre' })).toBe(true);
+  });
+});
 import type { Stockage } from './stockage';
 
 function memoire(): Stockage & { valeurs: Map<string, string> } {

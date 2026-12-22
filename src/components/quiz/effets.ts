@@ -25,6 +25,7 @@ import { douceur } from '../../lib/douceur';
 import { defilerSec } from '../../lib/defilement';
 import { POUR_APP } from '../../lib/cible';
 import { modeConcentration, proposerLaNote, vibrer } from '../../lib/natif';
+import { momentDeNote } from '../../lib/evaluation';
 import { rangDeLaTouche } from '../../lib/melange';
 import type { QuestionAffichable } from '../../lib/banque';
 import { gagnerAuGeste, type BadgeAnnonce } from '../../lib/badges-geste';
@@ -161,7 +162,9 @@ export function useFinEtMesureDeLaSerie({ session, mode, nomSerie, theme, notion
       // épreuve passée.
       if (!session.interrompu) {
         // Avec son détail par thème, que `sur` relit aux examens suivants.
-        sauvegarder(enregistrerExamen(charger(), examenPasse(r, aujourdhui())));
+        const apres = enregistrerExamen(charger(), examenPasse(r, aujourdhui()));
+        sauvegarder(apres);
+        const examensFinis = apres.examens.length;
         attribuer(badges);
         // Le verdict d'examen se sent, comme celui de chaque question en
         // entraînement. Un examen interrompu n'a pas de verdict à faire sentir.
@@ -170,8 +173,11 @@ export function useFinEtMesureDeLaSerie({ session, mode, nomSerie, theme, notion
         // celle qui le peint.
         frame = requestAnimationFrame(() => {
           void vibrer(r.reussi ? 'reussi' : 'echoue');
-          // La note ne se demande qu'après un examen réussi : jamais sur un échec.
-          if (r.reussi) void proposerLaNote();
+          // La note ne se demande qu'à un verdict content : réussi, ou recalé
+          // de peu à partir du 3e examen fini (`momentDeNote`).
+          if (momentDeNote({ type: 'examen', bonnes: r.bonnes, total: r.total, reussi: r.reussi, examensFinis })) {
+            void proposerLaNote();
+          }
         });
       }
       evenement('examen-termine', {
