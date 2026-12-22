@@ -412,7 +412,7 @@ function ActionsSite({ mode, session, retour, revue, basculerRevue, ratees }: Pr
     </div>
     {ligneApp && (
       <p className="resultat__app">
-        <a className="signaler" href={LIEN_APP.href} data-mesure="verdict-app-store">{LIEN_APP.texte}</a>
+        <a className="signaler" href={LIEN_APP.verdict} data-mesure="verdict-app-store">{LIEN_APP.texte}</a>
       </p>
     )}
     </>

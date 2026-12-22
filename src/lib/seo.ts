@@ -34,6 +34,11 @@ const ID_APP_STORE = '6818903859';
  */
 export const APP_STORE = {
   id: ID_APP_STORE,
+  /**
+   * L'identifiant de fournisseur du compte (session d'App Store Connect,
+   * 22 décembre 2026). Public par nature : tout lien de campagne le porte.
+   */
+  fournisseur: '129557172',
   url: 'https://apps.apple.com/fr/app/le-permis-c%C3%B4tier/id6818903859',
   /**
    * La fenêtre « Écrire un avis » de l'App Store. Sur le site, une page web
@@ -44,6 +49,22 @@ export const APP_STORE = {
   urlNote: `https://apps.apple.com/app/id${ID_APP_STORE}?action=write-review`,
   urlNoteApp: `itms-apps://apps.apple.com/app/id${ID_APP_STORE}?action=write-review`,
 } as const;
+
+/**
+ * Un lien vers l'app marqué pour App Analytics (Acquisition > Campagnes) : on y
+ * lit combien de téléchargements vient de chaque endroit du site. Umami ne voit
+ * que le clic ; Apple voit l'installation. `ct` : 40 caractères au plus, sans
+ * espace.
+ */
+export function lienAppStore(campagne: string): string {
+  if (!/^[a-z0-9-]{1,40}$/.test(campagne)) throw new Error(`Campagne App Store illisible : « ${campagne} »`);
+  return `${APP_STORE.url}?pt=${APP_STORE.fournisseur}&ct=${campagne}&mt=8`;
+}
+
+/** Le contenu de la bannière de Safari, marquée comme les liens. */
+export function banniereAppStore(): string {
+  return `app-id=${APP_STORE.id}, affiliate-data=pt=${APP_STORE.fournisseur}&ct=site-banniere`;
+}
 
 /**
  * Le don, sur Buy Me a Coffee. Une seule adresse pour tout le dépôt : le site

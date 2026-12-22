@@ -20,6 +20,8 @@ import {
   descriptionsDesQuestions,
   logicielApp,
   APP_STORE,
+  lienAppStore,
+  banniereAppStore,
 } from './seo';
 
 const BASE = new URL('https://lepermiscotier.fr');
@@ -402,5 +404,29 @@ describe('logicielApp', () => {
     expect(app.downloadUrl).toBe(APP_STORE.url);
     expect(app.url).toBe('https://lepermiscotier.fr/app');
     expect(app.aggregateRating).toBeUndefined();
+  });
+});
+
+describe('lienAppStore', () => {
+  it('marque le lien d’une campagne App Analytics : fournisseur, campagne, média', () => {
+    const lien = new URL(lienAppStore('site-verdict'));
+    expect(lien.origin + lien.pathname).toBe(APP_STORE.url);
+    expect(lien.searchParams.get('pt')).toBe(APP_STORE.fournisseur);
+    expect(lien.searchParams.get('ct')).toBe('site-verdict');
+    expect(lien.searchParams.get('mt')).toBe('8');
+  });
+
+  it('refuse une campagne qu’App Store Connect ne lirait pas', () => {
+    expect(() => lienAppStore('')).toThrow();
+    expect(() => lienAppStore('a'.repeat(41))).toThrow();
+    expect(() => lienAppStore('avec espace')).toThrow();
+  });
+});
+
+describe('banniereAppStore', () => {
+  it('donne à la bannière de Safari l’app et sa campagne', () => {
+    expect(banniereAppStore()).toBe(
+      `app-id=${APP_STORE.id}, affiliate-data=pt=${APP_STORE.fournisseur}&ct=site-banniere`,
+    );
   });
 });

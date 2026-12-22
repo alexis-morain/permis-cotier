@@ -7,7 +7,7 @@ import { POUR_APP } from '../lib/cible';
 import { COURS, cheminCours, leconsDuCours, leconsDuParcours } from '../lib/parcours';
 import { codesLeconsEcrites, compteLeconsEcrites } from '../lib/lecons';
 import { groupeDuTheme } from '../lib/groupes';
-import { SITE, APP_STORE, absolue } from '../lib/seo';
+import { SITE, absolue, lienAppStore } from '../lib/seo';
 import { captureVitrine } from '../lib/vitrine';
 import SCRIPT_BANDE from 'virtual:bande-avant-rendu';
 
@@ -278,7 +278,7 @@ const liste = {
             <li>Ta progression reste sur ton téléphone : ni compte, ni traceur.</li>
           </ul>
           <div class="app__liens">
-            <a class="app__badge" href={APP_STORE.url} data-mesure="accueil-app-store">
+            <a class="app__badge" href={lienAppStore('site-accueil')} data-mesure="accueil-app-store">
               <img src="/vitrine/app-store.svg" alt="Télécharger dans l’App Store" width="190" height="60" loading="lazy" />
             </a>
             <figure class="app__qr">

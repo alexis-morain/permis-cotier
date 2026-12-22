@@ -15,7 +15,7 @@ import { aujourdhui, charger, etatInitial, sauvegarder, terminerLecon } from '..
 import { notionsDuTheme } from '../lib/notions';
 import { proposerLaNote, vibrer } from '../lib/natif';
 import { evenement } from '../lib/mesure';
-import { APP_STORE } from '../lib/seo';
+import { lienAppStore } from '../lib/seo';
 
 // Le retour d'un geste, vibration et son (`natif.ts`) : on regarde ce que la
 // leçon demande, pas ce que le greffon en fait. La mesure de même.
@@ -372,7 +372,7 @@ describe('l’écran de leçon', () => {
       monter(courte, suiteCours);
       cliquer('Terminer la leçon');
       const lien = ligne()!;
-      expect(lien.getAttribute('href')).toBe(APP_STORE.url);
+      expect(lien.getAttribute('href')).toBe(lienAppStore('site-fin-cours'));
       expect(lien.getAttribute('data-mesure')).toBe('cours-app-store');
       expect(lien.className).not.toContain('bouton');
     });

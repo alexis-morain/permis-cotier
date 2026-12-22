@@ -505,7 +505,7 @@ export function monterLecon(doc: Document = document): void {
         suite?.type !== 'lecon' && proposerLApp() && el('p', { class: 'fin__app' },
           el('a', {
             class: 'signaler',
-            href: LIEN_APP.href,
+            href: LIEN_APP.finDeCours,
             'data-mesure': 'cours-app-store',
             'data-mesure-cours': cours.code,
           }, LIEN_APP.texte),
