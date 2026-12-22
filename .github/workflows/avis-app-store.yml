@@ -1,0 +1,72 @@
+name: Avis App Store
+
+# Un courriel à chaque nouvel avis App Store (iOS et Mac confondus), lu par
+# `scripts/alerte_avis.py`, testé ; ce fichier le lance.
+#
+# Toutes les 6 h (cron en UTC). Un passage à la main (Actions > Avis App Store >
+# Run workflow) fait le même travail ; la case « initialiser » marque tous les
+# avis existants comme vus, sans courrier.
+#
+# L'état (les identifiants d'avis déjà signalés) vit dans le cache d'Actions : une
+# clé neuve par passage (`avis-vus-<run_id>`), restaurée par le préfixe
+# `avis-vus-`, qui rend le plus récent. Le cache n'est enregistré que si le job
+# réussit : un envoi refusé laisse l'ancien état, et le passage suivant renvoie
+# les mêmes avis. Un cache non lu pendant 7 jours est supprimé par GitHub ; avec
+# un passage toutes les 6 h il ne l'est pas. S'il disparaît tout de même (ou si le
+# fichier est illisible), le passage suivant ne marque rien en silence : il envoie
+# un courriel « état perdu » qui liste les avis des 14 derniers jours, puis
+# reconstitue l'état. Seule la case « initialiser » marque tout comme vu sans mail.
+#
+# Limite d'Apple : l'API ne rend pas les notes sans texte (étoiles seules), ni la
+# plateforme de l'avis.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      initialiser:
+        description: 'Marquer tous les avis existants comme vus, sans courrier'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avis-app-store
+  cancel-in-progress: false
+
+jobs:
+  avis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # L'environnement porte les secrets, et n'est ouvert qu'à `main`.
+    environment: app-store
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-app.txt
+
+      - name: Restaurer l'état des avis déjà signalés
+        uses: actions/cache@v4
+        with:
+          path: .etat-avis
+          key: avis-vus-${{ github.run_id }}
+          restore-keys: avis-vus-
+
+      - name: Signaler les nouveaux avis
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RAPPORT_DESTINATAIRE: ${{ secrets.RAPPORT_DESTINATAIRE }}
+          INITIALISER: ${{ inputs.initialiser }}
+        run: |
+          args=(--etat .etat-avis/vus.json)
+          if [ "$INITIALISER" = "true" ]; then args+=(--initialiser); fi
+          python scripts/alerte_avis.py "${args[@]}"
