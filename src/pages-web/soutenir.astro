@@ -1,0 +1,83 @@
+---
+/**
+ * La page de soutien, pour le site seulement.
+ *
+ * Elle n'est pas dans `src/pages/` : `astro.config.mjs` la branche par
+ * `injectRoute` hors de la cible « app ». Dans la coquille iOS et Mac, la page
+ * n'est donc pas construite du tout, et rien n'y mène (règle 3.1.1 de l'App
+ * Store sur les paiements hors achat intégré). Le lien du pied de page, lui,
+ * est déjà dans le bloc `!POUR_APP` du layout.
+ */
+import Base from '../layouts/Base.astro';
+import { DEPOT } from '../lib/seo';
+
+// Les quatre adresses du soutien, dans l'ordre voulu : GitHub Sponsors d'abord.
+const liens = [
+  { nom: 'GitHub Sponsors', url: 'https://github.com/sponsors/alexis-morain', cle: 'github-sponsors', note: 'Mensuel ou ponctuel, sans frais.' },
+  { nom: 'Ko-fi', url: 'https://ko-fi.com/alexismorain', cle: 'ko-fi', note: null },
+  { nom: 'Buy Me a Coffee', url: 'https://buymeacoffee.com/alexismorain', cle: 'buymeacoffee', note: null },
+  { nom: 'PayPal', url: 'https://paypal.me/alexmorain2612', cle: 'paypal', note: null },
+];
+---
+
+<Base
+  titre="Soutenir Le Permis Côtier"
+  description="Le site et l’app sont gratuits et libres. Si le projet t’aide, voici comment le soutenir, avec ou sans argent."
+  indexable={false}
+>
+  <div class="page page--etroite" style="padding-block:3rem 0">
+    <h1>Soutenir Le Permis Côtier</h1>
+    <p>
+      Le site et l’app te préparent gratuitement au permis côtier : cours, examens blancs,
+      entraînement par thème. Le code et la banque de questions sont libres, il n’y a pas de
+      publicité. Je fais et je tiens tout cela seul, sur mon temps libre. Si le projet t’a
+      servi, tu peux m’aider à le garder en ligne.
+    </p>
+
+    <ul class="soutien__liens">
+      {liens.map((l, i) => (
+        <li>
+          <a
+            class={i === 0 ? 'bouton bouton--principal' : 'bouton'}
+            href={l.url}
+            target="_blank"
+            rel="noopener"
+            data-mesure="soutien-lien"
+            data-mesure-lieu={l.cle}
+          >{l.nom}</a>
+          {l.note && <span class="discret">{l.note}</span>}
+        </li>
+      ))}
+    </ul>
+
+    <section aria-labelledby="argent">
+      <h2 id="argent">Où va l’argent</h2>
+      <p>Ce que le projet coûte vraiment :</p>
+      <ul>
+        <li>le nom de domaine lepermiscotier.fr, renouvelé chaque année ;</li>
+        <li>l’hébergement du site sur Cloudflare ;</li>
+        <li>la messagerie contact@lepermiscotier.fr et l’envoi des signalements ;</li>
+        <li>le compte développeur Apple, facturé chaque année, pour garder l’app dans l’App Store ;</li>
+        <li>mon temps, pour écrire et relire les questions contre les textes officiels.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="sans-payer">
+      <h2 id="sans-payer">Aider sans payer</h2>
+      <ul>
+        <li>Mettre une étoile au <a href={DEPOT} target="_blank" rel="noopener">dépôt GitHub</a>.</li>
+        <li>Signaler une erreur : le bouton est sous chaque question, et <a href="/avis">la page d’avis</a> reçoit le reste.</li>
+        <li>En parler à quelqu’un qui prépare l’examen.</li>
+        <li>Contribuer : le <a href={`${DEPOT}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener">guide de contribution</a> explique comment.</li>
+      </ul>
+    </section>
+
+    <p class="discret">Soutien volontaire, sans contrepartie. Pas de reçu fiscal.</p>
+  </div>
+</Base>
+
+<style>
+  .soutien__liens { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; }
+  .soutien__liens li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; max-width: none; }
+  section { margin-top: 2.5rem; }
+</style>
