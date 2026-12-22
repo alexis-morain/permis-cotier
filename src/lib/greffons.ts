@@ -4,7 +4,8 @@
  * `Son` (`ios/App/App/SonPlugin.swift`) joue les bruitages, `Ecran`
  * (`ios/App/App/EcranPlugin.swift`) cache la barre d'onglets pendant une
  * série, `Note` (`ios/App/App/NotePlugin.swift`) demande la note à l'App
- * Store. `son.ts` et `natif.ts` les appelaient chacun par son propre
+ * Store, `Pourboire` (`ios/App/App/PourboirePlugin.swift`) vend le pourboire
+ * (StoreKit 2). `son.ts` et `natif.ts` les appelaient chacun par son propre
  * `registerPlugin` ; un nom mal tapé d'un côté n'aurait rien dit.
  *
  * `@capacitor/core` n'arrive qu'en `import()` : le site n'en emporte pas une
@@ -28,10 +29,17 @@ export interface GreffonNote {
   demander(): Promise<void>;
 }
 
+export interface GreffonPourboire {
+  /** Ce qui est en vente, du moins cher au plus cher ; vide si rien ne l'est encore. */
+  produits(): Promise<{ produits: Array<{ id: string; nom: string; prix: string }> }>;
+  acheter(options: { id: string }): Promise<{ etat: 'achete' | 'annule' | 'en-attente' | 'echec' }>;
+}
+
 interface Greffons {
   Son: GreffonSon;
   Ecran: GreffonEcran;
   Note: GreffonNote;
+  Pourboire: GreffonPourboire;
 }
 
 const inscrits = new Map<keyof Greffons, unknown>();

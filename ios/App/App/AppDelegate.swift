@@ -7,7 +7,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Les achats du pourboire restés en suspens se terminent dès le lancement
+        // (`PourboirePlugin.swift`) : Apple l'exige, un seul écouteur pour l'app.
+        PourboireEcoute.demarrer()
         return true
     }
 

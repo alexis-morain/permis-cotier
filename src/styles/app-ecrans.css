@@ -383,6 +383,32 @@ html[data-app] .cellules__chevron {
   color: var(--texte-doux);
 }
 
+/* Soutenir le projet : le pourboire (îlot `Pourboire`) puis les dons. Les
+   titres de sous-bloc sont de simples repères, sous le titre de la section.
+   Le bouton d'achat prend la cellule de la Fiche : 3 rem, pleine largeur. */
+html[data-app] .lapp .soutien__titre,
+html[data-app] .lapp .pourboire__titre {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1rem;
+}
+html[data-app] .lapp .soutien__titre + .discret,
+html[data-app] .lapp .pourboire__titre + .discret { margin: 0 0 0.5rem; }
+html[data-app] .pourboire__achat {
+  width: 100%;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+html[data-app] .pourboire__achat:active:not(:disabled) { background: var(--fond-2); }
+html[data-app] .pourboire__achat:disabled { opacity: 0.5; }
+html[data-app] .pourboire__prix { font-weight: 400; color: var(--texte-doux); white-space: nowrap; }
+html[data-app] .pourboire__merci { margin: 0.5rem 0 0; min-height: 1.5em; }
+
 /* Les blocs de la fiche sont ceux du site, sur la page blanche : un titre,
    le contenu, deux rem d'écart (trois sur un grand écran). */
 html[data-app] .fiche { gap: 2rem; }

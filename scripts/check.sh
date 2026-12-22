@@ -87,7 +87,7 @@ etape "Build de la cible app"             npm run build:app
 etape "Typographie de la cible app"       node scripts/verifier-typographie.mjs dist-app
 etape "CSS tactile de la cible app"        node scripts/verifier-css-mobile.mjs dist-app
 etape "Accessibilité de la cible app"     node scripts/verifier-accessibilite.mjs dist-app
-etape "Soutien sur le site, absent de l'app"  node scripts/verifier-soutien.mjs dist dist-app
+etape "Soutien : page du site, liens de don de la Fiche"  node scripts/verifier-soutien.mjs dist dist-app
 
 # --- Le trou ----------------------------------------------------------------
 

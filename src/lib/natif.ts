@@ -15,6 +15,7 @@ import {
   textesDuRappel,
 } from './rappel-revision';
 import { PROGRESSION_CHANGEE } from './vivant';
+import { produitsAffichables, type EtatAchat, type ProduitPourboire } from './pourboire';
 
 /**
  * Ce que l'app sait faire et que le site ne sait pas.
@@ -382,4 +383,47 @@ async function proposerDansLApp(): Promise<void> {
   } catch {
     // Greffon absent, coquille plus ancienne : pas de fenêtre, et c'est tout.
   }
+}
+
+/**
+ * Le pourboire de la Fiche (`pourboire.ts`). `produitsPourboire` rend ce qui
+ * est en vente, ou une liste vide (produits pas encore approuvés, pas de
+ * réseau, greffon absent) : l'écran cache alors tout le bloc, sans erreur.
+ * Sur le site : `undefined`.
+ */
+export function produitsPourboire(): Promise<ProduitPourboire[]> | undefined {
+  if (!POUR_APP) return;
+  return produitsDansLApp();
+}
+
+async function produitsDansLApp(): Promise<ProduitPourboire[]> {
+  let brut: unknown = null;
+  try {
+    await avecGreffon('Pourboire', async (g) => {
+      brut = (await g.produits())?.produits;
+    });
+  } catch {
+    return [];
+  }
+  return produitsAffichables(brut);
+}
+
+/** Lance l'achat de `id` : la feuille de paiement d'Apple. Jamais d'exception. */
+export function acheterPourboire(id: string): Promise<EtatAchat> | undefined {
+  if (!POUR_APP) return;
+  return acheterDansLApp(id);
+}
+
+const ETATS: readonly EtatAchat[] = ['achete', 'annule', 'en-attente', 'echec'];
+
+async function acheterDansLApp(id: string): Promise<EtatAchat> {
+  let etat: unknown = 'echec';
+  try {
+    await avecGreffon('Pourboire', async (g) => {
+      etat = (await g.acheter({ id }))?.etat;
+    });
+  } catch {
+    return 'echec';
+  }
+  return ETATS.find((e) => e === etat) ?? 'echec';
 }

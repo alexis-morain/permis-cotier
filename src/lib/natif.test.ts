@@ -78,6 +78,8 @@ describe('la couche native, hors de la coquille', () => {
         'basculerVersLOnglet',
         'RACINES_DES_ONGLETS',
         'ongletVise',
+        'produitsPourboire',
+        'acheterPourboire',
         'modeConcentration',
         'ouvrirDehors',
         'partager',
