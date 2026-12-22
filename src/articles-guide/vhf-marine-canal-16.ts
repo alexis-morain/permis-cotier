@@ -37,6 +37,11 @@ export const article = {
       url: 'https://www.mer.gouv.fr/sites/default/files/2024-03/moyens%20individuels%20securit%C3%A9%20reperages_4p-14a.pdf',
     },
     {
+      texte: 'ANFR, Tableau national de répartition des bandes de fréquences (TNRBF), édition du 26 mai 2026, note RR 5.226',
+      ref: 'anfr-tnrbf',
+      url: 'https://www.anfr.fr/fileadmin/mediatheque/documents/tnrbf/TNRBF_2026-05-26c.pdf',
+    },
+    {
       texte: 'Ministère de la Mer, « La VHF dite CRR » (brochure)',
       ref: 'mer-gouv-crr',
       url: 'https://www.mer.gouv.fr/sites/default/files/2021-02/La_VHF_dite_CRR_4p_DEF_Web.pdf',
@@ -53,7 +58,7 @@ export const article = {
     {
       question: 'Quelle est la fréquence du canal 16 ?',
       reponse:
-        '156,8 MHz, selon la brochure « La VHF dite CRR » du ministère de la Mer, qui rappelle que le canal 16 est un canal de sécurité à ne pas encombrer.',
+        '156,8 MHz, selon la brochure « La VHF dite CRR » du ministère de la Mer. L’ANFR la décrit comme la fréquence internationale de détresse, de sécurité et d’appel du service mobile maritime en ondes métriques. La fréquence de l’appel sélectif numérique, 156,525 MHz, est celle de la détresse, de la sécurité et de l’appel en ASN.',
     },
     {
       question: 'La VHF est-elle obligatoire en navigation côtière ?',

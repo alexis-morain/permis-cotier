@@ -22,6 +22,11 @@ export const article = {
     { texte: 'Division 240, article 240-2.04 : matériel côtier', ref: 'division-240', fichier: 'article-240-2-04' },
     { texte: 'Division 240, article 240-2.20 : installations radioélectriques', ref: 'division-240', fichier: 'article-240-2-20' },
     {
+      texte: 'ANFR, Tableau national de répartition des bandes de fréquences (TNRBF), édition du 26 mai 2026, note RR 5.226',
+      ref: 'anfr-tnrbf',
+      url: 'https://www.anfr.fr/fileadmin/mediatheque/documents/tnrbf/TNRBF_2026-05-26c.pdf',
+    },
+    {
       texte: 'Ministère de la Mer, « Gestes et conseils : la radio VHF, un outil pour améliorer sa sécurité », page mise à jour le 19 mai 2026',
       ref: 'mer-gouv-vhf',
       url: 'https://www.mer.gouv.fr/gestes-et-conseils-la-radio-vhf-un-outil-pour-ameliorer-sa-securite',
