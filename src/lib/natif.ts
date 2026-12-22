@@ -5,6 +5,16 @@ import type { Son } from './son';
 import { EVENEMENT_DATE_EXAMEN } from './progression';
 import { aujourdhui } from './jour';
 import { lireEtat, marquerDemandee, noteDue } from './evaluation';
+import { charger } from './progression';
+import {
+  EVENEMENT_RAPPEL_REVISION,
+  ID_RAPPEL_REVISION,
+  annoncerRappelRevision,
+  prochainRappel,
+  rappelActif,
+  textesDuRappel,
+} from './rappel-revision';
+import { PROGRESSION_CHANGEE } from './vivant';
 
 /**
  * Ce que l'app sait faire et que le site ne sait pas.
@@ -40,6 +50,8 @@ export function vibrer(genre: Son): Promise<void> | undefined {
 
 async function vibrerDansLApp(genre: Son): Promise<void> {
   void jouer(genre);
+  // Une série ou un examen vient de s'écrire : les échéances ont bougé.
+  if (genre === 'fin-serie' || genre === 'reussi' || genre === 'echoue') annoncerRappelRevision();
   try {
     const { Haptics, ImpactStyle, NotificationType } = await import('@capacitor/haptics');
     if (genre === 'choix') {
@@ -165,6 +177,65 @@ async function programmerDansLApp(dateExamen: string | null): Promise<void> {
       }));
 
     if (aPoser.length > 0) await LocalNotifications.schedule({ notifications: aPoser });
+  } catch {
+    // Greffon absent, permission révoquée entre-temps : sans conséquence.
+  }
+}
+
+/**
+ * Le rappel des questions à revoir (`rappel-revision.ts`) : UNE notification
+ * à 18 h, le jour où cinq questions au moins sont dues. Reprogrammée à chaque
+ * ouverture de l'app, retour au premier plan, changement d'onglet, fin de
+ * série ou d'examen, et quand le réglage bouge : on annule toujours, puis on
+ * repose. Coupée, ou sans rien à revoir, elle n'existe pas.
+ *
+ * La permission n'est demandée qu'au geste d'activation du réglage
+ * (`demander`), jamais à l'ouverture : refusée, le rappel ne part simplement
+ * pas. Rend de quoi débrancher.
+ */
+export function armerLeRappelDeRevision(): () => void {
+  if (!POUR_APP) return () => {};
+  let file: Promise<void> = Promise.resolve();
+  const reprogrammer = (demander: boolean) => {
+    file = file.then(() => reprogrammerDansLApp(demander));
+  };
+  const surReglage = (evenement: Event) => reprogrammer((evenement as CustomEvent<boolean>).detail === true);
+  const surChangement = () => reprogrammer(false);
+  window.addEventListener(EVENEMENT_RAPPEL_REVISION, surReglage);
+  window.addEventListener(PROGRESSION_CHANGEE, surChangement);
+  const retirer = surRetourAuPremierPlan(surChangement);
+  surChangement();
+  return () => {
+    window.removeEventListener(EVENEMENT_RAPPEL_REVISION, surReglage);
+    window.removeEventListener(PROGRESSION_CHANGEE, surChangement);
+    retirer();
+  };
+}
+
+async function reprogrammerDansLApp(demander: boolean): Promise<void> {
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    await LocalNotifications.cancel({ notifications: [{ id: ID_RAPPEL_REVISION }] });
+    if (!rappelActif()) return;
+
+    // À l'activation, la permission se demande tout de suite, même sans rien
+    // à revoir encore : c'est là que la personne voit à quoi elle sert.
+    const permission = await LocalNotifications.checkPermissions();
+    if (permission.display !== 'granted') {
+      if (!demander) return;
+      if ((await LocalNotifications.requestPermissions()).display !== 'granted') return;
+    }
+
+    const etat = charger();
+    const rappel = prochainRappel(etat.questions, new Date(), aujourdhui(), etat.profil.rythme ?? undefined);
+    if (!rappel) return;
+
+    const { title, body } = textesDuRappel(rappel.nombre);
+    await LocalNotifications.schedule({
+      notifications: [
+        { id: ID_RAPPEL_REVISION, title, body, schedule: { at: rappel.quand, allowWhileIdle: true } },
+      ],
+    });
   } catch {
     // Greffon absent, permission révoquée entre-temps : sans conséquence.
   }

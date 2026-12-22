@@ -4,6 +4,7 @@ import type { Etat } from '../lib/progression';
 import { RYTHMES, RYTHME_PAR_DEFAUT, rappel } from '../lib/profil';
 import { surProgressionChangee } from '../lib/vivant';
 import { ceQuiPartira } from './profil/partira';
+import ReglageRappel from './ReglageRappel';
 import ReglageSon from './ReglageSon';
 import Alerte from './reglages/Alerte';
 
@@ -141,6 +142,13 @@ export default function ReglagesApp({ version, total }: Props) {
               <span className="cellules__chevron" aria-hidden="true">›</span>
             </a>
           </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="reglages-rappel">
+        <h2 id="reglages-rappel" className="reglagesApp__titre">Rappel</h2>
+        <ul className="cellules">
+          <li><ReglageRappel /></li>
         </ul>
       </section>
 

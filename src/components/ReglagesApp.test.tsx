@@ -33,6 +33,7 @@ describe('les réglages de l’app', () => {
       'Ton épreuve',
       'Ton rythme',
       'Toi',
+      'Rappel',
       'Sons',
       'Présentation',
       'Cette version',
