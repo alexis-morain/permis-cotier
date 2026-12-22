@@ -9,7 +9,7 @@ enonce: >-
   plus de vent en pratique ?
 propositions:
   - id: a
-    texte: Les rafales, qui dépassent couramment le vent moyen d'un tiers
+    texte: Les rafales, qui peuvent dépasser le vent moyen de 40 à 50 % en mer
   - id: b
     texte: Le passage devant un cap ou au débouché d'une vallée
   - id: c
@@ -21,10 +21,10 @@ reponses:
   - b
 explication: >-
   Le degré Beaufort du bulletin décrit un vent moyen sur dix minutes, et il vaut pour
-  une zone entière. Deux choses le font mentir localement : les rafales, qui dépassent
-  ce moyen d'un tiers et davantage sous un grain, et l'effet de site, où le relief accélère
+  une zone entière. Deux choses le font mentir localement : les rafales, qui en mer
+  peuvent dépasser ce moyen de 40 à 50 %, et l'effet de site, où le relief accélère
   le vent à la pointe d'un cap, au pied d'une falaise ou à la sortie d'une vallée. Un
-  force 5 annoncé, c'est un force 5 à tenir avec des pointes de l'ordre du force 6, et
+  force 5 annoncé, c'est un force 5 (17 à 21 nœuds) à tenir avec des pointes pouvant atteindre le force 6 ou 7, et
   davantage devant un cap.
 sources:
   - texte: 'Fiche météorologie : échelle de Beaufort et état de la mer, section « Ce qui
@@ -33,5 +33,5 @@ sources:
 meta:
   cree_le: '2026-09-04'
   genere_par: claude
-  relu_par: alexis
+  relu_par: claude
   relu_le: '2026-11-14'

@@ -9,7 +9,7 @@ sections:
       - regles:
           - Le degré Beaufort décrit le vent moyen, pris sur dix minutes, à dix mètres au-dessus de la surface.
           - Il ne dit rien de l’état de la mer, ni des rafales.
-          - Les rafales dépassent couramment le vent moyen d’un tiers. Un force 5 annoncé se prépare avec des pointes de l’ordre du force 6.
+          - En mer, les rafales peuvent dépasser le vent moyen de 40 à 50 %. Un force 5 annoncé se prépare avec des pointes pouvant atteindre le force 6 ou 7.
 
   - titre: De 0 à 6, la brise monte
     largeur: demie
