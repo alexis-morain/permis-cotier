@@ -1,14 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import {
-  GUIDE,
+  GUIDE_TOUS as GUIDE,
   pageGuide,
   autresPages,
+  voisinsDuGuide,
+  VOISINS_MAX,
   sourcesResolues,
   notionsDuGuide,
   guidesDeLaNotion,
   notionsCitees,
 } from './guide';
 import { NOTIONS } from './notions';
+import { estRefDeFiche } from './fiches-fichiers';
 import { TITRE_MAX, titrePage } from './seo';
 
 describe('table du guide', () => {
@@ -29,9 +32,38 @@ describe('table du guide', () => {
 
   it('n’inscrit pas une page dans sa propre liste « le reste du guide »', () => {
     for (const p of GUIDE) {
-      expect(autresPages(p.slug).map((a) => a.slug)).not.toContain(p.slug);
-      expect(autresPages(p.slug)).toHaveLength(GUIDE.length - 1);
+      expect(autresPages(p.slug, GUIDE).map((a) => a.slug)).not.toContain(p.slug);
+      expect(autresPages(p.slug, GUIDE)).toHaveLength(GUIDE.length - 1);
     }
+  });
+
+  it('limite le pied de page à six voisins, déterministes, sans la page elle-même', () => {
+    for (const p of GUIDE) {
+      const v = voisinsDuGuide(p.slug, GUIDE).map((a) => a.slug);
+      expect(v.length).toBeLessThanOrEqual(VOISINS_MAX);
+      expect(v).not.toContain(p.slug);
+      expect(new Set(v).size).toBe(v.length);
+      expect(voisinsDuGuide(p.slug, GUIDE).map((a) => a.slug)).toEqual(v);
+    }
+  });
+
+  it('met d’abord les guides qui partagent une notion, puis les plus proches par date', () => {
+    const base = GUIDE[0]!;
+    const communes = (slug: string) =>
+      notionsDuGuide(slug).filter((n) => notionsDuGuide(base.slug).includes(n)).length;
+    const tous = GUIDE.filter((p) => p.slug !== base.slug);
+    const attendu = tous.filter((p) => communes(p.slug) > 0).length;
+    const vus = voisinsDuGuide(base.slug, GUIDE, tous.length).map((p) => communes(p.slug) > 0);
+    // tous ceux qui partagent une notion passent avant ceux qui n'en partagent aucune
+    expect(vus.slice(0, attendu).every(Boolean)).toBe(true);
+    expect(vus.slice(attendu).some(Boolean)).toBe(false);
+    const sans = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({
+      ...base,
+      slug: `x${i}`,
+      publieLe: `2027-01-${String(4 + i).padStart(2, '0')}`,
+    }));
+    // aucune notion commune : les plus proches par date, de part et d'autre
+    expect(voisinsDuGuide('x4', sans).map((p) => p.slug)).toEqual(['x3', 'x5', 'x2', 'x6', 'x1', 'x7']);
   });
 
   it('tient dans la largeur affichée par Google, marque comprise', () => {
@@ -62,10 +94,10 @@ describe('sources citées', () => {
     // Le CPF et l'inscription à l'examen ne sont pas tout entiers dans les
     // textes : la page cite alors service-public, le ministère ou le Sénat,
     // jamais un site d'école ou d'éditeur.
-    const officiel = /^https:\/\/(?:[a-z-]+\.)*(?:gouv\.fr|senat\.fr|assemblee-nationale\.fr)\//;
+    const officiel = /^https:\/\/(?:[a-z-]+\.)*(?:gouv\.fr|senat\.fr|assemblee-nationale\.fr|meteofrance\.fr|shom\.fr|anfr\.fr)\//;
     for (const p of GUIDE) {
       for (const citee of p.sources) {
-        if (citee.fichier) continue;
+        if (citee.fichier || estRefDeFiche(citee.ref)) continue;
         expect(citee.url, `${p.slug} : ${citee.texte}`).toMatch(officiel);
       }
     }
@@ -102,7 +134,7 @@ describe('maillage entre le guide et le programme', () => {
   it('se lit dans les deux sens', () => {
     for (const p of GUIDE) {
       for (const code of notionsDuGuide(p.slug)) {
-        expect(guidesDeLaNotion(code).map((g) => g.slug)).toContain(p.slug);
+        expect(guidesDeLaNotion(code, GUIDE).map((g) => g.slug)).toContain(p.slug);
       }
     }
   });

@@ -13,6 +13,7 @@ import { comptesDeRelecture, versionBanque, cheminBanque } from '../lib/banque';
 import { POUR_APP } from '../lib/cible';
 import { lienRetour, pageCourante } from '../lib/page';
 import { cheminIndexable } from '../lib/indexation';
+import { GUIDE } from '../lib/guide';
 import {
   SITE,
   banniereAppStore,
@@ -78,7 +79,7 @@ const url = canonique ?? new URL(cheminServi(Astro.url.pathname), base).href;
 // rien ne change.
 const indexable = POUR_APP
   ? indexableDemande
-  : indexableDemande && cheminIndexable(cheminServi(Astro.url.pathname));
+  : indexableDemande && cheminIndexable(cheminServi(Astro.url.pathname), GUIDE.map((p) => p.slug));
 const horsGoogleSeulement = !POUR_APP && indexableDemande && !indexable;
 const titreComplet = titrePage(titre);
 const descriptionCourte = descriptionPage(description);

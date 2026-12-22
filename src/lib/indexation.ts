@@ -15,26 +15,21 @@
  * pour y voir le `noindex`.
  */
 
-export const GUIDES = [
-  '/guide/cotier-ou-fluvial',
-  '/guide/examen-du-permis-cotier',
-  '/guide/limites-du-permis-cotier',
-  '/guide/ou-passer-le-permis-cotier',
-  '/guide/permis-cotier-candidat-libre',
-  '/guide/permis-cotier-cpf',
-  '/guide/prix-du-permis-cotier',
-] as const;
+/**
+ * Les pages fixes de la liste. Les pages du guide n'y sont pas écrites : un
+ * guide est indexable s'il est publié (`guide.ts`), et sa date de publication
+ * le fait exister ou non. Voir `indexables()`.
+ *
+ * Ce module ne dépend de rien : `scripts/verifier-indexation.mjs` le lit sous
+ * Node.
+ */
+const AVANT_LES_GUIDES: readonly string[] = ['/', '/test-permis-cotier', '/cours', '/guide'];
+const APRES_LES_GUIDES: readonly string[] = ['/fiches-revision', '/app', '/a-propos'];
 
-export const INDEXABLES: readonly string[] = [
-  '/',
-  '/test-permis-cotier',
-  '/cours',
-  '/guide',
-  ...GUIDES,
-  '/fiches-revision',
-  '/app',
-  '/a-propos',
-];
+/** Les chemins de la liste blanche, pour ces guides publiés (leurs slugs). */
+export function indexables(slugsGuide: readonly string[]): readonly string[] {
+  return [...AVANT_LES_GUIDES, ...slugsGuide.map((s) => `/guide/${s}`), ...APRES_LES_GUIDES];
+}
 
 /**
  * Les pages de la liste qui ne sont pas encore construites. Le garde-fou de
@@ -43,6 +38,6 @@ export const INDEXABLES: readonly string[] = [
 export const PAS_ENCORE: readonly string[] = [];
 
 /** Un chemin tel que le sert le site : `cheminServi()` de `seo.ts`. */
-export function cheminIndexable(chemin: string): boolean {
-  return INDEXABLES.includes(chemin);
+export function cheminIndexable(chemin: string, slugsGuide: readonly string[]): boolean {
+  return indexables(slugsGuide).includes(chemin);
 }
