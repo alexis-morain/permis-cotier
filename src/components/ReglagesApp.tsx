@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { annoncerDateExamen, charger, effacer, enregistrerProfil, sauvegarder } from '../lib/progression';
 import type { Etat } from '../lib/progression';
+import { useDateValidee } from './useDateValidee';
 import { RYTHMES, RYTHME_PAR_DEFAUT, rappel } from '../lib/profil';
 import { surProgressionChangee } from '../lib/vivant';
 import { ceQuiPartira } from './profil/partira';
@@ -37,6 +38,15 @@ export default function ReglagesApp({ version, total }: Props) {
   useEffect(() => setEtat(charger()), []);
   useEffect(() => surProgressionChangee(() => setEtat(charger())), []);
 
+  const { champ: champDate } = useDateValidee(etat?.dateExamen ?? '', (valeur) => {
+    if (!etat) return;
+    const dateExamen = valeur || null;
+    ecrire({ ...etat, dateExamen });
+    // La coquille arme sur cette annonce les rappels J-7, J-3, J-1 et le matin
+    // même, et demande la permission ici, quand la date est choisie.
+    annoncerDateExamen(dateExamen);
+  });
+
   if (!etat) return null;
 
   const p = etat.profil;
@@ -66,15 +76,7 @@ export default function ReglagesApp({ version, total }: Props) {
                 id="reglage-date"
                 className="reglagesApp__champ"
                 type="date"
-                value={etat.dateExamen ?? ''}
-                onChange={(e) => {
-                  const valeur = e.target.value || null;
-                  ecrire({ ...etat, dateExamen: valeur });
-                  // La coquille arme sur cette annonce les rappels J-7, J-3,
-                  // J-1 et le matin même, et demande la permission ici, où le
-                  // candidat voit à quoi elle sert.
-                  annoncerDateExamen(valeur);
-                }}
+                {...champDate}
               />
             </label>
           </li>

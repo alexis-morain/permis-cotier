@@ -11,6 +11,7 @@ import { ATTENTE_BANQUE, chargerBanqueServie } from '../lib/banque-distante';
 import { nomDuTheme } from '../lib/themes-client';
 import { POUR_APP } from '../lib/cible';
 import { vibrer } from '../lib/natif';
+import { revenirOuAller } from '../lib/historique-onglet';
 import { defilerSec, remonterAuBloc } from '../lib/defilement';
 import { banqueGardee, chercherMiseAJour, plusRecente } from '../lib/banque-locale';
 import BoutonSignal from './BoutonSignal';
@@ -20,6 +21,7 @@ import { Panne, SerieVide, Silhouette } from './quiz/Morceaux';
 import PanneauVerdict from './quiz/PanneauVerdict';
 import Proposition from './quiz/Proposition';
 import Resultat from './quiz/Resultat';
+import { useEcheanceDifferee, useRefaireEtRetoucher } from './quiz/navigation';
 import {
   useClavier,
   useEcritureDeLaSerie,
@@ -261,6 +263,17 @@ function Partie({
   // question, quand l'échéance est passée : l'écran ne se refait pas à la
   // seconde.
   const echoir = useCallback(() => envoyer({ type: 'echu', maintenant: Date.now() }), []);
+  const differe = useEcheanceDifferee(mode, arretDemande, session.echeance, echoir);
+
+  // La croix de l'app. En examen, la feuille d'arrêt. En entraînement, une
+  // série entamée demande d'abord confirmation (la série n'est reprenable que
+  // d'ici), une série sans réponse part tout de suite. Sortir, c'est revenir à
+  // l'écran d'où l'on vient, dans le même onglet (`revenirOuAller`).
+  const sortir = useCallback(() => revenirOuAller('/entrainement'), []);
+  const quitter = () => {
+    if (mode === 'examen' || session.journal.length > 0) setArretDemande(true);
+    else sortir();
+  };
 
   // « Encore 10 » : une série neuve du même thème, tirée de la progression telle
   // que la série qui vient de finir l'a laissée. Le journal repart de zéro, et
@@ -275,6 +288,8 @@ function Partie({
     });
     defilerSec(0);
   }, [mode, questions]);
+
+  const { refaireExamen } = useRefaireEtRetoucher({ mode, questions, session, envoyer, journalEcrit, setGagnes, setVisuelAbsent, setDepart });
 
   const reprendreDepuis = useCallback((reprise: Session) => {
     // Les réponses du journal repris ont déjà été comptées dans la progression
@@ -310,6 +325,7 @@ function Partie({
         retour={retour}
         retourLecon={retourLecon}
         badges={gagnes}
+        refaire={mode === 'examen' ? refaireExamen : undefined}
         serie={
           mode === 'entrainement' && !revoir
             ? { encore: Math.min(TAILLE_SERIE_COURTE, questions.length), relancer: encore }
@@ -327,7 +343,7 @@ function Partie({
   // déjà remplacé celle d'avant.
   const offreReprise =
     repriseSerie !== null &&
-    repriseSerie.index > 0 &&
+    (repriseSerie.index > 0 || repriseSerie.corrigee) &&
     !repriseEcartee &&
     session.index === 0 &&
     session.journal.length === 0 &&
@@ -341,6 +357,7 @@ function Partie({
       retourLecon={retourLecon}
       arretDemande={arretDemande}
       demanderArret={setArretDemande}
+      sortir={sortir}
       envoyer={envoyer}
       verdict={verdict}
       continuer={continuer}
@@ -376,7 +393,7 @@ function Partie({
         </div>
       )}
 
-      {POUR_APP ? <EnteteApp session={session} mode={mode} demanderArret={setArretDemande} echoir={echoir} theme={affichee.theme} /> : <EnteteSite session={session} echoir={echoir} mode={mode} theme={affichee.theme} />}
+      {POUR_APP ? <EnteteApp session={session} mode={mode} quitter={quitter} echoir={echoir} differe={differe} theme={affichee.theme} /> : <EnteteSite session={session} echoir={echoir} differe={differe} mode={mode} theme={affichee.theme} />}
 
       {rienDu && session.index === 0 && (
         <p className="discret">
