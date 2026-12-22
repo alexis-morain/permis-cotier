@@ -162,14 +162,15 @@ describe('le retour au premier plan', () => {
  *
  * Audit d'ergonomie du 22 décembre (D4) : la question changeait sous la
  * feuille « Arrêter l'examen maintenant ? » pendant que le candidat hésitait,
- * et la réponse cochée partait avec. Le chrono est suspendu pendant la feuille,
- * et l'échéance est décalée du temps passé feuille ouverte quand elle se
- * ferme : la question garde le temps qu'il lui restait. Hors feuille, il reste
- * une horloge murale (les tests du retour au premier plan, plus haut).
+ * et la réponse cochée partait avec. Le temps, lui, continue de courir feuille
+ * ouverte : la rendre en pause serait contraire au format de l'épreuve. Seul
+ * `echu` est différé ; à « Continuer l'examen », une échéance passée fait
+ * passer à la question suivante.
  */
 describe('la confirmation d’arrêt', () => {
-  it('suspend le chrono : la question ne passe pas sous la feuille', () => {
+  it('laisse le temps courir sans changer la question sous la feuille', () => {
     commencer();
+    fireEvent.click(screen.getByRole('button', { name: 'Première proposition' }));
     act(() => {
       vi.advanceTimersByTime(3_000);
     });
@@ -177,16 +178,18 @@ describe('la confirmation d’arrêt', () => {
     expect(screen.getByText('Arrêter l’examen maintenant ?')).toBeTruthy();
     expect(secondesAffichees()).toBe(17);
 
-    // Vingt et une secondes feuille ouverte : rien ne bouge, ni la question,
-    // ni le compte, ni ce qui avait été coché.
     act(() => {
-      vi.advanceTimersByTime(21_000);
+      vi.advanceTimersByTime(5_000);
+    });
+    expect(secondesAffichees()).toBe(12);
+
+    // L'échéance tombe feuille ouverte : la question reste, à zéro.
+    act(() => {
+      vi.advanceTimersByTime(30_000);
     });
     expect(screen.getByText(/Énoncé de ecluses-0001/)).toBeTruthy();
     expect(screen.queryByText(/Énoncé de ecluses-0002/)).toBeNull();
-    expect(secondesAffichees()).toBe(17);
-    expect(screen.getByText(/Aucune question n’a encore été validée/)).toBeTruthy();
-    // Le focus reste dans la confirmation.
+    expect(secondesAffichees()).toBe(0);
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Continuer l’examen' }));
   });
 
@@ -198,24 +201,45 @@ describe('la confirmation d’arrêt', () => {
     expect(screen.getByText(/Énoncé de ecluses-0001/)).toBeTruthy();
   });
 
-  it('rend à la question le temps qu’il lui restait en se refermant', () => {
+  it('ne rend aucun temps : « Continuer » avant l’échéance reprend où l’horloge en est', () => {
     commencer();
     act(() => {
       vi.advanceTimersByTime(3_000);
     });
     fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
     act(() => {
-      vi.advanceTimersByTime(30_000);
+      vi.advanceTimersByTime(10_000);
     });
     fireEvent.click(screen.getByRole('button', { name: 'Continuer l’examen' }));
     expect(screen.getByText(/Énoncé de ecluses-0001/)).toBeTruthy();
-    expect(secondesAffichees()).toBe(17);
+    expect(secondesAffichees()).toBe(7);
 
-    // Et l'horloge repart, murale : dix-sept secondes plus tard, elle passe.
     act(() => {
-      vi.advanceTimersByTime(17_000);
+      vi.advanceTimersByTime(7_000);
     });
     expect(screen.getByText(/Énoncé de ecluses-0002/)).toBeTruthy();
+  });
+
+  it('passe tout de suite à la question suivante à « Continuer » si l’échéance est passée', () => {
+    commencer();
+    fireEvent.click(screen.getByRole('button', { name: 'Première proposition' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
+    act(() => {
+      vi.advanceTimersByTime(25_000);
+    });
+    expect(screen.getByText(/Énoncé de ecluses-0001/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer l’examen' }));
+    expect(screen.getByText(/Énoncé de ecluses-0002/)).toBeTruthy();
+    expect(secondesAffichees()).toBe(20);
+
+    // La réponse cochée a été traitée comme à l'échéance.
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Première proposition' }));
+      fireEvent.click(screen.getByRole('button', { name: /^(Passer|Valider et passer)$/ }));
+    }
+    const temps = document.querySelector('.resultat__temps')?.textContent ?? '';
+    expect(temps).toContain('1 question retenue telle que tu l’avais cochée');
   });
 
   it('ne pose le focus sur l’énoncé qu’au changement de question, pas à chaque seconde', () => {

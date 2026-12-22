@@ -21,7 +21,7 @@ import { Panne, SerieVide, Silhouette } from './quiz/Morceaux';
 import PanneauVerdict from './quiz/PanneauVerdict';
 import Proposition from './quiz/Proposition';
 import Resultat from './quiz/Resultat';
-import { useGelDuChrono, useRefaireEtRetoucher } from './quiz/navigation';
+import { useEcheanceDifferee, useRefaireEtRetoucher } from './quiz/navigation';
 import {
   useClavier,
   useEcritureDeLaSerie,
@@ -239,7 +239,6 @@ function Partie({
   useEffect(() => {
     if (arretDemande) continuer.current?.focus();
   }, [arretDemande]);
-  const gelA = useGelDuChrono(mode, arretDemande, envoyer);
 
   // Le focus sur l'énoncé, au montage de chaque question et à ce moment-là
   // seulement. Une fonction de référence recréée à chaque rendu était
@@ -264,6 +263,7 @@ function Partie({
   // question, quand l'échéance est passée : l'écran ne se refait pas à la
   // seconde.
   const echoir = useCallback(() => envoyer({ type: 'echu', maintenant: Date.now() }), []);
+  const differe = useEcheanceDifferee(mode, arretDemande, session.echeance, echoir);
 
   // La croix de l'app. En examen, la feuille d'arrêt. En entraînement, une
   // série entamée demande d'abord confirmation (la série n'est reprenable que
@@ -393,7 +393,7 @@ function Partie({
         </div>
       )}
 
-      {POUR_APP ? <EnteteApp session={session} mode={mode} quitter={quitter} echoir={echoir} gelA={gelA} theme={affichee.theme} /> : <EnteteSite session={session} echoir={echoir} gelA={gelA} mode={mode} theme={affichee.theme} />}
+      {POUR_APP ? <EnteteApp session={session} mode={mode} quitter={quitter} echoir={echoir} differe={differe} theme={affichee.theme} /> : <EnteteSite session={session} echoir={echoir} differe={differe} mode={mode} theme={affichee.theme} />}
 
       {rienDu && session.index === 0 && (
         <p className="discret">

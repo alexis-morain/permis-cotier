@@ -1,3 +1,3 @@
 Quitter une série te ramène là d’où tu viens, avec la barre d’onglets : plus d’écran bloqué après « Faire ma série du jour ». Le bouton Retour suit aussi le chemin que tu as pris.
-Pendant « Arrêter l’examen ? », le chrono s’arrête : la question garde le temps qu’il lui restait. Après un examen, « Refaire un examen » le lance tout de suite.
+Pendant « Arrêter l’examen ? », le temps continue de courir, mais la question ne change pas sous la feuille. Après un examen, « Refaire un examen » le lance tout de suite.
 La date de l’examen n’est enregistrée, et l’autorisation des notifications demandée, qu’une fois ta date choisie. Une leçon quittée se rouvre là où tu l’avais laissée.

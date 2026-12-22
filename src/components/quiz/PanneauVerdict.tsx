@@ -54,9 +54,10 @@ export default function PanneauVerdict(props: Props) {
 }
 
 /**
- * Pendant la confirmation, le chrono est suspendu (`Quiz`, `gelA`) : la
- * question ne change pas sous la feuille, et elle garde son temps à
- * « Continuer l'examen ». En entraînement, la même feuille demande de
+ * Pendant la confirmation le temps continue de courir, comme à l'épreuve :
+ * aucun temps n'est rendu. Seule la question ne change pas sous la feuille
+ * (`Quiz`, `differe`) ; si l'échéance tombe feuille ouverte, « Continuer
+ * l'examen » passe aussitôt à la question suivante. En entraînement, la même feuille demande de
  * confirmer le départ d'une série entamée.
  */
 function ConfirmationArret({ mode, session, demanderArret, sortir, envoyer, continuer }: Props) {

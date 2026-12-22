@@ -16,26 +16,21 @@ import { defilerSec } from '../../lib/defilement';
 import { EVENEMENT_RETOUCHE } from '../../lib/retouche';
 
 /**
- * Le chrono s'arrête pendant la feuille d'arrêt : à sa fermeture l'échéance
- * est repoussée du temps qu'elle est restée ouverte (`decaler`). Rend
- * l'instant de l'ouverture, que l'en-tête montre figé, ou `null`.
+ * Le temps ne s'arrête pas devant la feuille d'arrêt : l'horloge murale court,
+ * aucun temps n'est rendu. Seule la question ne change pas sous la feuille :
+ * le chrono diffère `echu` tant qu'elle est ouverte (`differe`). À « Continuer
+ * l'examen », si l'échéance est passée entre-temps, on passe tout de suite à
+ * la question suivante, la réponse cochée comptant comme à l'échéance.
  */
-export function useGelDuChrono(mode: Mode, arretDemande: boolean, envoyer: (action: Action) => void): number | null {
-  const [gelA, setGelA] = useState<number | null>(null);
-  const gelRef = useRef<number | null>(null);
+export function useEcheanceDifferee(mode: Mode, arretDemande: boolean, echeance: number | null, echoir: () => void): boolean {
+  const differe = mode === 'examen' && arretDemande;
+  const avant = useRef(differe);
   useEffect(() => {
-    if (mode !== 'examen') return;
-    if (arretDemande) {
-      gelRef.current = Date.now();
-      setGelA(gelRef.current);
-    } else if (gelRef.current !== null) {
-      envoyer({ type: 'decaler', ms: Date.now() - gelRef.current });
-      gelRef.current = null;
-      setGelA(null);
-    }
+    if (avant.current && !differe && echeance !== null && Date.now() >= echeance) echoir();
+    avant.current = differe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [arretDemande, mode]);
-  return gelA;
+  }, [differe]);
+  return differe;
 }
 
 interface Refaire {

@@ -8,8 +8,8 @@ interface Props {
   session: Session;
   /** Ce que le chrono appelle quand l'échéance est passée. */
   echoir: () => void;
-  /** Quand le chrono est suspendu (feuille d'arrêt ouverte), sinon `null`. */
-  gelA: number | null;
+  /** La feuille d'arrêt est ouverte : le temps court, mais `echu` attend. */
+  differe: boolean;
 }
 
 /** Le chrono en dessous de cinq secondes passe au rouge, sur les deux cibles. */
@@ -24,8 +24,8 @@ const urgent = (restant: number | null) => restant !== null && restant <= 5;
  * en tête de l'énoncé. Pas de jauge de chrono : le nombre dit tout, et passe
  * au rouge sur les cinq dernières secondes.
  */
-export function EnteteApp({ session, mode, quitter, echoir, gelA, theme }: Props & { mode: Mode; quitter: () => void; theme: string }) {
-  const restant = useChrono(session.echeance, echoir, gelA);
+export function EnteteApp({ session, mode, quitter, echoir, differe, theme }: Props & { mode: Mode; quitter: () => void; theme: string }) {
+  const restant = useChrono(session.echeance, echoir, differe);
   const presse = urgent(restant);
   const groupe = groupeDuTheme(theme);
   return (
@@ -71,8 +71,8 @@ const CONSIGNE_LONGUE = `${CONSIGNE}. La réponse doit être exacte, une bonne c
  * enfant direct de `.jeu` pour que la grille le range à droite et que la
  * feuille de l'app, qui vise `.jeu > …`, retrouve son balisage.
  */
-export function EnteteSite({ session, echoir, gelA, mode, theme }: Props & { mode: Mode; theme: string }) {
-  const restant = useChrono(session.echeance, echoir, gelA);
+export function EnteteSite({ session, echoir, differe, mode, theme }: Props & { mode: Mode; theme: string }) {
+  const restant = useChrono(session.echeance, echoir, differe);
   const presse = urgent(restant);
   const groupe = groupeDuTheme(theme);
   return (

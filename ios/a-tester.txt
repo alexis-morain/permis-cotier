@@ -8,7 +8,7 @@ Sortir d’une série (le défaut qui bloquait)
 • « Refaire un examen » : l’examen repart tout de suite à la question 1, sans repasser par les règles.
 
 Le chrono et la feuille d’arrêt
-• Examen > la croix pendant une question > attendre dix secondes sans toucher : la question ne change pas, le compte reste figé. « Continuer l’examen » : le chrono repart du chiffre où il s’était arrêté. Verrouiller l’iPhone feuille fermée : au retour, le temps a bien couru (comme avant).
+• Examen > la croix pendant une question > attendre sans toucher : le compte continue de baisser, mais la question ne change pas sous la feuille. Au-delà de vingt secondes, « Continuer l’examen » passe aussitôt à la question suivante. Verrouiller l’iPhone feuille fermée : au retour, le temps a bien couru (comme avant).
 
 Retour
 • Accueil > « Continuer le cours » > une leçon > Retour : retour sur l’Accueil, pas sur le chapitre du Cours. Depuis le Cours (Cours > chapitre > leçon), Retour remonte d’un cran comme avant. Le glissement depuis le bord gauche fait la même chose.

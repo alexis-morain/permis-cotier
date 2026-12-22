@@ -17,22 +17,21 @@ import { surRetourAuPremierPlan } from '../../lib/natif';
  * branchés : une annonce en trop ne coûte rien, le réducteur ignore une
  * échéance qui n'est pas passée.
  *
- * `gelA` : l'instant où le chrono a été suspendu (la feuille « Arrêter
- * l'examen ? » est ouverte), `null` sinon. Gelé, il montre les secondes qu'il
- * restait à cet instant et n'annonce rien ; c'est `Quiz` qui décale
- * l'échéance de la durée du gel quand la feuille se ferme.
+ * `differe` : la feuille « Arrêter l'examen ? » est ouverte. Le temps continue
+ * de courir et s'affiche, mais l'échéance n'est pas annoncée : la question ne
+ * change pas sous la feuille. `Quiz` l'annonce à « Continuer l'examen ».
  */
-export function useChrono(echeance: number | null, echoir: () => void, gelA: number | null = null): number | null {
+export function useChrono(echeance: number | null, echoir: () => void, differe = false): number | null {
   // L'heure lue au dernier battement, et l'échéance qu'elle concerne : à la
   // question suivante, l'heure d'avant ne vaut plus, on relit la vraie.
   const [lu, setLu] = useState({ echeance, maintenant: Date.now() });
 
   useEffect(() => {
-    if (echeance === null || gelA !== null) return;
+    if (echeance === null) return;
     const battre = () => {
       const maintenant = Date.now();
       setLu({ echeance, maintenant });
-      if (maintenant >= echeance) echoir();
+      if (maintenant >= echeance && !differe) echoir();
     };
     const h = window.setInterval(battre, 1000);
     const surRetour = () => {
@@ -45,9 +44,8 @@ export function useChrono(echeance: number | null, echoir: () => void, gelA: num
       document.removeEventListener('visibilitychange', surRetour);
       debrancher();
     };
-  }, [echeance, echoir, gelA]);
+  }, [echeance, echoir, differe]);
 
   if (echeance === null) return null;
-  if (gelA !== null) return secondesRestantes(echeance, gelA);
   return secondesRestantes(echeance, lu.echeance === echeance ? lu.maintenant : Date.now());
 }
