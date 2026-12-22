@@ -40,7 +40,7 @@ export default function Pourboire() {
     } else if (etat === 'en-attente') {
       setMessage('Ton achat attend un accord (contrôle parental ou autre). Merci d’avance.');
     } else if (etat === 'echec') {
-      setMessage('L’achat n’a pas abouti. Tu n’as rien payé.');
+      setMessage('L’achat n’a pas abouti. En cas de débit, demande un remboursement sur reportaproblem.apple.com.');
     }
   }
 
