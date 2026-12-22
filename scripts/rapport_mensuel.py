@@ -344,12 +344,16 @@ def nb(texte: str | None) -> float | None:
 
 
 def plateforme_de(ligne: dict[str, str]) -> str | None:
-    """`ios` (iPhone, iPad) ou `mac`, d'après la colonne d'appareil ou de plateforme."""
-    v = (champ(ligne, "device", "platform") or "").lower()
-    if "mac" in v:
-        return "mac"
-    if any(mot in v for mot in ("iphone", "ipad", "ipod", "ios")):
-        return "ios"
+    """`ios` (iPhone, iPad) ou `mac`, d'après la colonne d'appareil, puis la version de plateforme.
+
+    Dans les rapports d'Apple, le Mac est « Desktop » dans `Device` et sa
+    `Platform Version` vaut « macOS 27.2 ».
+    """
+    for v in ((champ(ligne, "device") or "").lower(), (champ(ligne, "platform version", "platform") or "").lower()):
+        if "mac" in v or "desktop" in v:
+            return "mac"
+        if any(mot in v for mot in ("iphone", "ipad", "ipod", "ios")):
+            return "ios"
     return None
 
 
