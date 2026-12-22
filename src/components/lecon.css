@@ -154,3 +154,4 @@ html:not(.js) .lecon__mode { display: none; }
 }
 
 .fin__cours { font-weight: 600; margin: 0 0 0.5rem; }
+.fin__app { margin: 0.75rem 0 0; }
