@@ -589,3 +589,55 @@ def test_envoi_reel_appelle_resend(monkeypatch):
     monkeypatch.setattr(r, "envoyer", lambda sujet, html, texte, dest, cle, mois, *a: vus.append((sujet, dest, cle, mois)))
     assert r.main(["--mois", "2026-10"]) == 0
     assert vus == [("Le Permis Côtier : rapport d'octobre 2026", "dest@exemple.invalid", "re_cle", "2026-10")]
+
+
+# Lignes réelles des rapports d'analyse Apple (tabulations) : le Mac y est écrit
+# « Desktop » dans `Device`, et `Platform Version` vaut « macOS 26.5 ».
+TSV_REEL_TELECHARGEMENTS = (
+    "Date\tApp Name\tApp Apple Identifier\tDownload Type\tApp Version\tDevice\tPlatform Version"
+    "\tSource Type\tPage Type\tPre-Order\tTerritory\tCounts\n"
+    "2026-11-24\tLe Permis Côtier\t6818903859\tFirst-time download\t1.0.2\tDesktop\tmacOS 26.5\tApp Store search\tNo page\t\tFR\t1\n"
+    "2026-11-24\tLe Permis Côtier\t6818903859\tRedownload\t1.0.2\tDesktop\tmacOS 26.5\tApp Store search\tNo page\t\tFR\t2\n"
+    "2026-11-24\tLe Permis Côtier\t6818903859\tAuto-update\t1.0.2\tDesktop\tmacOS 27.2\tApp Store search\tNo page\t\tFR\t4\n"
+    "2026-11-24\tLe Permis Côtier\t6818903859\tFirst-time download\t1.0.21\tiPhone\tiOS 27.2\tApp Store search\tNo page\t\tFR\t5\n"
+    "2026-11-24\tLe Permis Côtier\t6818903859\tRestore\t1.0.21\tiPad\tiOS 27.0\tApp Store search\tNo page\t\tFR\t7\n"
+    "2026-11-24\tLe Permis Côtier\t6818903859\tManual update\t1.0.21\tiPhone\tiOS 27.2\tApp Store search\tNo page\t\tFR\t9\n"
+)
+TSV_REEL_SESSIONS = (
+    "Date\tApp Name\tApp Apple Identifier\tApp Version\tDevice\tPlatform Version\tSource Type\tPage Type"
+    "\tApp Download Date\tTerritory\tSessions\tTotal Session Duration\tUnique Devices\n"
+    "2026-11-01\tLe Permis Côtier\t6818903859\t1.0\tDesktop\tmacOS 27.2\tApp Store search\tNo page\t2026-11-11\tFR\t6\t6550\t1\n"
+    "2026-11-01\tLe Permis Côtier\t6818903859\t1.0.21\tiPhone\tiOS 27.2\tApp Store search\tNo page\t2026-11-11\tFR\t3\t300\t2\n"
+)
+
+
+def _reel(tsv):
+    lignes = r.lire_tsv(tsv.encode())
+    for l in lignes:
+        l["_mois"] = "2026-11"
+    return lignes
+
+
+def test_plateforme_de_reconnait_desktop_et_macos():
+    lignes = _reel(TSV_REEL_TELECHARGEMENTS)
+    assert [r.plateforme_de(l) for l in lignes] == ["mac", "mac", "mac", "ios", "ios", "ios"]
+    # Sans colonne d'appareil exploitable, la version de plateforme tranche.
+    assert r.plateforme_de({"device": "", "platform version": "macOS 27.2"}) == "mac"
+    assert r.plateforme_de({"device": "Desktop"}) == "mac"
+    assert r.plateforme_de({"device": "Apple TV", "platform version": "tvOS 27"}) is None
+
+
+def test_telechargements_reels_mac_et_types():
+    s = r.agreger_apple({"downloads": _reel(TSV_REEL_TELECHARGEMENTS)})
+    assert s["mac:dl_premiere"]["2026-11"] == 1
+    assert s["mac:dl_reinstall"]["2026-11"] == 2
+    assert s["mac:dl"]["2026-11"] == 3  # l'Auto-update du Mac ne compte pas
+    assert s["ios:dl"]["2026-11"] == 5  # ni Restore ni Manual update
+    assert s["ios:dl_premiere"]["2026-11"] == 5
+
+
+def test_sessions_reelles_mac():
+    s = r.agreger_apple({"sessions": _reel(TSV_REEL_SESSIONS)})
+    assert s["mac:sessions"]["2026-11"] == 6
+    assert s["mac:duree_session"]["2026-11"] == pytest.approx(6550 / 6)
+    assert s["ios:sessions"]["2026-11"] == 3
