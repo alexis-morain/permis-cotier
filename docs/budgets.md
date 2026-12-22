@@ -13,7 +13,7 @@ Décidées le 10 octobre 2026 (plan « app solide », décision 5), posées au l
 {
   "lignesParFichier": 600,
   "pourAppDansLesComposants": 40,
-  "examen": { "reference": 89246, "marge": 1024 }
+  "examen": { "reference": 90671, "marge": 1024 }
 }
 ```
 
@@ -64,3 +64,5 @@ visite. La marge repart entière.
 
 **Relevé le 14 novembre 2026** (88169 → 89246) : La voie courte de l'écran de départ (lien « dix questions mêlées »,
 prop `melange`, titre et nom de mesure `courte`) en prend le reste. La marge repart entière.
+
+**Relevé le 22 décembre 2026** (89246 → 90671, +1 425 octets, audit d'ergonomie de l'app, lots 1 à 4 et 7) : le code partagé avec le site porte désormais la feuille « Quitter la série ? » (le même composant que l'arrêt d'examen), l’échéance différée pendant la feuille, « Refaire un examen » sans repasser par les règles, la retouche de l'onglet sur un verdict, et la correction gardée à la reprise d'une série. La marge repart entière.

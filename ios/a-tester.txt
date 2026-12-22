@@ -1,3 +1,22 @@
+Navigation et séries : la croix, Retour, le chrono, la date d’examen, « Reprendre » une leçon.
+
+Sortir d’une série
+• Accueil > « Faire ma série du jour » (5 questions dues au moins : rater une série d’abord) > la croix : retour sur l’Accueil, barre d’onglets visible. Entraînement > un thème > la croix : retour sur la liste.
+• Une réponse donnée puis la croix : feuille « Quitter la série ? ». « Continuer » la ferme ; sans réponse, la croix sort tout de suite.
+• Examen recalé > « Revoir mes erreurs » > la croix : retour sur le verdict. Retoucher l’onglet Examen sur le verdict : retour aux règles. « Refaire un examen » repart tout de suite.
+
+Chrono
+• Examen > la croix > attendre : le compte continue de baisser, la question ne change pas sous la feuille. Passé vingt secondes, « Continuer l’examen » passe aussitôt à la question suivante.
+
+Retour et leçons
+• Accueil > « Continuer le cours » > leçon > Retour : retour sur l’Accueil. Depuis le Cours, Retour remonte d’un cran comme avant.
+• Série > « La leçon qui l’explique » > « Revenir à ta série » : même question, déjà corrigée. Leçon quittée à l’étape 3 : « Reprendre » rouvre à cette étape.
+
+Date d’examen (Réglages, présentation, questionnaire)
+• Champ vide : « Choisir une date ». Pas de fenêtre de notifications tant qu’aucune date n’est choisie ; après le choix, les rappels 1700 à 1707 sont posés. Jours passés grisés.
+
+À regarder aussi : barre d’onglets jamais absente (iPhone, iPad) ; VoiceOver lit la croix « Quitter » ou « Arrêter » ; Mac : Échap ouvre la feuille.
+
 Demande de note : rien de visible. Sur TestFlight la fenêtre d’Apple ne s’affiche jamais (système) ; on vérifie seulement que rien d’autre ne change : examen réussi et fin de la dernière leçon d’un chapitre (« Leçon faite ») s’affichent comme avant, sans blocage ; examen recalé ou leçon non finale : rien de nouveau.
 
 Rappel des questions à revoir (Fiche > Réglages > Rappel, éteint par défaut)

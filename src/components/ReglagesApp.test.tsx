@@ -58,13 +58,42 @@ describe('les réglages de l’app', () => {
     const ecoute = (e: Event) => annonces.push((e as CustomEvent).detail);
     window.addEventListener('permis-cotier:date-examen', ecoute);
     rendre();
-    fireEvent.change(screen.getByLabelText('Date de l’examen'), { target: { value: '2027-02-01' } });
+    const champ = screen.getByLabelText('Date de l’examen');
+    // Un `change` du sélecteur n'enregistre rien et n'annonce rien : la
+    // permission des notifications attend que la date soit choisie.
+    fireEvent.change(champ, { target: { value: '2027-02-01' } });
+    expect(charger().dateExamen).toBeNull();
+    expect(annonces).toEqual([]);
+    fireEvent.blur(champ);
     expect(charger().dateExamen).toBe('2027-02-01');
     fireEvent.click(screen.getByRole('button', { name: 'Effacer la date' }));
     expect(charger().dateExamen).toBeNull();
     expect(screen.queryByRole('button', { name: 'Effacer la date' })).toBeNull();
     expect(annonces).toEqual(['2027-02-01', null]);
     window.removeEventListener('permis-cotier:date-examen', ecoute);
+  });
+
+  it('valide aussi la date quand l’écran se ferme avec un brouillon', () => {
+    const { unmount } = rendre();
+    fireEvent.change(screen.getByLabelText('Date de l’examen'), { target: { value: '2027-02-01' } });
+    unmount();
+    expect(charger().dateExamen).toBe('2027-02-01');
+  });
+
+  it('refuse une date passée, remet l’ancienne, et pose le jour même en minimum', () => {
+    sauvegarder({ ...etatInitial(), dateExamen: '2027-02-01' });
+    rendre();
+    const champ = screen.getByLabelText('Date de l’examen') as HTMLInputElement;
+    expect(champ.min).toBe(aujourdhui());
+    fireEvent.change(champ, { target: { value: '2020-01-01' } });
+    fireEvent.blur(champ);
+    expect(charger().dateExamen).toBe('2027-02-01');
+    expect(champ.value).toBe('2027-02-01');
+  });
+
+  it('invite à choisir une date tant que le champ est vide', () => {
+    rendre();
+    expect(screen.getByLabelText('Date de l’examen').hasAttribute('data-vide')).toBe(true);
   });
 
   it('change le rythme par un groupe de boutons dont un est enfoncé', () => {
