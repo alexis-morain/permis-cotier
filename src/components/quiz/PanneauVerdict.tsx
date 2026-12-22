@@ -90,6 +90,10 @@ function ConfirmationArret({ session, demanderArret, envoyer, continuer }: Props
 
 function BarreAction({ mode, session, question, demanderArret, envoyer, suivante, app }: Props & { suivante: string; app: boolean }) {
   const selection = session.selections[session.index] ?? [];
+  // En examen, rien de coché : « Passer » est le geste permis, pas le geste
+  // attendu. Dans l'app, il se tait en secondaire ; le jaune revient avec
+  // « Valider et passer ». Le site garde son bouton noir, `Arrêter` à côté.
+  const passer = mode === 'examen' && selection.length === 0;
   return (
     <div
       className={`jeu__actions jeu__actions--collant${
@@ -106,14 +110,14 @@ function BarreAction({ mode, session, question, demanderArret, envoyer, suivante
         </button>
       ) : (
         <button
-          className="bouton bouton--principal"
+          className={app && passer ? 'bouton' : 'bouton bouton--principal'}
           type="button"
           disabled={mode === 'entrainement' && selection.length === 0}
           onClick={() => envoyer({ type: 'valider', maintenant: Date.now() })}
         >
           {/* En examen, rien de coché : le bouton dit ce qu'il fait, il saute
               la question, comptée sans réponse comme au buzzer. */}
-          {mode === 'examen' ? (selection.length === 0 ? 'Passer' : 'Valider et passer') : 'Valider'}
+          {mode === 'examen' ? (passer ? 'Passer' : 'Valider et passer') : 'Valider'}
         </button>
       )}
       {!app &&

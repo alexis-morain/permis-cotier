@@ -291,6 +291,7 @@ npm run audit:seo | poids        # relit dist/ ; poids -- --reference <dist de m
 npm run valider                  # YAML publiés, --inbox pour les brouillons
 npm run doublons                 # redites candidates ; --verifier en CI
 npm run credits | partage | feux | balisage | navires | ecluses | carte   # --verifier en CI
+node scripts/verifier-petit-ecran.mjs   # 375 × 667 : deux propositions sous une image ; à la main, après `build:app`
 .venv/bin/python -m pytest tests -q          # validateur et générateurs
 .venv/bin/python scripts/couverture.py       # notions ; --profondeur dit où écrire
 python3 scripts/convertir.py <f> --retirer c,d   # ou --lot <fichier de lot>

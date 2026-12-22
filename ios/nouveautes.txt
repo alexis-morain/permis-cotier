@@ -1,2 +1,3 @@
 Une présentation en cinq étapes à la première ouverture : le cours, une vraie question à essayer, l’examen blanc, et comment tes erreurs reviennent. Tu peux y poser la date de ton épreuve, et la revoir depuis les Réglages.
 Nouveau : un rappel facultatif, éteint par défaut. Dans la Fiche > Réglages, « Me prévenir quand des questions sont à revoir » t’envoie une seule notification à 18 h, le jour où au moins cinq questions sont à repasser. Rien d’autre, jamais.
+Plus à l’aise sur un petit iPhone : sous une question illustrée, tu vois maintenant deux propositions sans faire défiler. Réglages à portée dans ta Fiche, et un rappel pour poser la date de ton examen.
