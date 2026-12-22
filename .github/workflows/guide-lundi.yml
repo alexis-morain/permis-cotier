@@ -17,8 +17,9 @@ name: Guide du lundi
 # build. `jour` (AAAA-MM-JJ) choisit l'article à vérifier, par défaut celui
 # d'aujourd'hui à Paris ; `a_blanc` ne lance ni build ni IndexNow.
 #
-# Secrets du dépôt : CLOUDFLARE_API_TOKEN (permission Workers CI écriture) et
-# CLOUDFLARE_ACCOUNT_ID.
+# Secrets de l'environnement `guide-lundi`, réservé à la branche `main` :
+# CLOUDFLARE_API_TOKEN (permission Workers CI écriture) et CLOUDFLARE_ACCOUNT_ID.
+# Aucun secret Cloudflare au niveau du dépôt : une PR ne peut pas les lire.
 on:
   schedule:
     - cron: '30 5 * * 1'
@@ -44,6 +45,7 @@ concurrency:
 jobs:
   reconstruire:
     runs-on: ubuntu-latest
+    environment: guide-lundi
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

@@ -1650,7 +1650,7 @@ describe('l’écran de jeu dans l’app', () => {
       repondreFaux();
       fireEvent.click(screen.getByRole('button', { name: /^(Passer|Valider et passer)$/ }));
     }
-    expect(screen.getByRole('link', { name: 'Refaire un examen' }).getAttribute('href')).toBe('/examen');
+    expect(screen.getByRole('button', { name: 'Refaire un examen' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Accueil' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Partager' }));
@@ -1939,7 +1939,7 @@ describe('le résultat d’un examen recalé, dans l’app', () => {
     const revoir = screen.getByRole('link', { name: 'Revoir mes 6 erreurs' });
     expect(revoir.getAttribute('href')).toMatch(/^\/revoir\?examen=ecluses-/);
     expect(revoir.className).toContain('bouton--principal');
-    const refaire = screen.getByRole('link', { name: 'Refaire un examen' });
+    const refaire = screen.getByRole('button', { name: 'Refaire un examen' });
     expect(refaire.className).not.toContain('bouton--principal');
     expect(refaire.className).toContain('bouton--discret');
   });
@@ -1959,7 +1959,7 @@ describe('le résultat d’un examen recalé, dans l’app', () => {
   it('laisse l’examen reçu comme il était : refaire en jaune, tout le récapitulatif', () => {
     jouer(2);
     expect(screen.queryByRole('link', { name: /Revoir m/ })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Refaire un examen' }).className).toContain('bouton--principal');
+    expect(screen.getByRole('button', { name: 'Refaire un examen' }).className).toContain('bouton--principal');
     expect(document.querySelectorAll('.recap__ligne')).toHaveLength(8);
     expect(screen.queryByRole('button', { name: /Voir les/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Partager' })).toBeTruthy();

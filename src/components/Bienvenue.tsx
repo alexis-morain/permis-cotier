@@ -17,6 +17,7 @@ import { PROGRESSION_CHANGEE } from '../lib/vivant';
 import { DemoCours, DemoExamen, mouvementReduit } from './bienvenue/demos';
 import { ICONES } from './bienvenue/icones';
 import QuestionEssai from './bienvenue/QuestionEssai';
+import { useDateValidee } from './useDateValidee';
 // Les propositions, le verdict, le score et le pavillon Q sont ceux du jeu : la
 // présentation n'en redessine aucun. Cet îlot n'existe que dans la coquille
 // (`[ecran].astro` est vidée hors de la cible « app »), ces feuilles n'entrent
@@ -61,6 +62,9 @@ export default function Bienvenue({ question, lecons, nbQuestions, rejoue = fals
   const [etape, setEtape] = useState(0);
   const [date, setDate] = useState(() => charger().dateExamen ?? '');
   const [sansDate, setSansDate] = useState(false);
+  // La date se valide à la fermeture du sélecteur, pas à chaque cran
+  // (`useDateValidee`) ; en quittant la présentation, un brouillon part aussi.
+  const { champ: champDate, retenir: retenirLaDate } = useDateValidee(date, (valeur) => poserLaDate(valeur));
   const [reduit] = useState(mouvementReduit);
 
   const piste = useRef<HTMLDivElement>(null);
@@ -87,6 +91,7 @@ export default function Bienvenue({ question, lecons, nbQuestions, rejoue = fals
 
   /** Fermer : range le jour, rend la barre d'onglets, dit à la mesure d'où l'on sort. */
   function conclure(genre: 'passe' | 'fini') {
+    retenirLaDate();
     marquerBienvenueVue(aujourdhui());
     void modeConcentration(false);
     if (genre === 'passe') evenement('bienvenue-passe', { etape: etape + 1 });
@@ -247,8 +252,7 @@ export default function Bienvenue({ question, lecons, nbQuestions, rejoue = fals
                 id="bienvenue-date"
                 className="champ bienvenue__champ"
                 type="date"
-                value={date}
-                onChange={(e) => poserLaDate(e.target.value)}
+                {...champDate}
               />
               <button className="bouton bouton--discret bienvenue__inconnue" type="button" onClick={() => poserLaDate('')}>
                 Je ne sais pas encore

@@ -33,6 +33,29 @@ describe('la fiche dans l’app', () => {
     expect(screen.queryByText(/Elle se remplit en jouant/)).toBeNull();
   });
 
+  describe('Réglages en tête', () => {
+    it('met un lien Réglages à côté du titre', () => {
+      render(<ProfilCandidat banque={banque} totalLecons={105} />);
+      const lien = screen.getByRole('link', { name: 'Réglages' });
+      expect(lien.getAttribute('href')).toBe('/parametres');
+      // Dans la ligne du titre, avant tout le reste de la page.
+      expect(lien.closest('.fiche__titre')?.querySelector('h1')?.textContent).toBe('Ta fiche');
+    });
+
+    it('invite à poser la date d’examen tant qu’elle manque', () => {
+      render(<ProfilCandidat banque={banque} totalLecons={105} />);
+      const invite = screen.getByRole('link', { name: 'Ta date d’examen' });
+      expect(invite.getAttribute('href')).toBe('/parametres');
+    });
+
+    it('se tait quand la date est posée', () => {
+      sauvegarder({ ...etatInitial(), dateExamen: '2099-06-01' });
+      render(<ProfilCandidat banque={banque} totalLecons={105} />);
+      expect(screen.queryByRole('link', { name: 'Ta date d’examen' })).toBeNull();
+      expect(screen.getByRole('link', { name: 'Réglages' })).toBeTruthy();
+    });
+  });
+
   describe('allégée : le bilan seulement', () => {
     const themes = ['vhf', 'balisage', 'meteo', 'feux', 'securite'];
     const grosse = themes.map((t, i) => ({ id: `${t}-0`, theme: t, notion: `${t}-n` , i }));

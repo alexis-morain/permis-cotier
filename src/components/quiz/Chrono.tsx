@@ -16,8 +16,12 @@ import { surRetourAuPremierPlan } from '../../lib/natif';
  * part pas toujours dans une WKWebView rendue au premier plan. Les deux sont
  * branchés : une annonce en trop ne coûte rien, le réducteur ignore une
  * échéance qui n'est pas passée.
+ *
+ * `differe` : la feuille « Arrêter l'examen ? » est ouverte. Le temps continue
+ * de courir et s'affiche, mais l'échéance n'est pas annoncée : la question ne
+ * change pas sous la feuille. `Quiz` l'annonce à « Continuer l'examen ».
  */
-export function useChrono(echeance: number | null, echoir: () => void): number | null {
+export function useChrono(echeance: number | null, echoir: () => void, differe = false): number | null {
   // L'heure lue au dernier battement, et l'échéance qu'elle concerne : à la
   // question suivante, l'heure d'avant ne vaut plus, on relit la vraie.
   const [lu, setLu] = useState({ echeance, maintenant: Date.now() });
@@ -27,7 +31,7 @@ export function useChrono(echeance: number | null, echoir: () => void): number |
     const battre = () => {
       const maintenant = Date.now();
       setLu({ echeance, maintenant });
-      if (maintenant >= echeance) echoir();
+      if (maintenant >= echeance && !differe) echoir();
     };
     const h = window.setInterval(battre, 1000);
     const surRetour = () => {
@@ -40,7 +44,7 @@ export function useChrono(echeance: number | null, echoir: () => void): number |
       document.removeEventListener('visibilitychange', surRetour);
       debrancher();
     };
-  }, [echeance, echoir]);
+  }, [echeance, echoir, differe]);
 
   if (echeance === null) return null;
   return secondesRestantes(echeance, lu.echeance === echeance ? lu.maintenant : Date.now());
