@@ -12,6 +12,8 @@ interface Props {
   retourLecon: string;
   arretDemande: boolean;
   demanderArret: (oui: boolean) => void;
+  /** Quitter une série d'entraînement (la croix, après confirmation). */
+  sortir: () => void;
   envoyer: (action: Action) => void;
   verdict: RefObject<HTMLDivElement | null>;
   continuer: RefObject<HTMLButtonElement | null>;
@@ -52,12 +54,33 @@ export default function PanneauVerdict(props: Props) {
 }
 
 /**
- * Le chrono ne s'arrête pas pendant qu'on hésite, sinon la confirmation
- * deviendrait un bouton pause. Mais elle survit au passage de la question :
- * la refermer sous le pouce du candidat annulait son geste, et elle se relit
- * à chaque rendu, donc le nombre de questions restantes suit.
+ * Pendant la confirmation, le chrono est suspendu (`Quiz`, `gelA`) : la
+ * question ne change pas sous la feuille, et elle garde son temps à
+ * « Continuer l'examen ». En entraînement, la même feuille demande de
+ * confirmer le départ d'une série entamée.
  */
-function ConfirmationArret({ session, demanderArret, envoyer, continuer }: Props) {
+function ConfirmationArret({ mode, session, demanderArret, sortir, envoyer, continuer }: Props) {
+  if (mode === 'entrainement') {
+    return (
+      <div className="arret" role="group" aria-label="Quitter la série">
+        <p className="arret__question">Quitter la série ?</p>
+        <p className="discret">
+          {session.journal.length > 1
+            ? `Tes ${session.journal.length} réponses restent comptées`
+            : 'Ta réponse reste comptée'}{' '}
+          dans ta progression. Les questions qui restent ne seront pas jouées.
+        </p>
+        <div className="jeu__actions">
+          <button className="bouton bouton--principal" type="button" ref={continuer} onClick={() => demanderArret(false)}>
+            Continuer la série
+          </button>
+          <button className="bouton" type="button" onClick={sortir}>
+            Quitter la série
+          </button>
+        </div>
+      </div>
+    );
+  }
   const restantes = session.questions.length - session.index;
   return (
     <div className="arret" role="group" aria-label="Arrêter l’examen">

@@ -300,6 +300,12 @@ export interface SessionSauvegardee {
   journal: { id: string; juste: boolean; ms?: number }[];
   /** Date d'écriture, en millisecondes. */
   majLe: number;
+  /**
+   * Entraînement seul : la question courante est répondue et corrigée. Sans
+   * elle, « Revenir à ta série » depuis la leçon d'une question ratée rendait
+   * la même question, non répondue. Absente des sauvegardes d'avant.
+   */
+  corrigee?: boolean;
 }
 
 /** Rend `null` quand il n'y a rien à reprendre : série finie, ou pas commencée. */
@@ -319,6 +325,7 @@ export function extraireSauvegarde(
     echeance: s.echeance,
     journal: s.journal.map((ligne) => ({ ...ligne })),
     majLe: maintenant,
+    ...(s.mode === 'entrainement' && s.corrigee ? { corrigee: true } : {}),
   };
 }
 
@@ -359,6 +366,11 @@ export function restaurerSession(
         : maintenant + SECONDES_PAR_QUESTION * 1000
       : null;
 
+  const selections = questions.map((_, i) => [...(sauvegarde.selections[i] ?? [])]);
+  // Une série d'entraînement laissée sur une question corrigée la retrouve
+  // corrigée, avec ce qui avait été coché : la correction vue ne se perd pas.
+  const corrigee = mode === 'entrainement' && sauvegarde.corrigee === true && selections[index].length > 0;
+
   return {
     mode,
     questions,
@@ -366,10 +378,10 @@ export function restaurerSession(
     // plutôt que de refuser la reprise pour si peu.
     graine: typeof sauvegarde.graine === 'number' ? sauvegarde.graine : graineDeSession(),
     index,
-    selections: questions.map((_, i) => [...(sauvegarde.selections[i] ?? [])]),
+    selections,
     echeance,
-    corrigee: false,
-    juste: null,
+    corrigee,
+    juste: corrigee ? corriger(questions[index], selections[index]) : null,
     phase: 'en-cours',
     resultat: null,
     interrompu: false,

@@ -304,18 +304,20 @@ type Commande = 'valider' | 'passer' | 'quitter';
 /**
  * Échap, le menu « Quitter » : en examen, la confirmation d'arrêt s'ouvre, et
  * se referme au second appui, comme « Continuer l'examen ». En entraînement,
- * rien n'est perdu à partir, la série est écrite : on suit le lien de l'écran,
- * la croix de l'app ou « Changer de thème » du site, pour passer par les
- * mêmes chemins qu'un clic.
+ * on suit le geste de l'écran, la croix de l'app ou « Changer de thème » du
+ * site, pour passer par les mêmes chemins qu'un clic ; la feuille d'une série
+ * entamée, une fois ouverte, se referme comme celle de l'examen.
  */
 function quitter(contexte: ContexteClavier, demanderArret: (oui: boolean) => void): boolean {
   const { session: s, mode: m, arretDemande: arret } = contexte;
   if (s.phase !== 'en-cours') return false;
-  if (m === 'examen') {
+  if (m === 'examen' || arret) {
     demanderArret(!arret);
     return true;
   }
-  const lien = document.querySelector<HTMLAnchorElement>('a.jeu__croix, .jeu__entete a.signaler');
+  // Un bouton dans l'app (la croix, qui demande confirmation d'une série
+  // entamée), un lien sur le site.
+  const lien = document.querySelector<HTMLElement>('.jeu__croix, .jeu__entete a.signaler');
   if (!lien) return false;
   lien.click();
   return true;

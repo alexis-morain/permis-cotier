@@ -18,27 +18,25 @@ const urgent = (restant: number | null) => restant !== null && restant <= 5;
 /**
  * La barre du haut de l'app : la croix à gauche, « 2 / 10 » au centre, le
  * chrono à droite en examen, et dessous une jauge fine pleine largeur. La
- * croix arrête l'examen (avec la confirmation) ou ramène au choix du thème.
+ * croix arrête l'examen (avec la confirmation) ou quitte la série, pour
+ * revenir à l'écran d'où l'on vient (`quitter`, que `Quiz` définit).
  * Le compteur est muet pour VoiceOver, qui entend déjà « Question 12 sur 40 »
  * en tête de l'énoncé. Pas de jauge de chrono : le nombre dit tout, et passe
  * au rouge sur les cinq dernières secondes.
  */
-export function EnteteApp({ session, mode, demanderArret, echoir, gelA, theme }: Props & { mode: Mode; demanderArret: (oui: boolean) => void; theme: string }) {
+export function EnteteApp({ session, mode, quitter, echoir, gelA, theme }: Props & { mode: Mode; quitter: () => void; theme: string }) {
   const restant = useChrono(session.echeance, echoir, gelA);
   const presse = urgent(restant);
   const groupe = groupeDuTheme(theme);
   return (
     <>
     <div className="jeu__entete">
-      {mode === 'examen' ? (
-        <button className="jeu__croix" type="button" aria-label="Arrêter" onClick={() => demanderArret(true)}>
-          <span aria-hidden="true">✕</span>
-        </button>
-      ) : (
-        <a className="jeu__croix" href="/entrainement" aria-label="Quitter">
-          <span aria-hidden="true">✕</span>
-        </a>
-      )}
+      {/* Un bouton dans les deux cas : un lien vers `/entrainement` était pris
+          pour une racine d'onglet par la coquille, qui basculait et laissait
+          l'onglet d'origine sur sa série (audit du 22 décembre, D1). */}
+      <button className="jeu__croix" type="button" aria-label={mode === 'examen' ? 'Arrêter' : 'Quitter'} onClick={quitter}>
+        <span aria-hidden="true">✕</span>
+      </button>
       <span className="jeu__compteur" aria-hidden="true">
         {session.index + 1} / {session.questions.length}
       </span>

@@ -11,6 +11,8 @@ import { ATTENTE_BANQUE, chargerBanqueServie } from '../lib/banque-distante';
 import { nomDuTheme } from '../lib/themes-client';
 import { POUR_APP } from '../lib/cible';
 import { vibrer } from '../lib/natif';
+import { revenirOuAller } from '../lib/historique-onglet';
+import { EVENEMENT_RETOUCHE } from '../lib/retouche';
 import { defilerSec, remonterAuBloc } from '../lib/defilement';
 import { banqueGardee, chercherMiseAJour, plusRecente } from '../lib/banque-locale';
 import BoutonSignal from './BoutonSignal';
@@ -279,6 +281,16 @@ function Partie({
   // seconde.
   const echoir = useCallback(() => envoyer({ type: 'echu', maintenant: Date.now() }), []);
 
+  // La croix de l'app. En examen, la feuille d'arrêt. En entraînement, une
+  // série entamée demande d'abord confirmation (la série n'est reprenable que
+  // d'ici), une série sans réponse part tout de suite. Sortir, c'est revenir à
+  // l'écran d'où l'on vient, dans le même onglet (`revenirOuAller`).
+  const sortir = useCallback(() => revenirOuAller('/entrainement'), []);
+  const quitter = () => {
+    if (mode === 'examen' || session.journal.length > 0) setArretDemande(true);
+    else sortir();
+  };
+
   // « Encore 10 » : une série neuve du même thème, tirée de la progression telle
   // que la série qui vient de finir l'a laissée. Le journal repart de zéro, et
   // les badges annoncés avec : ils étaient ceux de la série d'avant.
@@ -292,6 +304,41 @@ function Partie({
     });
     defilerSec(0);
   }, [mode, questions]);
+
+  // « Refaire un examen » : quarante autres questions, lancées tout de suite.
+  // L'écran des règles, l'élève vient de le lire ; il reste à la première
+  // ouverture. Même geste que « Encore 10 » : le journal repart de zéro.
+  const refaireExamen = useCallback(() => {
+    journalEcrit.current = 0;
+    setGagnes([]);
+    setVisuelAbsent(null);
+    const maintenant = Date.now();
+    envoyer({
+      type: 'restaurer',
+      session: reduire(creerSession('examen', tirerExamen(questions, aleaSeme(maintenant >>> 0))), {
+        type: 'commencer',
+        maintenant,
+      }),
+    });
+    defilerSec(0);
+  }, [questions]);
+
+  // Retoucher l'onglet Examen sur un verdict ramène aux règles, comme la
+  // retouche d'un onglet ramène partout ailleurs à sa racine : le verdict n'est
+  // pas dans l'historique, la coquille le dit par `app:retouche`.
+  const surVerdict = session.phase === 'resultat';
+  useEffect(() => {
+    if (mode !== 'examen' || !surVerdict) return;
+    const retourner = () => {
+      journalEcrit.current = 0;
+      setGagnes([]);
+      setDepart(charger());
+      envoyer({ type: 'restaurer', session: creerSession('examen', tirerExamen(questions, aleaSeme(Date.now() >>> 0))) });
+      defilerSec(0);
+    };
+    window.addEventListener(EVENEMENT_RETOUCHE, retourner);
+    return () => window.removeEventListener(EVENEMENT_RETOUCHE, retourner);
+  }, [mode, surVerdict, questions]);
 
   const reprendreDepuis = useCallback((reprise: Session) => {
     // Les réponses du journal repris ont déjà été comptées dans la progression
@@ -327,6 +374,7 @@ function Partie({
         retour={retour}
         retourLecon={retourLecon}
         badges={gagnes}
+        refaire={POUR_APP && mode === 'examen' ? refaireExamen : undefined}
         serie={
           mode === 'entrainement' && !revoir
             ? { encore: Math.min(TAILLE_SERIE_COURTE, questions.length), relancer: encore }
@@ -344,7 +392,7 @@ function Partie({
   // déjà remplacé celle d'avant.
   const offreReprise =
     repriseSerie !== null &&
-    repriseSerie.index > 0 &&
+    (repriseSerie.index > 0 || repriseSerie.corrigee) &&
     !repriseEcartee &&
     session.index === 0 &&
     session.journal.length === 0 &&
@@ -358,6 +406,7 @@ function Partie({
       retourLecon={retourLecon}
       arretDemande={arretDemande}
       demanderArret={setArretDemande}
+      sortir={sortir}
       envoyer={envoyer}
       verdict={verdict}
       continuer={continuer}
@@ -393,7 +442,7 @@ function Partie({
         </div>
       )}
 
-      {POUR_APP ? <EnteteApp session={session} mode={mode} demanderArret={setArretDemande} echoir={echoir} gelA={gelA} theme={affichee.theme} /> : <EnteteSite session={session} echoir={echoir} gelA={gelA} mode={mode} theme={affichee.theme} />}
+      {POUR_APP ? <EnteteApp session={session} mode={mode} quitter={quitter} echoir={echoir} gelA={gelA} theme={affichee.theme} /> : <EnteteSite session={session} echoir={echoir} gelA={gelA} mode={mode} theme={affichee.theme} />}
 
       {rienDu && session.index === 0 && (
         <p className="discret">
