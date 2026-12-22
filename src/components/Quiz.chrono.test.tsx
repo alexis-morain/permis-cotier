@@ -160,28 +160,62 @@ describe('le retour au premier plan', () => {
 /**
  * La confirmation d'arrêt et le chrono.
  *
- * Au simulateur, la boîte « Arrêter l'examen maintenant ? » se refermait
- * toute seule quand le temps faisait passer la question : le candidat qui
- * hésitait voyait son geste annulé sous son pouce. Le chrono ne s'arrête pas
- * pendant la confirmation, mais elle, elle reste.
+ * Audit d'ergonomie du 22 décembre (D4) : la question changeait sous la
+ * feuille « Arrêter l'examen maintenant ? » pendant que le candidat hésitait,
+ * et la réponse cochée partait avec. Le chrono est suspendu pendant la feuille,
+ * et l'échéance est décalée du temps passé feuille ouverte quand elle se
+ * ferme : la question garde le temps qu'il lui restait. Hors feuille, il reste
+ * une horloge murale (les tests du retour au premier plan, plus haut).
  */
 describe('la confirmation d’arrêt', () => {
-  it('survit au passage de la question par le chrono', () => {
+  it('suspend le chrono : la question ne passe pas sous la feuille', () => {
     commencer();
+    act(() => {
+      vi.advanceTimersByTime(3_000);
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
     expect(screen.getByText('Arrêter l’examen maintenant ?')).toBeTruthy();
+    expect(secondesAffichees()).toBe(17);
 
-    // Vingt et une secondes : la première question part au buzzer.
+    // Vingt et une secondes feuille ouverte : rien ne bouge, ni la question,
+    // ni le compte, ni ce qui avait été coché.
     act(() => {
       vi.advanceTimersByTime(21_000);
     });
-
-    expect(screen.getByText(/Énoncé de ecluses-0002/)).toBeTruthy();
-    expect(screen.getByText('Arrêter l’examen maintenant ?')).toBeTruthy();
-    // Et elle décrit l'état présent : une question jouée, deux restantes.
-    expect(screen.getByText(/Il te reste 2 questions/)).toBeTruthy();
-    // Le focus reste dans la confirmation, pas sur l'énoncé qui vient d'arriver.
+    expect(screen.getByText(/Énoncé de ecluses-0001/)).toBeTruthy();
+    expect(screen.queryByText(/Énoncé de ecluses-0002/)).toBeNull();
+    expect(secondesAffichees()).toBe(17);
+    expect(screen.getByText(/Il te reste 3 questions/)).toBeTruthy();
+    // Le focus reste dans la confirmation.
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Continuer l’examen' }));
+  });
+
+  it('ne laisse pas le retour au premier plan faire passer la question feuille ouverte', () => {
+    commencer();
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
+    vi.setSystemTime(DEPART + 600_000);
+    act(() => retours.forEach((recaler) => recaler()));
+    expect(screen.getByText(/Énoncé de ecluses-0001/)).toBeTruthy();
+  });
+
+  it('rend à la question le temps qu’il lui restait en se refermant', () => {
+    commencer();
+    act(() => {
+      vi.advanceTimersByTime(3_000);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer l’examen' }));
+    expect(screen.getByText(/Énoncé de ecluses-0001/)).toBeTruthy();
+    expect(secondesAffichees()).toBe(17);
+
+    // Et l'horloge repart, murale : dix-sept secondes plus tard, elle passe.
+    act(() => {
+      vi.advanceTimersByTime(17_000);
+    });
+    expect(screen.getByText(/Énoncé de ecluses-0002/)).toBeTruthy();
   });
 
   it('ne pose le focus sur l’énoncé qu’au changement de question, pas à chaque seconde', () => {

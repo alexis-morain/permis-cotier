@@ -90,6 +90,11 @@ export type Action =
   | { type: 'suivante'; maintenant?: number }
   /** Le chrono annonce l'échéance passée ; sans effet si elle ne l'est pas. */
   | { type: 'echu'; maintenant?: number }
+  /**
+   * Repousse l'échéance de `ms` : le temps passé devant la feuille d'arrêt ne
+   * compte pas, la question garde ce qui lui restait. Sans effet hors examen.
+   */
+  | { type: 'decaler'; ms: number }
   | { type: 'terminer' };
 
 export function creerSession(
@@ -263,6 +268,10 @@ export function reduire(s: Session, action: Action): Session {
         maintenant,
       );
     }
+
+    case 'decaler':
+      if (s.echeance === null || !(action.ms > 0)) return s;
+      return { ...s, echeance: s.echeance + action.ms };
 
     case 'terminer':
       // Les questions jamais atteintes ne comptent pas : `index` est le nombre

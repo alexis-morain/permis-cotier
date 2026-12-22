@@ -16,14 +16,19 @@ import { surRetourAuPremierPlan } from '../../lib/natif';
  * part pas toujours dans une WKWebView rendue au premier plan. Les deux sont
  * branchés : une annonce en trop ne coûte rien, le réducteur ignore une
  * échéance qui n'est pas passée.
+ *
+ * `gelA` : l'instant où le chrono a été suspendu (la feuille « Arrêter
+ * l'examen ? » est ouverte), `null` sinon. Gelé, il montre les secondes qu'il
+ * restait à cet instant et n'annonce rien ; c'est `Quiz` qui décale
+ * l'échéance de la durée du gel quand la feuille se ferme.
  */
-export function useChrono(echeance: number | null, echoir: () => void): number | null {
+export function useChrono(echeance: number | null, echoir: () => void, gelA: number | null = null): number | null {
   // L'heure lue au dernier battement, et l'échéance qu'elle concerne : à la
   // question suivante, l'heure d'avant ne vaut plus, on relit la vraie.
   const [lu, setLu] = useState({ echeance, maintenant: Date.now() });
 
   useEffect(() => {
-    if (echeance === null) return;
+    if (echeance === null || gelA !== null) return;
     const battre = () => {
       const maintenant = Date.now();
       setLu({ echeance, maintenant });
@@ -40,8 +45,9 @@ export function useChrono(echeance: number | null, echoir: () => void): number |
       document.removeEventListener('visibilitychange', surRetour);
       debrancher();
     };
-  }, [echeance, echoir]);
+  }, [echeance, echoir, gelA]);
 
   if (echeance === null) return null;
+  if (gelA !== null) return secondesRestantes(echeance, gelA);
   return secondesRestantes(echeance, lu.echeance === echeance ? lu.maintenant : Date.now());
 }

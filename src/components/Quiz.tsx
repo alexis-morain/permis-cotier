@@ -152,6 +152,11 @@ function Partie({
   // ce qui s'est passé ; la description, elle, permet encore de répondre.
   const [visuelAbsent, setVisuelAbsent] = useState<string | null>(null);
   const [arretDemande, setArretDemande] = useState(false);
+  // Le chrono s'arrête pendant la feuille d'arrêt : à sa fermeture l'échéance
+  // est repoussée du temps qu'elle est restée ouverte (`decaler`). `gelA` est
+  // l'instant de l'ouverture, que l'en-tête montre figé.
+  const [gelA, setGelA] = useState<number | null>(null);
+  const gelRef = useRef<number | null>(null);
   const journalEcrit = useRef(0);
   const verdict = useRef<HTMLDivElement>(null);
   const continuer = useRef<HTMLButtonElement>(null);
@@ -237,6 +242,18 @@ function Partie({
   useEffect(() => {
     if (arretDemande) continuer.current?.focus();
   }, [arretDemande]);
+
+  useEffect(() => {
+    if (mode !== 'examen') return;
+    if (arretDemande) {
+      gelRef.current = Date.now();
+      setGelA(gelRef.current);
+    } else if (gelRef.current !== null) {
+      envoyer({ type: 'decaler', ms: Date.now() - gelRef.current });
+      gelRef.current = null;
+      setGelA(null);
+    }
+  }, [arretDemande, mode]);
 
   // Le focus sur l'énoncé, au montage de chaque question et à ce moment-là
   // seulement. Une fonction de référence recréée à chaque rendu était
@@ -376,7 +393,7 @@ function Partie({
         </div>
       )}
 
-      {POUR_APP ? <EnteteApp session={session} mode={mode} demanderArret={setArretDemande} echoir={echoir} theme={affichee.theme} /> : <EnteteSite session={session} echoir={echoir} mode={mode} theme={affichee.theme} />}
+      {POUR_APP ? <EnteteApp session={session} mode={mode} demanderArret={setArretDemande} echoir={echoir} gelA={gelA} theme={affichee.theme} /> : <EnteteSite session={session} echoir={echoir} gelA={gelA} mode={mode} theme={affichee.theme} />}
 
       {rienDu && session.index === 0 && (
         <p className="discret">
