@@ -12,6 +12,8 @@ interface Props {
   retourLecon: string;
   arretDemande: boolean;
   demanderArret: (oui: boolean) => void;
+  /** Quitter une série d'entraînement (la croix, après confirmation). */
+  sortir: () => void;
   envoyer: (action: Action) => void;
   verdict: RefObject<HTMLDivElement | null>;
   continuer: RefObject<HTMLButtonElement | null>;
@@ -52,12 +54,34 @@ export default function PanneauVerdict(props: Props) {
 }
 
 /**
- * Le chrono ne s'arrête pas pendant qu'on hésite, sinon la confirmation
- * deviendrait un bouton pause. Mais elle survit au passage de la question :
- * la refermer sous le pouce du candidat annulait son geste, et elle se relit
- * à chaque rendu, donc le nombre de questions restantes suit.
+ * Pendant la confirmation le temps continue de courir, comme à l'épreuve :
+ * aucun temps n'est rendu. Seule la question ne change pas sous la feuille
+ * (`Quiz`, `differe`) ; si l'échéance tombe feuille ouverte, « Continuer
+ * l'examen » passe aussitôt à la question suivante. En entraînement, la même feuille demande de
+ * confirmer le départ d'une série entamée.
  */
-function ConfirmationArret({ session, demanderArret, envoyer, continuer }: Props) {
+function ConfirmationArret({ mode, session, demanderArret, sortir, envoyer, continuer }: Props) {
+  if (mode === 'entrainement') {
+    return (
+      <div className="arret" role="group" aria-label="Quitter la série">
+        <p className="arret__question">Quitter la série ?</p>
+        <p className="discret">
+          {session.journal.length > 1
+            ? `Tes ${session.journal.length} réponses restent comptées`
+            : 'Ta réponse reste comptée'}{' '}
+          dans ta progression. Les questions qui restent ne seront pas jouées.
+        </p>
+        <div className="jeu__actions">
+          <button className="bouton bouton--principal" type="button" ref={continuer} onClick={() => demanderArret(false)}>
+            Continuer la série
+          </button>
+          <button className="bouton" type="button" onClick={sortir}>
+            Quitter la série
+          </button>
+        </div>
+      </div>
+    );
+  }
   const restantes = session.questions.length - session.index;
   return (
     <div className="arret" role="group" aria-label="Arrêter l’examen">
@@ -90,6 +114,10 @@ function ConfirmationArret({ session, demanderArret, envoyer, continuer }: Props
 
 function BarreAction({ mode, session, question, demanderArret, envoyer, suivante, app }: Props & { suivante: string; app: boolean }) {
   const selection = session.selections[session.index] ?? [];
+  // En examen, rien de coché : « Passer » est le geste permis, pas le geste
+  // attendu. Dans l'app, il se tait en secondaire ; le jaune revient avec
+  // « Valider et passer ». Le site garde son bouton noir, `Arrêter` à côté.
+  const passer = mode === 'examen' && selection.length === 0;
   return (
     <div
       className={`jeu__actions jeu__actions--collant${
@@ -106,14 +134,14 @@ function BarreAction({ mode, session, question, demanderArret, envoyer, suivante
         </button>
       ) : (
         <button
-          className="bouton bouton--principal"
+          className={app && passer ? 'bouton' : 'bouton bouton--principal'}
           type="button"
           disabled={mode === 'entrainement' && selection.length === 0}
           onClick={() => envoyer({ type: 'valider', maintenant: Date.now() })}
         >
           {/* En examen, rien de coché : le bouton dit ce qu'il fait, il saute
               la question, comptée sans réponse comme au buzzer. */}
-          {mode === 'examen' ? (selection.length === 0 ? 'Passer' : 'Valider et passer') : 'Valider'}
+          {mode === 'examen' ? (passer ? 'Passer' : 'Valider et passer') : 'Valider'}
         </button>
       )}
       {!app &&

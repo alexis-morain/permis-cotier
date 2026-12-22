@@ -34,6 +34,8 @@ interface Props {
    * donnerait « Encore », et de quoi la relancer sans quitter l'écran.
    */
   serie?: { encore: number; relancer: () => void };
+  /** Dans l'app, tire un nouvel examen et le lance, sans repasser par l'écran des règles. */
+  refaire?: () => void;
 }
 
 type Revue = 'erreurs' | 'toutes' | null;
@@ -42,7 +44,7 @@ type Revue = 'erreurs' | 'toutes' | null;
  * L'écran de résultat : le score, le verdict, le temps, la raison quand ça
  * coince, la note par thème, puis le geste suivant et la revue.
  */
-export default function Resultat({ mode, session, titre, depart, parId, retour, retourLecon, badges, serie }: Props) {
+export default function Resultat({ mode, session, titre, depart, parId, retour, retourLecon, badges, serie, refaire }: Props) {
   // La revue dépliée : les seules ratées, ou toutes les questions.
   const [revue, setRevue] = useState<Revue>(null);
   const basculerRevue = (quoi: 'erreurs' | 'toutes') => setRevue((v) => (v === quoi ? null : quoi));
@@ -58,7 +60,7 @@ export default function Resultat({ mode, session, titre, depart, parId, retour, 
   const raison = coupDeMou ? rappel(depart.profil) : null;
   // Un examen mené au bout et recalé : l'app envoie sur les erreurs.
   const recale = mode === 'examen' && !session.interrompu && r.total > 0 && !r.reussi;
-  const actions = { mode, session, retour, revue, basculerRevue, ratees: erreurs, recale: recale && erreurs > 0 };
+  const actions = { mode, session, retour, refaire, revue, basculerRevue, ratees: erreurs, recale: recale && erreurs > 0 };
 
   return (
     <div className="jeu">
@@ -313,6 +315,9 @@ interface PropsActions {
   mode: Mode;
   session: Session;
   retour: string;
+  /** Dans l'app, un nouvel examen part tout de suite, sans repasser par les règles. */
+  refaire?: () => void;
+  
   revue: Revue;
   basculerRevue: (quoi: 'erreurs' | 'toutes') => void;
   /** Combien de questions ont été ratées. */
@@ -326,7 +331,7 @@ interface PropsActions {
  * récapitulatif dessous, et la barre d'onglets est revenue : un lien
  * « Accueil » la doublerait.
  */
-function ActionsApp({ mode, session, retour, ratees, recale }: PropsActions) {
+function ActionsApp({ mode, session, retour, refaire, ratees, recale }: PropsActions) {
   const r = session.resultat!;
   // Recalé : les erreurs viennent d'entrer dans la file de révision, c'est
   // là que « Revoir » mène ; refaire un examen attend (feedback.md).
@@ -338,9 +343,18 @@ function ActionsApp({ mode, session, retour, ratees, recale }: PropsActions) {
             {ratees > 1 ? `Revoir mes ${ratees} erreurs` : 'Revoir mon erreur'}
           </a>
         )}
-        <a className={`bouton${recale ? ' bouton--discret' : ' bouton--principal'}`} href={retour}>
-          {mode === 'examen' ? 'Refaire un examen' : 'Refaire la série'}
-        </a>
+        {mode === 'examen' && refaire ? (
+          // Les règles, l'élève les a déjà lues : un toucher lance l'examen.
+          <button className={`bouton${recale ? ' bouton--discret' : ' bouton--principal'}`} type="button" onClick={refaire}>
+            Refaire un examen
+          </button>
+        ) : (
+          // `replace` : la nouvelle série prend la place de celle qui vient de
+          // finir, la croix ne revient pas à une série déjà jouée.
+          <a className={`bouton${recale ? ' bouton--discret' : ' bouton--principal'}`} href={retour} data-astro-history="replace">
+            {mode === 'examen' ? 'Refaire un examen' : 'Refaire la série'}
+          </a>
+        )}
       </div>
       {/* Un examen interrompu ne se partage pas : le score ne veut rien
           dire, et personne n'a envie de l'annoncer. */}

@@ -60,6 +60,7 @@ import { ClientRouter } from 'astro:transitions';
   import { accorderBarreEtatALaPage } from '../lib/apparence';
   import { annoncerSiLaProgressionAChange } from '../lib/page';
   import { tenirLeRetourArriere } from '../lib/retour-arriere';
+  import { noterLaPage, suivreLeRetour } from '../lib/historique-onglet';
   import { aujourdhui, charger } from '../lib/progression';
   import { poserLaListe } from './entrainement-app';
 
@@ -116,6 +117,19 @@ import { ClientRouter } from 'astro:transitions';
       void basculerVersLOnglet(onglet).then((bascule) => {
         if (!bascule) void navigate(url.href);
       });
+    },
+    true,
+  );
+
+  // « Retour » et « Revenir à ta série » suivent l'historique de l'onglet quand
+  // l'écran d'avant est une page du site (depuis l'Accueil, une leçon revient à
+  // l'Accueil, pas à un Cours monté sous lui) ; arrivé directement, le lien
+  // hiérarchique garde la main. En capture, pour passer avant le routeur.
+  document.addEventListener('astro:page-load', () => noterLaPage());
+  document.addEventListener(
+    'click',
+    (clic) => {
+      if (suivreLeRetour(clic)) clic.stopPropagation();
     },
     true,
   );
