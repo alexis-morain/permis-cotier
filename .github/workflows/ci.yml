@@ -203,5 +203,5 @@ jobs:
 
       # La page de soutien est sur le site seulement ; les quatre liens de don
       # sont aussi dans la Fiche de l'app, et nulle part ailleurs dans l'app.
-      - name: Soutien : page du site, liens de don de la Fiche
+      - name: Soutien, page du site et liens de don de la Fiche
         run: node scripts/verifier-soutien.mjs dist dist-app
