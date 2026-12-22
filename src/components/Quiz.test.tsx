@@ -138,6 +138,46 @@ describe('écran de départ de l’examen', () => {
     fireEvent.click(reprendre);
     expect(document.querySelector('.jeu__compteur')?.textContent).toContain('Question 3');
   });
+
+  // Vu au simulateur le 22 décembre : l'écran de départ montre « Reprendre à
+  // la question 9 », l'élève lit, l'échéance sauvegardée passe pendant ce
+  // temps, et le bouton ouvrait la question 10 : la 9 comptée sans réponse.
+  it('la question reprise garde ses vingt secondes même si on a attendu sur l’écran de départ', () => {
+    vi.useFakeTimers();
+    try {
+      const t0 = new Date('2026-12-22T10:00:00Z').getTime();
+      vi.setSystemTime(t0);
+      localStorage.setItem(
+        CLE_STOCKAGE,
+        JSON.stringify({
+          version: VERSION_STOCKAGE,
+          questions: {},
+          examens: [],
+          dateExamen: null,
+          enCours: {
+            mode: 'examen',
+            theme: null,
+            ids: trois.map((q) => q.id),
+            index: 1,
+            selections: [['a'], [], []],
+            echeance: t0 + 5_000,
+            journal: [{ id: 'ecluses-0001', juste: true, ms: 3_000 }],
+            majLe: t0,
+          },
+        }),
+      );
+      render(<Quiz mode="examen" questions={trois} />);
+      vi.setSystemTime(t0 + 30_000);
+      fireEvent.click(screen.getByRole('button', { name: /Reprendre à la question 2/ }));
+      act(() => {
+        vi.advanceTimersByTime(1_000);
+      });
+      expect(document.querySelector('.jeu__compteur')?.textContent).toContain('Question 2');
+      expect(document.querySelector('.jeu__chrono')?.textContent).toMatch(/^19/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('correction en entraînement', () => {
