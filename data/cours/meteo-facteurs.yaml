@@ -35,11 +35,11 @@ etapes:
       L’inverse existe aussi : sous une côte au vent de terre, on trouve une zone abritée
       où la mer reste plate et le vent tombe. Cette accalmie ne dit rien de ce qui attend
       au large.
-  - titre: Les rafales dépassent le vent moyen d’un tiers
+  - titre: Les rafales peuvent dépasser le vent moyen de 40 à 50 %
     texte: >-
-      Le degré Beaufort annoncé décrit un vent moyen. Les rafales le dépassent couramment
-      d’un tiers, davantage sous un grain. Un force 5 annoncé se prépare avec des pointes
-      de l’ordre du force 6.
+      Le degré Beaufort annoncé décrit un vent moyen. En mer, les rafales peuvent le
+      dépasser de 40 à 50 %. Un force 5 annoncé se prépare avec des pointes pouvant
+      atteindre le force 6 ou 7.
   - titre: La brume vient d’un air doux sur une mer froide
     texte: >-
       La brume et le brouillard de mer se forment quand de l’air doux et humide passe
@@ -57,7 +57,7 @@ retenir:
   - Isobares resserrés, vent fort. Pression qui baisse vite, renforcement.
   - "Hémisphère nord : sens inverse des aiguilles autour d’une dépression, sens des aiguilles autour d’un anticyclone."
   - "Brise de mer en début d’après-midi, de la mer vers la terre. Brise de terre en fin de nuit, plus faible."
-  - "Effet de site aux caps et aux vallées, rafales à un tiers au-dessus du vent moyen."
+  - "Effet de site aux caps et aux vallées, rafales jusqu’à 40 à 50 % au-dessus du vent moyen en mer."
 sources:
   - texte: 'Fiche météorologie : échelle de Beaufort et état de la mer'
     ref: fiche-meteo
@@ -65,5 +65,5 @@ sources:
 meta:
   cree_le: '2026-09-05'
   genere_par: claude
-  relu_par: alexis
+  relu_par: claude
   relu_le: '2026-09-06'

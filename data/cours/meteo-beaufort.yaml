@@ -10,8 +10,9 @@ etapes:
       de la surface. Il ne dit rien de l’état de la mer, qui se note à part, ni des
       rafales.
 
-      Les rafales dépassent couramment le vent moyen d’un tiers. Un force 5 annoncé, c’est
-      un force 5 à tenir avec des pointes de l’ordre du force 6.
+      En mer, les rafales peuvent dépasser le vent moyen de 40 à 50 %. Un force 5 annoncé
+      (17 à 21 nœuds), c’est un force 5 à tenir avec des pointes pouvant atteindre le
+      force 6 ou 7.
   - titre: De 0 à 6, la brise monte
     texte: >-
       Les six premiers degrés couvrent la plaisance ordinaire. Apprends le nom et les
@@ -52,7 +53,7 @@ piege: >-
 retenir:
   - "6 vent frais, 22 à 27 nœuds. 7 grand frais, 28 à 33. 8 coup de vent, 34 à 40. 10 tempête, 48 à 55."
   - Beaufort mesure un vent moyen sur dix minutes à dix mètres, jamais les rafales.
-  - "Les rafales dépassent le vent moyen d’un tiers."
+  - "En mer, les rafales peuvent dépasser le vent moyen de 40 à 50 %."
   - "L’avis commence à force 7 et porte le nom de la force annoncée."
 sources:
   - texte: 'Fiche météorologie : échelle de Beaufort et état de la mer'
@@ -61,5 +62,5 @@ sources:
 meta:
   cree_le: '2026-09-05'
   genere_par: claude
-  relu_par: alexis
+  relu_par: claude
   relu_le: '2026-09-06'
