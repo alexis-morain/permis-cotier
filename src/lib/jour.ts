@@ -22,8 +22,8 @@
 const JOUR_A_PARIS = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' });
 
 /** Le jour courant à Paris, `AAAA-MM-JJ`. */
-export function aujourdhui(): string {
-  return JOUR_A_PARIS.format(new Date());
+export function aujourdhui(maintenant: Date = new Date()): string {
+  return JOUR_A_PARIS.format(maintenant);
 }
 
 /** Une date rangée, relue comme une case de calendrier. `null` si elle est illisible. */

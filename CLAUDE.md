@@ -216,6 +216,13 @@ sources.
   ailleurs perd l'indexation.
 - Chaque page de guide porte son propre `FAQPage`, l'accueil non ; `audit:seo`
   ne le voit pas.
+- **Les articles du guide sont datés** (`publieLe`) : un article daté d'après le build n'existe
+  nulle part (page, hub, sitemap, `llms.txt`, recherche, maillage, indexation). Un article =
+  deux fichiers dans `src/articles-guide/` (`<slug>.ts`, `<slug>.astro`), aucune liste à éditer ;
+  procédure et champs : `docs/guide-articles.md`. Prévisualiser : `DATE_PUBLICATION=AAAA-MM-JJ`.
+  `guide-lundi.yml` relance le build de `main` chaque lundi (Workers Builds, API) et prévient
+  IndexNow. Les modules lus par `verifier-indexation.mjs` sous Node (`indexation.ts`,
+  `guide-publication.ts`, les fiches `.ts`) n'importent rien d'extensionless ni de Vite.
 - **Cloudflare additionne les valeurs de `_headers`** qui matchent, la première
   gagne : les motifs porteurs de durée ne se recouvrent jamais (d'où
   `/banque/v/`), et **`/_astro/*` porte sa propre règle**. Se mesure au

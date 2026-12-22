@@ -165,6 +165,19 @@ jobs:
       - name: Budgets du code
         run: node scripts/verifier-budgets.mjs
 
+      # Les articles du guide sont datés : le build du jour ne construit pas ceux
+      # des lundis à venir, et une erreur dans l'un d'eux n'éclaterait que le
+      # lundi matin. Ce build-ci les prend tous (date de publication lointaine),
+      # contrôle leurs pages comme le build du jour, et écrase `dist/`.
+      - name: Build avec tous les articles du guide
+        env:
+          DATE_PUBLICATION: '2099-12-31'
+        run: |
+          npx astro build
+          node scripts/verifier-indexation.mjs
+          node scripts/audit-seo.mjs
+          node scripts/verifier-typographie.mjs dist
+
       # La coquille iOS sert `dist-app/`. Sans ce build, une page élaguée ou un
       # lien mort dans l'app ne cassait personne, et se voyait au simulateur
       # seulement. `elaguer-app.mjs` refuse le bundle si un lien pointe hors de

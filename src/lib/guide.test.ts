@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  GUIDE,
+  GUIDE_TOUS as GUIDE,
   pageGuide,
   autresPages,
   sourcesResolues,
@@ -9,6 +9,7 @@ import {
   notionsCitees,
 } from './guide';
 import { NOTIONS } from './notions';
+import { estRefDeFiche } from './fiches-fichiers';
 import { TITRE_MAX, titrePage } from './seo';
 
 describe('table du guide', () => {
@@ -29,8 +30,8 @@ describe('table du guide', () => {
 
   it('n’inscrit pas une page dans sa propre liste « le reste du guide »', () => {
     for (const p of GUIDE) {
-      expect(autresPages(p.slug).map((a) => a.slug)).not.toContain(p.slug);
-      expect(autresPages(p.slug)).toHaveLength(GUIDE.length - 1);
+      expect(autresPages(p.slug, GUIDE).map((a) => a.slug)).not.toContain(p.slug);
+      expect(autresPages(p.slug, GUIDE)).toHaveLength(GUIDE.length - 1);
     }
   });
 
@@ -65,7 +66,7 @@ describe('sources citées', () => {
     const officiel = /^https:\/\/(?:[a-z-]+\.)*(?:gouv\.fr|senat\.fr|assemblee-nationale\.fr)\//;
     for (const p of GUIDE) {
       for (const citee of p.sources) {
-        if (citee.fichier) continue;
+        if (citee.fichier || estRefDeFiche(citee.ref)) continue;
         expect(citee.url, `${p.slug} : ${citee.texte}`).toMatch(officiel);
       }
     }
@@ -102,7 +103,7 @@ describe('maillage entre le guide et le programme', () => {
   it('se lit dans les deux sens', () => {
     for (const p of GUIDE) {
       for (const code of notionsDuGuide(p.slug)) {
-        expect(guidesDeLaNotion(code).map((g) => g.slug)).toContain(p.slug);
+        expect(guidesDeLaNotion(code, GUIDE).map((g) => g.slug)).toContain(p.slug);
       }
     }
   });

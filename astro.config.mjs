@@ -138,7 +138,14 @@ export default defineConfig({
       // Le sitemap n'annonce que la liste blanche de `src/lib/indexation.ts` :
       // tout le reste est en `noindex`, et un sitemap qui l'annoncerait dirait
       // le contraire. Les PDF des fiches n'y sont pas non plus.
-      filter: (page) => cheminIndexable(new URL(page).pathname.replace(/\.html$/, '') || '/'),
+      // Une page de guide n'arrive ici que si elle est construite, donc publiée
+      // (`publieLe`) : le filtre n'a pas à connaître les dates. Le garde-fou de
+      // build, lui, les connaît.
+      filter: (page) => {
+        const chemin = new URL(page).pathname.replace(/\.html$/, '') || '/';
+        const guide = /^\/guide\/([a-z0-9-]+)$/.exec(chemin)?.[1];
+        return cheminIndexable(chemin, guide ? [guide] : []);
+      },
       changefreq: 'weekly',
       lastmod: new Date(),
       serialize(item) {

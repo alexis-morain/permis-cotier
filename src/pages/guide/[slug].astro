@@ -1,0 +1,56 @@
+---
+import Guide from '../../layouts/Guide.astro';
+import { GUIDE, type ArticleGuide } from '../../lib/guide';
+import { ARTICLES } from '../../lib/guide-articles';
+
+/**
+ * Les articles du guide publiés à date. Chacun est une paire de fichiers de
+ * `src/articles-guide/` (`<slug>.ts`, la fiche, et `<slug>.astro`, le corps) ;
+ * cette route ne change pas quand on en ajoute un. Un article daté d'après le
+ * build n'a pas d'adresse : `getStaticPaths` ne le rend pas.
+ *
+ * Les sept pages d'origine ont leur fichier dans ce dossier et priment sur
+ * cette route.
+ */
+export function getStaticPaths() {
+  const publies = new Set(GUIDE.map((p) => p.slug));
+  return ARTICLES.filter((a) => publies.has(a.slug)).map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: ArticleGuide;
+}
+
+const { article } = Astro.props;
+const corps = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>(
+  '../../articles-guide/*.astro',
+  { eager: true },
+);
+const Corps = corps[`../../articles-guide/${article.slug}.astro`]?.default;
+if (!Corps) throw new Error(`corps de l’article introuvable : src/articles-guide/${article.slug}.astro`);
+---
+
+<Guide slug={article.slug} verifieLe={article.verifieLe} questions={article.questions}>
+  <Corps />
+
+  {/* La FAQ est écrite une fois, dans la fiche : elle sert ici à l'écran et au
+      balisage FAQPage du layout, donc chaque réponse balisée est visible. */}
+  <section class="faq">
+    <h2>Questions fréquentes</h2>
+    {article.questions.map((q) => (
+      <div class="faq__entree">
+        <h3>{q.question}</h3>
+        <p>{q.reponse}</p>
+      </div>
+    ))}
+  </section>
+</Guide>
+
+<style>
+  .faq { margin-top: 3rem; }
+  .faq h3 { font-size: 1.05rem; line-height: 1.35; margin: 1.5rem 0 0.4rem; }
+  .faq p { margin: 0; max-width: var(--mesure); }
+</style>

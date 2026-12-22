@@ -1,4 +1,7 @@
-import { resoudreSources, type SourceAffichee, type SourceCitee } from './sources';
+import { resoudreSources, type SourceAffichee } from './sources';
+import { ARTICLES } from './guide-articles';
+import { dateDuBuild, publies } from './guide-publication';
+import type { PageGuide } from './guide-types';
 
 /**
  * Les pages du guide : celles qui répondent à une question qu'on se pose avant
@@ -13,32 +16,18 @@ import { resoudreSources, type SourceAffichee, type SourceCitee } from './source
  * guide les cite. Ce que les textes ne disent pas (qui organise l'examen, ce
  * que le gouvernement répond au Parlement), il le cite chez l'administration
  * ou au Parlement, jamais chez une école.
- *
- * `question` est la question à laquelle la page répond, écrite comme on la
- * pose. Elle sert de titre au hub, d'entrée de FAQ et de première phrase de la
- * page : ce qui est demandé est ce à quoi on répond, dans les mêmes mots.
  */
-export interface PageGuide {
-  readonly slug: string;
-  /** Titre de la page, celui du H1. */
-  readonly titre: string;
-  /** Libellé court, pour les listes et le fil d'Ariane. */
-  readonly court: string;
-  /** La question posée, telle qu'on la pose. */
-  readonly question: string;
-  /** La réponse en une phrase. Elle ouvre la page et sert de méta description. */
-  readonly reponse: string;
-  /** Textes cités par la page. L'URL d'un texte extrait n'est pas écrite
-   *  ici, elle est lue dans `data/sources/<ref>/<fichier>.md` : trois des sept
-   *  identifiants recopiés à la main dans la première version étaient faux.
-   *  Seule une publication sans extrait (ministère, Parlement) porte son
-   *  `url` en dur. */
-  readonly sources: readonly SourceCitee[];
-}
+export type { PageGuide, ArticleGuide } from './guide-types';
 
-export const GUIDE: readonly PageGuide[] = [
+/**
+ * Les sept pages d'origine, écrites une à une dans `src/pages/guide/`. Les
+ * suivantes sont des articles datés (`src/articles-guide/`), qui n'ont pas à
+ * toucher ce tableau.
+ */
+const PAGES_D_ORIGINE: readonly PageGuide[] = [
   {
     slug: 'limites-du-permis-cotier',
+    publieLe: '2026-09-05',
     titre: 'Permis côtier, distance : 6 milles d’un abri (11,1 km)',
     court: 'Ce que le permis côtier permet',
     question: 'Jusqu’à quelle distance le permis côtier autorise-t-il à naviguer ?',
@@ -51,6 +40,7 @@ export const GUIDE: readonly PageGuide[] = [
   },
   {
     slug: 'examen-du-permis-cotier',
+    publieLe: '2026-09-05',
     titre: 'L’examen du permis côtier : 40 questions, 5 erreurs',
     court: 'Comment se passe l’examen',
     question: 'Comment se déroule l’épreuve théorique du permis côtier ?',
@@ -63,6 +53,7 @@ export const GUIDE: readonly PageGuide[] = [
   },
   {
     slug: 'cotier-ou-fluvial',
+    publieLe: '2026-09-05',
     titre: 'Côtier ou fluvial : lequel passer ?',
     court: 'Côtier ou fluvial',
     question: 'Faut-il passer l’option côtière ou l’option eaux intérieures ?',
@@ -75,6 +66,7 @@ export const GUIDE: readonly PageGuide[] = [
   },
   {
     slug: 'prix-du-permis-cotier',
+    publieLe: '2026-09-05',
     titre: 'Combien coûte le permis côtier',
     court: 'Ce que ça coûte',
     question: 'Quel est le prix du permis côtier ?',
@@ -99,6 +91,7 @@ export const GUIDE: readonly PageGuide[] = [
   },
   {
     slug: 'ou-passer-le-permis-cotier',
+    publieLe: '2026-09-05',
     titre: 'Où passer le permis côtier',
     court: 'Où le passer',
     question: 'Où passe-t-on l’examen du permis côtier ?',
@@ -122,6 +115,7 @@ export const GUIDE: readonly PageGuide[] = [
   },
   {
     slug: 'permis-cotier-candidat-libre',
+    publieLe: '2026-10-09',
     titre: 'Passer le permis côtier en candidat libre',
     court: 'En candidat libre',
     question: 'Peut-on passer le permis côtier en candidat libre ?',
@@ -148,6 +142,7 @@ export const GUIDE: readonly PageGuide[] = [
   },
   {
     slug: 'permis-cotier-cpf',
+    publieLe: '2026-10-09',
     titre: 'Le permis côtier avec son CPF',
     court: 'Le CPF',
     question: 'Peut-on payer le permis côtier avec son CPF ?',
@@ -170,13 +165,38 @@ export const GUIDE: readonly PageGuide[] = [
   },
 ] as const;
 
+/**
+ * Toutes les pages, publiées ou non : ce que les tests contrôlent. Une page
+ * future n'en sort jamais pour le site, voir `GUIDE`.
+ */
+export const GUIDE_TOUS: readonly PageGuide[] = [...PAGES_D_ORIGINE, ...ARTICLES];
+
+/** Les pages qui existent à cette date, dans l'ordre : les sept d'origine, puis les articles par date. */
+export function pagesPubliees(date: string): readonly PageGuide[] {
+  return publies(GUIDE_TOUS, date);
+}
+
+/**
+ * Les pages du guide de ce build : celles datées d'aujourd'hui (à Paris) ou
+ * d'avant, ou de `DATE_PUBLICATION` quand elle est posée. Tout ce qui liste le
+ * guide (hub, maillage, sitemap, `llms.txt`, recherche) passe par ici.
+ */
+export const GUIDE: readonly PageGuide[] = pagesPubliees(dateDuBuild());
+
+/**
+ * Les pages d'origine, celles que l'accueil liste sous « Ce qu'on se demande
+ * avant de s'inscrire ». Les articles datés, plus nombreux et plus larges, ont
+ * leur place au hub `/guide`.
+ */
+export const GUIDE_ACCUEIL: readonly PageGuide[] = GUIDE.filter((p) => PAGES_D_ORIGINE.includes(p));
+
 export function pageGuide(slug: string): PageGuide | undefined {
   return GUIDE.find((p) => p.slug === slug);
 }
 
 /** Les autres pages du guide, pour le maillage en pied de page. */
-export function autresPages(slug: string): readonly PageGuide[] {
-  return GUIDE.filter((p) => p.slug !== slug);
+export function autresPages(slug: string, pages: readonly PageGuide[] = GUIDE): readonly PageGuide[] {
+  return pages.filter((p) => p.slug !== slug);
 }
 
 /**
@@ -197,6 +217,9 @@ export function sourcesResolues(page: PageGuide): readonly SourceAffichee[] {
  * la fiche d'une notion renvoie vers la page qui la met en contexte, et la page
  * du guide renvoie vers les fiches qui la détaillent. Rien n'est lié par
  * politesse — une notion absente de cette table n'affiche pas de bloc.
+ *
+ * Cette table ne couvre que les sept pages d'origine : un article déclare ses
+ * notions dans sa propre fiche (`notions`).
  */
 const NOTIONS_ECLAIREES: Readonly<Record<string, readonly string[]>> = {
   'limites-du-permis-cotier': ['titre-obligation', 'titre-options', 'securite-limitations'],
@@ -209,15 +232,17 @@ const NOTIONS_ECLAIREES: Readonly<Record<string, readonly string[]>> = {
 
 /** Les codes de notion que telle page du guide détaille. */
 export function notionsDuGuide(slug: string): readonly string[] {
-  return NOTIONS_ECLAIREES[slug] ?? [];
+  return NOTIONS_ECLAIREES[slug] ?? ARTICLES.find((a) => a.slug === slug)?.notions ?? [];
 }
 
-/** Les pages du guide qui mettent telle notion en contexte. */
-export function guidesDeLaNotion(code: string): readonly PageGuide[] {
-  return GUIDE.filter((p) => notionsDuGuide(p.slug).includes(code));
+/** Les pages du guide qui mettent telle notion en contexte, parmi celles qui existent. */
+export function guidesDeLaNotion(code: string, pages: readonly PageGuide[] = GUIDE): readonly PageGuide[] {
+  return pages.filter((p) => notionsDuGuide(p.slug).includes(code));
 }
 
-/** Tous les codes cités par la table, pour que les tests vérifient qu'ils existent. */
+/** Tous les codes cités, articles futurs compris, pour que les tests vérifient qu'ils existent. */
 export function notionsCitees(): readonly string[] {
-  return [...new Set(Object.values(NOTIONS_ECLAIREES).flat())];
+  return [
+    ...new Set([...Object.values(NOTIONS_ECLAIREES).flat(), ...ARTICLES.flatMap((a) => a.notions)]),
+  ];
 }

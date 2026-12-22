@@ -1,13 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync } from 'node:fs';
-import { INDEXABLES, GUIDES, PAS_ENCORE, cheminIndexable } from './indexation';
-import { GUIDE } from './guide';
+import { indexables, PAS_ENCORE, cheminIndexable } from './indexation';
+import { GUIDE, GUIDE_TOUS, pagesPubliees } from './guide';
+
+const INDEXABLES = indexables(GUIDE.map((p) => p.slug));
 
 describe('liste des pages indexables', () => {
-  it('tient une quinzaine de pages, sans doublon', () => {
+  it('tient les pages fixes et les guides publiés, sans doublon', () => {
     expect(new Set(INDEXABLES).size).toBe(INDEXABLES.length);
-    expect(INDEXABLES.length).toBeGreaterThanOrEqual(12);
-    expect(INDEXABLES.length).toBeLessThanOrEqual(16);
+    expect(indexables([])).toHaveLength(7);
+    expect(INDEXABLES).toHaveLength(7 + GUIDE.length);
   });
 
   it('commence chaque chemin par une barre, sans barre finale ni extension', () => {
@@ -18,17 +20,24 @@ describe('liste des pages indexables', () => {
     }
   });
 
-  it('recouvre exactement les pages de guide du dépôt et de la table du guide', () => {
+  it('recouvre les pages de guide du dépôt : les sept fichiers d’origine existent tous, les articles sont datés', () => {
     const fichiers = readdirSync(new URL('../pages/guide/', import.meta.url))
-      .filter((f) => f.endsWith('.astro') && f !== 'index.astro')
-      .map((f) => `/guide/${f.replace(/\.astro$/, '')}`)
+      .filter((f) => f.endsWith('.astro') && f !== 'index.astro' && !f.startsWith('['))
+      .map((f) => f.replace(/\.astro$/, ''))
       .sort();
-    expect([...GUIDES].sort()).toEqual(fichiers);
-    expect([...GUIDES].sort()).toEqual(GUIDE.map((p) => `/guide/${p.slug}`).sort());
+    const origine = GUIDE_TOUS.filter((p) => p.publieLe < '2026-12-01').map((p) => p.slug).sort();
+    expect(origine).toEqual(fichiers);
+  });
+
+  it('n’indexe pas un guide qui n’est pas encore publié', () => {
+    const veille = indexables(pagesPubliees('2027-01-03').map((p) => p.slug));
+    expect(veille).not.toContain('/guide/permis-hauturier');
+    const lundi = indexables(pagesPubliees('2027-01-04').map((p) => p.slug));
+    expect(lundi).toContain('/guide/permis-hauturier');
   });
 
   it('accepte la liste blanche et refuse le reste', () => {
-    for (const c of INDEXABLES) expect(cheminIndexable(c)).toBe(true);
+    for (const c of INDEXABLES) expect(cheminIndexable(c, GUIDE.map((p) => p.slug))).toBe(true);
     for (const c of [
       '/question/balisage-0001',
       '/notion/balisage-cardinal',
@@ -42,7 +51,7 @@ describe('liste des pages indexables', () => {
       '/guide/inconnu',
       '/404',
     ]) {
-      expect(cheminIndexable(c)).toBe(false);
+      expect(cheminIndexable(c, GUIDE.map((p) => p.slug))).toBe(false);
     }
   });
 
