@@ -38,6 +38,14 @@ function pageListe(donnees: unknown = { cours }) {
     <script type="application/json" id="liste-cours-donnees">${JSON.stringify(donnees)}</script>`;
 }
 
+/** `/cours` telle que la page web la rend : un bouton sous le titre, avant la liste. */
+function pageListeAvecBouton() {
+  document.body.innerHTML = `
+    <p><a class="bouton bouton--principal" href="/cours/balisage/balisage-lateral" data-cours-bouton data-mesure="cours-commencer" data-mesure-notion="balisage-lateral">Commencer : Marques latérales</a></p>
+    <div class="coursListe" data-liste-cours><ol class="coursListe__liste"><li>rendu du serveur</li></ol></div>
+    <script type="application/json" id="liste-cours-donnees">${JSON.stringify({ cours })}</script>`;
+}
+
 /** `/cours/<thème>` telle que la page la rend avant le script : un ou deux conteneurs. */
 function pageCours(donnees: unknown = { cours: balisage }, conteneurs = 1, enHaut = false) {
   const haut = enHaut ? '<div data-cours-fin></div>' : '';
@@ -123,6 +131,37 @@ describe('le montage', () => {
     expect(premier!.innerHTML).toBe(second!.innerHTML);
     expect(premier!.querySelector('.etape--prochaine')).not.toBeNull();
     expect(document.querySelectorAll('[id]')).toHaveLength(1);
+  });
+});
+
+describe('le bouton sous le titre de /cours', () => {
+  it('reste « Commencer » quand rien n’est fait, et ne double pas le bloc de la liste', () => {
+    pageListeAvecBouton();
+    monterCours(document);
+    const bouton = document.querySelector<HTMLAnchorElement>('[data-cours-bouton]')!;
+    expect(bouton.textContent).toBe('Commencer : Marques latérales');
+    expect(bouton.getAttribute('data-mesure')).toBe('cours-commencer');
+    expect(document.querySelectorAll('.parcours__reprise')).toHaveLength(0);
+    expect(document.querySelectorAll('.coursListe__item')).toHaveLength(2);
+  });
+
+  it('devient « Reprendre » à la prochaine leçon, une fois pour toutes', () => {
+    progression({ 'balisage-lateral': { faiteLe: '2026-09-05', bonnes: 3, total: 3 } });
+    pageListeAvecBouton();
+    monterCours(document);
+    monterCours(document);
+    const bouton = document.querySelector<HTMLAnchorElement>('[data-cours-bouton]')!;
+    expect(bouton.textContent).toBe('Reprendre : Marques cardinales');
+    expect(bouton.getAttribute('href')).toBe('/cours/balisage/balisage-cardinal');
+    expect(bouton.getAttribute('data-mesure')).toBe('cours-reprise');
+    expect(bouton.getAttribute('data-mesure-notion')).toBe('balisage-cardinal');
+    expect(document.querySelectorAll('.parcours__reprise')).toHaveLength(0);
+  });
+
+  it('sans bouton sur la page, la liste garde son bloc de reprise', () => {
+    pageListe();
+    monterCours(document);
+    expect(document.querySelectorAll('.parcours__reprise')).toHaveLength(1);
   });
 });
 

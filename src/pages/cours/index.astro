@@ -1,12 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import '../../components/parcours.css';
-import { COURS, leconsDuCours, cheminCours } from '../../lib/parcours';
+import { COURS, leconsDuCours, leconsDuParcours, cheminCours } from '../../lib/parcours';
 import { leconsEcrites, compteLeconsEcrites } from '../../lib/lecons';
 import { SITE, faq, absolue } from '../../lib/seo';
 import { POUR_APP } from '../../lib/cible';
 import OuvrirRecherche from '../../components/OuvrirRecherche.astro';
 
+const premiere = leconsDuParcours()[0];
 const ecrites = await leconsEcrites();
 const compte = await compteLeconsEcrites();
 const base = Astro.site ?? SITE.domaine;
@@ -82,20 +83,13 @@ const liste = {
   <div class="page page--etroite" style={POUR_APP ? undefined : 'padding-block:3rem 0'}>
     <h1>{POUR_APP ? 'Le cours' : 'Le cours, thème par thème'}</h1>
     {POUR_APP && <OuvrirRecherche />}
-    <p class="chapo web-seulement">
-      Tu pars de zéro ? Chaque thème du programme a son cours, et les quatorze cours se
-      suivent dans l’ordre où on apprend, pas dans celui de l’arrêté : d’abord ce qu’on voit
-      sur l’eau, puis les règles de rencontre, puis ce qui se prépare à terre.
-    </p>
-    <p class="web-seulement">
-      {compte.total} leçons de deux à six minutes, une par notion du programme, {heures} heures
-      en tout. Chacune se termine par des questions de la banque, corrigées une par une avec le
-      texte dont la réponse est tirée. Ta progression reste dans ton navigateur, sans compte.
-    </p>
-    {compte.ecrites < compte.total && (
-      <p class="discret web-seulement">
-        {compte.ecrites} leçons sont rédigées à ce jour. Les autres tiennent en un résumé, le
-        temps de les écrire depuis les textes : elles sont marquées « résumé seulement ».
+    {/* Le premier écran tient le titre, une phrase et le bouton : le reste du
+        texte est sous la liste. Le script réécrit ce bouton chez qui revient
+        (`cours-site.ts`), sans en changer la place. */}
+    <p class="chapo web-seulement">Un cours par thème du programme, dans l’ordre où on apprend.</p>
+    {!POUR_APP && premiere && (
+      <p class="debut">
+        <a class="bouton bouton--principal" href={premiere.chemin} data-cours-bouton data-mesure="cours-commencer" data-mesure-notion={premiere.notion.code}>Commencer : {premiere.notion.nom}</a>
       </p>
     )}
 
@@ -142,6 +136,26 @@ const liste = {
     </div>
     <script type="application/json" id="liste-cours-donnees" is:inline set:html={donneesListe} />
   </div>
+
+  <section class="page page--etroite bloc web-seulement">
+    <h2>Le cours en bref</h2>
+    <p>
+      Tu pars de zéro ? Chaque thème du programme a son cours, et les quatorze cours se
+      suivent dans l’ordre où on apprend, pas dans celui de l’arrêté : d’abord ce qu’on voit
+      sur l’eau, puis les règles de rencontre, puis ce qui se prépare à terre.
+    </p>
+    <p>
+      {compte.total} leçons de deux à six minutes, une par notion du programme, {heures} heures
+      en tout. Chacune se termine par des questions de la banque, corrigées une par une avec le
+      texte dont la réponse est tirée. Ta progression reste dans ton navigateur, sans compte.
+    </p>
+    {compte.ecrites < compte.total && (
+      <p class="discret">
+        {compte.ecrites} leçons sont rédigées à ce jour. Les autres tiennent en un résumé, le
+        temps de les écrire depuis les textes : elles sont marquées « résumé seulement ».
+      </p>
+    )}
+  </section>
 
   <section class="page page--etroite bloc web-seulement">
     <h2>Comment se passe une leçon</h2>
@@ -202,6 +216,7 @@ const liste = {
 
 <style>
   .chapo { color: var(--texte-doux); font-size: 1.25rem; line-height: 1.45; max-width: 34rem; }
+  .debut { margin: 1.5rem 0 0; }
   .bloc { margin-top: 3.5rem; }
   .bloc h2 { margin-bottom: 1rem; }
 
