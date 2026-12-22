@@ -18,7 +18,9 @@ export const article = {
     { texte: 'Décret n° 2007-1167 du 2 août 2007, article 2', ref: 'decret-2007-1167', fichier: 'article-2' },
     { texte: 'Décret n° 2007-1167 du 2 août 2007, article 9', ref: 'decret-2007-1167', fichier: 'article-9' },
     { texte: 'Division 240, article 240-1.02 (définitions)', ref: 'division-240', fichier: 'article-240-1-02' },
+    { texte: 'Arrêté du 28 septembre 2007, article 16 (coefficient voile-moteur)', ref: 'arrete-2007-09-28', fichier: 'article-16' },
     { texte: 'Division 240, article 240-2.03 (matériel basique)', ref: 'division-240', fichier: 'article-240-2-03' },
+    { texte: 'Division 240, article 240-2.08 (engins de plage)', ref: 'division-240', fichier: 'article-240-2-08' },
     { texte: 'Division 240, article 240-3.02 (location et prêt)', ref: 'division-240', fichier: 'article-240-3-02' },
     { texte: 'Division 240, article 240-3.03 (navires à moteur loués)', ref: 'division-240', fichier: 'article-240-3-03' },
     {

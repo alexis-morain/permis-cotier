@@ -12,7 +12,7 @@ export const article = {
   court: 'L’échelle de Beaufort',
   question: 'Que mesure l’échelle de Beaufort, et que dit un bulletin météo marine ?',
   reponse:
-    'L’échelle de Beaufort classe le vent moyen de 0 à 12 : la force 7, le grand frais, commence à 28 nœuds. Dès la force 7 sur la côte, Météo-France émet un avis de vent fort, qu’on appelle BMS.',
+    'L’échelle de Beaufort classe le vent moyen de 0 à 12 : la force 7, le grand frais, commence à 28 nœuds. Dès la force 7 sur la côte, Météo-France émet un avis de grand frais, un bulletin météorologique spécial (BMS).',
   sources: [
     { texte: 'Fiche « Échelle de Beaufort, état de la mer et bulletins »', ref: 'fiche-meteo' },
     { texte: 'Arrêté du 28 septembre 2007, article 1 (programme de l’épreuve théorique)', ref: 'arrete-2007-09-28', fichier: 'article-1' },
@@ -34,7 +34,7 @@ export const article = {
     {
       question: 'L’échelle de Beaufort tient-elle compte des rafales ?',
       reponse:
-        'Non. Le degré décrit le vent moyen, mesuré à dix mètres au-dessus de la surface sur dix minutes. Les rafales dépassent couramment ce vent moyen d’un tiers.',
+        'Non. Le degré décrit le vent moyen, mesuré à dix mètres au-dessus de la surface sur dix minutes. En mer, les rafales peuvent être supérieures de 40 à 50 % au vent moyen : un force 5 peut porter des pointes de force 6 à 7.',
     },
     {
       question: 'Beaufort et état de la mer, est-ce la même échelle ?',
