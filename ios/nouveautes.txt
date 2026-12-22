@@ -1,2 +1,3 @@
-Une présentation en cinq étapes à la première ouverture : le cours, une vraie question à essayer, l’examen blanc, et comment tes erreurs reviennent. Tu peux y poser la date de ton épreuve, et la revoir depuis les Réglages.
-Nouveau : un rappel facultatif, éteint par défaut. Dans la Fiche > Réglages, « Me prévenir quand des questions sont à revoir » t’envoie une seule notification à 18 h, le jour où au moins cinq questions sont à repasser. Rien d’autre, jamais.
+Quitter une série te ramène là d’où tu viens, avec la barre d’onglets : plus d’écran bloqué après « Faire ma série du jour ». Le bouton Retour suit aussi le chemin que tu as pris.
+Pendant « Arrêter l’examen ? », le chrono s’arrête : la question garde le temps qu’il lui restait. Après un examen, « Refaire un examen » le lance tout de suite.
+La date de l’examen n’est enregistrée, et l’autorisation des notifications demandée, qu’une fois ta date choisie. Une leçon quittée se rouvre là où tu l’avais laissée.

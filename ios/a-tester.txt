@@ -1,36 +1,28 @@
-Demande de note : la fenêtre d’Apple arrive aussi à la fin d’un chapitre du cours. Rien de visible dans l’app, aucun écran ni texte ajouté.
+Navigation et séries : la croix, Retour, le chrono, la date d’examen, « Reprendre » une leçon. Tout est dans l’app, rien de nouveau à installer.
 
-À savoir d’abord
-• Sur TestFlight, la fenêtre « Vous aimez Permis Côtier ? » ne s’affiche JAMAIS : le système la masque dans les builds de test. On ne peut donc pas la voir ici, seulement vérifier que rien d’autre ne change. Elle ne se voit qu’en version App Store, et Apple l’affiche au plus trois fois par an.
+Sortir d’une série (le défaut qui bloquait)
+• Accueil > « Faire ma série du jour » (il faut au moins 5 questions dues : rater une série d’abord) > la croix en haut à gauche. Attendu : retour sur l’Accueil, barre d’onglets visible. Avant : liste Entraînement sans barre, définitivement.
+• Entraînement > un thème > la croix : retour sur la liste, barre visible. Même chose depuis « Dix questions mêlées » de l’écran de départ de l’Examen : retour à l’Examen.
+• Répondre à une question d’une série puis la croix : une feuille « Quitter la série ? ». « Continuer la série » la ferme et rien ne bouge ; « Quitter la série » sort. Sans aucune réponse donnée, la croix sort tout de suite. Les réponses déjà données restent comptées dans la Fiche.
+• Examen > recalé (laisser passer les 40 questions) > « Revoir mes erreurs » > la croix : retour sur le verdict de l’Examen, pas sur Entraînement. Retoucher l’onglet Examen dans ce verdict : retour à l’écran des règles.
+• « Refaire un examen » : l’examen repart tout de suite à la question 1, sans repasser par les règles.
 
-Les moments où l’app la demande (délai de 120 jours entre deux demandes, ou version majeure nouvelle)
-• Examen blanc réussi : comme avant.
-• Fin de la dernière leçon d’un chapitre du cours, à l’écran « Leçon faite », quand toutes les leçons du chapitre sont faites.
-• Jamais en plein examen, jamais à un examen interrompu ou recalé, jamais sur le site.
+Le chrono et la feuille d’arrêt
+• Examen > la croix pendant une question > attendre dix secondes sans toucher : la question ne change pas, le compte reste figé. « Continuer l’examen » : le chrono repart du chiffre où il s’était arrêté. Verrouiller l’iPhone feuille fermée : au retour, le temps a bien couru (comme avant).
 
-À vérifier sur iPhone (TestFlight)
-• Finir un examen réussi, puis la dernière leçon d’un chapitre dont les autres leçons sont faites : le verdict et l’écran « Leçon faite » s’affichent comme avant, sans blocage ni délai, vibration comprise.
-• Ouvrir directement la dernière leçon d’un chapitre sans avoir fait les autres, et la finir : rien de nouveau.
-• Un examen recalé, même à 33 bonnes : rien de nouveau.
-• Une leçon qui n’est pas la dernière du chapitre : rien de nouveau.
-• Avion activé : même comportement, la demande ne dépend pas du réseau.
-Rappel des questions à revoir : une notification à 18 h, sur réglage, coupée par défaut.
+Retour
+• Accueil > « Continuer le cours » > une leçon > Retour : retour sur l’Accueil, pas sur le chapitre du Cours. Depuis le Cours (Cours > chapitre > leçon), Retour remonte d’un cran comme avant. Le glissement depuis le bord gauche fait la même chose.
+• Série > « La leçon qui l’explique » > « Revenir à ta série » : la même question, déjà corrigée, avec ta réponse cochée. Puis la croix : retour là où tu avais ouvert la série, pas à la leçon.
 
-Réglage
-• Fiche > Réglages : une section « Rappel » entre « Toi » et « Sons », un interrupteur « Me prévenir quand des questions sont à revoir », éteint sur une app neuve. Sous lui : « Une notification à 18 h, le jour où 5 questions ou plus sont à revoir. Rien d’autre. »
-• L’allumer : iOS demande l’autorisation des notifications, tout de suite, même sans rien à revoir. Refuse : l’interrupteur reste allumé mais aucune notification ne part (elle se rouvre dans Réglages iOS > Permis Côtier > Notifications). Accepte : rien ne se passe à l’écran.
-• VoiceOver : « Me prévenir quand des questions sont à revoir, interrupteur, désactivé », puis la phrase d’aide.
-• Taille de texte maximale : le libellé passe à la ligne, l’interrupteur garde sa taille. Mode sombre : lisible.
+Reprendre une leçon
+• Leçon, avancer de deux étapes, changer d’onglet, retoucher Cours, « Reprendre » : la leçon rouvre à l’étape où tu l’avais laissée. Une leçon finie ou ouverte depuis une question ratée repart du début.
 
-Forcer une échéance (iPhone ou simulateur)
-• Il faut 5 questions dont l’échéance est arrivée. Le plus simple : jouer une série et rater au moins 5 questions (une faute rend la question due tout de suite). Autre voie : jouer 5 questions un jour J, régler la date de l’iPhone au lendemain (Réglages iOS > Général > Date et heure, désactiver « Réglage automatique »), rouvrir l’app.
-• Réglage allumé, série finie : une notification est programmée pour 18 h le jour même (ou 18 h le lendemain s’il est déjà plus de 18 h). Avant 18 h, pour ne pas attendre : régler l’heure de l’iPhone à 17 h 58, laisser l’app en arrière-plan, attendre.
-• Contenu : titre « 12 questions à revoir » (le nombre réel, au plus ton rythme : 10, 20 ou 40), corps « Cinq minutes suffisent pour les repasser. » Aucun mot sur les jours, une série ou la régularité.
-• Toucher la notification ouvre l’app, là où tu l’avais laissée. Elle n’ouvre pas encore « À revoir » : la série du jour est sur l’Accueil.
+Date d’examen (Fiche > Réglages, présentation étape 5, questionnaire)
+• Toucher le champ vide : il dit « Choisir une date », le sélecteur s’ouvre, et la fenêtre d’autorisation des notifications n’arrive PAS tant qu’aucune date n’est choisie et le sélecteur fermé.
+• Choisir une date puis fermer le sélecteur : la fenêtre d’autorisation arrive, les quatre rappels sont posés (simulateur : PendingNotifications.plist, ids 1700 à 1707).
+• Les jours passés sont grisés. Ouvrir le sélecteur et le refermer sans rien choisir : la date du jour peut rester posée, c’est ce que le sélecteur d’iOS affiche ; à noter si c’est gênant.
+• « Effacer la date » (Réglages) et « Je ne sais pas encore » (présentation) retirent les rappels, comme avant.
 
-Annulation et reprogrammation
-• Rejoue la série jusqu’à passer sous 5 questions dues : plus aucune notification en attente à 18 h.
-• Éteins l’interrupteur : la notification en attente disparaît (Réglages iOS > Notifications > Permis Côtier n’en montre plus ; sur simulateur, PendingNotifications.plist dans data/Library/UserNotifications ne contient plus l’id 1800).
-• Une date d’examen posée garde ses quatre rappels (ids 1700 à 1707) : le rappel des questions à revoir ne les efface pas, et inversement.
-• Au plus une notification de ce rappel par jour : change les échéances plusieurs fois, un seul id 1800 en attente.
-• Mac : même interrupteur, même notification à 18 h.
+À regarder aussi
+• Aucune barre d’onglets absente nulle part, sur iPhone et iPad. VoiceOver : la croix se lit « Quitter » (série) ou « Arrêter » (examen), la feuille se lit en groupe.
+• Mac : Échap ouvre la même feuille en série entamée, la referme au second appui.

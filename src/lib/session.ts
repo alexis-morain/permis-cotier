@@ -369,7 +369,9 @@ export function restaurerSession(
   const selections = questions.map((_, i) => [...(sauvegarde.selections[i] ?? [])]);
   // Une série d'entraînement laissée sur une question corrigée la retrouve
   // corrigée, avec ce qui avait été coché : la correction vue ne se perd pas.
-  const corrigee = mode === 'entrainement' && sauvegarde.corrigee === true && selections[index].length > 0;
+  const choisies = selections[index] ?? [];
+  const courante = questions[index];
+  const corrigee = mode === 'entrainement' && sauvegarde.corrigee === true && choisies.length > 0 && !!courante;
 
   return {
     mode,
@@ -381,7 +383,7 @@ export function restaurerSession(
     selections,
     echeance,
     corrigee,
-    juste: corrigee ? corriger(questions[index], selections[index]) : null,
+    juste: corrigee && courante ? corriger(courante, choisies) : null,
     phase: 'en-cours',
     resultat: null,
     interrompu: false,

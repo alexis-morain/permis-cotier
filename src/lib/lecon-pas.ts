@@ -33,7 +33,7 @@ function stockageParDefaut(): Storage | null {
 /** Le pas à rouvrir, borné aux écrans de la leçon (`derniere` exclu : la fin n'est pas un pas). */
 export function pasEnregistre(code: string, derniere: number, stockage: Storage | null = stockageParDefaut()): number {
   const pas = lire(stockage)[code];
-  return Number.isInteger(pas) && pas > 0 && pas < derniere ? pas : 0;
+  return typeof pas === 'number' && Number.isInteger(pas) && pas > 0 && pas < derniere ? pas : 0;
 }
 
 /** Garde le pas où l'on est ; au pas 0 ou à la fin, oublie la leçon. */
