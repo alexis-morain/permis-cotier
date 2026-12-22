@@ -56,7 +56,7 @@ import { ClientRouter } from 'astro:transitions';
 
 <script>
   import { navigate } from 'astro:transitions/client';
-  import { armerLesRappelsSurLaDate, basculerVersLOnglet, ongletVise, ouvrirDehors } from '../lib/natif';
+  import { armerLeRappelDeRevision, armerLesRappelsSurLaDate, basculerVersLOnglet, ongletVise, ouvrirDehors } from '../lib/natif';
   import { accorderBarreEtatALaPage } from '../lib/apparence';
   import { annoncerSiLaProgressionAChange } from '../lib/page';
   import { tenirLeRetourArriere } from '../lib/retour-arriere';
@@ -149,6 +149,10 @@ import { ClientRouter } from 'astro:transitions';
   // La date d'examen posée dans la Fiche ou le questionnaire arme les
   // rappels J-7, J-3, J-1 et le jour J ; effacée, elle les tait.
   armerLesRappelsSurLaDate();
+
+  // Le rappel des questions à revoir (réglage, coupé par défaut) : reposé à
+  // chaque ouverture, fin de série et changement d'onglet.
+  armerLeRappelDeRevision();
 
   void accorderBarreEtatALaPage();
   window

@@ -73,6 +73,7 @@ describe('la couche native, hors de la coquille', () => {
     const module = await import('./natif');
     expect(Object.keys(module).sort()).toEqual(
       [
+        'armerLeRappelDeRevision',
         'armerLesRappelsSurLaDate',
         'basculerVersLOnglet',
         'RACINES_DES_ONGLETS',
