@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { SITE } from '../lib/seo';
 import { COURS, cheminCours } from '../lib/parcours';
 import { THEMES } from '../lib/themes';
+import { GUIDE } from '../lib/guide';
 
 /**
  * Ce que le site dit de lui-même aux modèles de langue, au format llms.txt :
@@ -98,6 +99,12 @@ export const GET: APIRoute = ({ site }) => {
     '## L’essentiel',
     '',
     ...ESSENTIEL.map((l) => ligne(l, base)),
+    '',
+    '## Le guide',
+    '',
+    'Une page par question qu’on se pose avant de réviser, la réponse en une phrase, chaque affirmation tirée d’un texte cité.',
+    '',
+    ...GUIDE.map((p) => ligne({ titre: p.titre, chemin: `/guide/${p.slug}`, description: p.reponse }, base)),
     '',
     '## Le cours',
     '',

@@ -72,6 +72,26 @@ html[data-app] .jeu > .propositions { order: 4; }
 html[data-app] .jeu > .discret { order: 5; }
 html[data-app] .jeu__pied { order: 9; }
 
+/* La ligne reste collée sous la zone sûre quand la page défile, en correction
+   surtout, où l'explication allonge la page : la croix est toujours à portée
+   (HIG, Toolbars). Seule cette ligne colle, le thème dessous défile avec la
+   page. Fond de la page sur toute la largeur, au z-index 4 : sous la bande de
+   la zone sûre (20), sous le pied (5), devant les propositions. À un corps de
+   texte très grand sur un écran bas, la ligne dépasserait un cinquième de la
+   hauteur : `--exces-ligne` (app.css) fait reculer `top`, elle ne colle plus. */
+html[data-app] .jeu__entete {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) - 1000 * var(--exces-ligne));
+  z-index: 4;
+}
+html[data-app] .jeu__entete::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  background: var(--fond);
+  z-index: -1;
+}
+
 html[data-app] .jeu__entete {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;

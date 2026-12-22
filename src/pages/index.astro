@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import EssaiQuestion from '../components/EssaiQuestion.astro';
 import { themesAvecComptes, questionsPubliees } from '../lib/banque';
-import { GUIDE } from '../lib/guide';
+import { GUIDE, GUIDE_ACCUEIL } from '../lib/guide';
 import { POUR_APP } from '../lib/cible';
 import { COURS, cheminCours, leconsDuCours, leconsDuParcours } from '../lib/parcours';
 import { codesLeconsEcrites, compteLeconsEcrites } from '../lib/lecons';
@@ -352,13 +352,16 @@ const liste = {
       le CPF, dans le code du travail. Le guide cite l’article à chaque fois.
     </p>
     <ul class="guide__liens">
-      {GUIDE.map((p) => (
+      {GUIDE_ACCUEIL.map((p) => (
         <li>
           <a href={`/guide/${p.slug}`} data-mesure="accueil-guide" data-mesure-page={p.slug}>{p.question}</a>
           <p class="discret">{p.reponse}</p>
         </li>
       ))}
     </ul>
+    {GUIDE.length > GUIDE_ACCUEIL.length && (
+      <p><a href="/guide" data-mesure="accueil-guide-tout">Tout le guide</a></p>
+    )}
   </section>
 
   <section class="page quoi">

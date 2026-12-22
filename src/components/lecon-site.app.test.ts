@@ -6,8 +6,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/dom';
 import { monterLecon, ID_LECON } from './lecon-site';
+import { evenement } from '../lib/mesure';
+import { vibrer } from '../lib/natif';
 
 vi.mock('../lib/cible', () => ({ POUR_APP: true }));
+vi.mock('../lib/mesure', () => ({ evenement: vi.fn() }));
 vi.mock('../lib/natif', () => ({ vibrer: vi.fn(), proposerLaNote: vi.fn() }));
 
 const cours = { code: 'balisage', titre: 'Lire le balisage', chemin: '/cours/balisage' };
@@ -133,5 +136,51 @@ describe('« Reprendre » rouvre la leçon où on l’a quittée (D6)', () => {
     fireEvent.click(document.querySelector('.ecran--courant .lecon__suite .bouton--principal')!);
     monterLongue('?retour=%2Fentrainement%2Fbalisage');
     expect(titreCourant()).toBe('Étape 1');
+  });
+});
+
+describe('le retour par l’historique retrouve « Leçon faite » (3e point du lot D10)', () => {
+  const terminee = () => document.querySelector('.ecran--fin .fin__titre')?.textContent;
+
+  it('rouvre l’écran de fin quitté, sans le refaire (ni mesure, ni vibration)', () => {
+    // Astro garde ses clés dans `history.state` : l'entrée existe déjà au montage.
+    window.history.replaceState({ index: 3, scrollX: 0, scrollY: 0 }, '', '/cours/balisage/signaux-portuaires');
+    monter();
+    fireEvent.click(screen.getByRole('button', { name: 'Terminer la leçon' }));
+    expect(terminee()).toBe('Leçon faite');
+    expect(vi.mocked(evenement).mock.calls.filter(([n]) => n === 'lecon-terminee')).toHaveLength(1);
+    // Une clé d'Astro réécrite au défilement ne doit pas emporter la nôtre.
+    window.history.replaceState({ ...window.history.state, scrollY: 120 }, '');
+
+    // On part vers la série, la croix revient : la page est remontée de zéro.
+    vi.mocked(evenement).mockClear();
+    vi.mocked(vibrer).mockClear();
+    monter();
+    expect(terminee()).toBe('Leçon faite');
+    expect(document.querySelector<HTMLElement>('.lecon__barre span')!.style.transform).toBe('scaleX(1)');
+    expect(document.querySelector('.ecran--fin .lecon__suite a')?.textContent).toBe('Leçon suivante : Chenal préféré');
+    expect(evenement).not.toHaveBeenCalledWith('lecon-terminee', expect.anything());
+    expect(evenement).not.toHaveBeenCalledWith('lecon-commencee', expect.anything());
+    expect(vibrer).not.toHaveBeenCalled();
+  });
+
+  it('ne rouvre pas la fin sur une entrée neuve : la leçon repart du début', () => {
+    window.history.replaceState({ index: 3 }, '', '/cours/balisage/signaux-portuaires');
+    monter();
+    fireEvent.click(screen.getByRole('button', { name: 'Terminer la leçon' }));
+    // Un lien suivi pousse une entrée neuve, sans notre clé.
+    window.history.replaceState({ index: 4, scrollX: 0, scrollY: 0 }, '');
+    monter();
+    expect(terminee()).toBeUndefined();
+    expect(document.querySelector('.ecran--courant .ecran__titre')?.textContent).toBe('Signaux portuaires');
+  });
+
+  it('« Revoir la leçon » efface la trace : un retour ne saute plus à la fin', () => {
+    window.history.replaceState({ index: 3 }, '', '/cours/balisage/signaux-portuaires');
+    monter();
+    fireEvent.click(screen.getByRole('button', { name: 'Terminer la leçon' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Revoir la leçon' }));
+    monter();
+    expect(terminee()).toBeUndefined();
   });
 });

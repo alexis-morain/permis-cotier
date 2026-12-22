@@ -80,6 +80,9 @@ etape "Audit SEO du build"                node scripts/audit-seo.mjs
 etape "Pages indexables du build"         node scripts/verifier-indexation.mjs
 etape "Typographie du build"              node scripts/verifier-typographie.mjs dist
 etape "Budgets du code"                   node scripts/verifier-budgets.mjs
+# Les articles du guide sont datés : on construit aussi avec tous (écrase dist/).
+etape "Build avec tous les articles du guide" env DATE_PUBLICATION=2099-12-31 bash -c \
+  'npx astro build && node scripts/verifier-indexation.mjs && node scripts/audit-seo.mjs && node scripts/verifier-typographie.mjs dist'
 etape "Build de la cible app"             npm run build:app
 etape "Typographie de la cible app"       node scripts/verifier-typographie.mjs dist-app
 etape "CSS tactile de la cible app"        node scripts/verifier-css-mobile.mjs dist-app
