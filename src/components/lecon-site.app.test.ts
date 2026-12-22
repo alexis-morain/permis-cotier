@@ -84,3 +84,54 @@ describe('la leçon dans l’app', () => {
     expect(document.querySelectorAll('.ecran--fin [data-mesure="lecon-retour-serie"]')).toHaveLength(1);
   });
 });
+
+/** Une leçon de trois étapes, sans question : quatre écrans avec la fin. */
+function monterLongue(search = '') {
+  window.history.replaceState(null, '', `/cours/balisage/balisage-lateral${search}`);
+  const etape = (n: number, courant: boolean) => `
+    <section class="ecran ecran--etape${courant ? ' ecran--courant' : ''}" tabindex="-1">
+      <h2 class="ecran__titre">Étape ${n}</h2><p>Texte ${n}.</p>
+    </section>`;
+  document.body.innerHTML = `
+    <div class="lecon lecon--pas-a-pas">
+      <div class="lecon__entete">
+        <p class="lecon__chapitre"><span>Leçon 1 / 3</span></p>
+        <div class="lecon__barre" aria-hidden="true"><span style="transform:scaleX(0)"></span></div>
+        <p class="visuellement-cache" aria-live="polite">Écran 1 sur 4</p>
+      </div>
+      ${etape(1, true)}${etape(2, false)}${etape(3, false)}
+      <p class="lecon__mode"><button type="button" class="bouton bouton--discret">Tout lire d’une traite</button></p>
+    </div>
+    <script type="application/json" id="${ID_LECON}">${JSON.stringify({ code: 'balisage-lateral', cours, suite, questions: [] })}</script>`;
+  monterLecon();
+}
+
+const titreCourant = () => document.querySelector('.ecran--courant .ecran__titre')?.textContent;
+
+describe('« Reprendre » rouvre la leçon où on l’a quittée (D6)', () => {
+  it('rouvre au pas où l’on s’était arrêté', () => {
+    monterLongue();
+    expect(titreCourant()).toBe('Étape 1');
+    fireEvent.click(screen.getByRole('button', { name: /Continuer|Étape|Suite/ }));
+    expect(titreCourant()).toBe('Étape 2');
+
+    // L'onglet est retouché, la leçon se rouvre.
+    monterLongue();
+    expect(titreCourant()).toBe('Étape 2');
+    expect(document.querySelector('.visuellement-cache[aria-live]')?.textContent).toBe('Écran 2 sur 4');
+  });
+
+  it('n’en garde plus rien une fois la leçon finie', () => {
+    monterLongue();
+    for (let i = 0; i < 3; i++) fireEvent.click(document.querySelector('.ecran--courant .lecon__suite .bouton--principal')!);
+    monterLongue();
+    expect(titreCourant()).toBe('Étape 1');
+  });
+
+  it('repart du début quand on arrive d’une question ratée', () => {
+    monterLongue();
+    fireEvent.click(document.querySelector('.ecran--courant .lecon__suite .bouton--principal')!);
+    monterLongue('?retour=%2Fentrainement%2Fbalisage');
+    expect(titreCourant()).toBe('Étape 1');
+  });
+});

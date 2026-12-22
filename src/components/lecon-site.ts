@@ -29,6 +29,7 @@ import { evenement } from '../lib/mesure';
 import { douceur } from '../lib/douceur';
 import { defilerSec, remonterAuBloc } from '../lib/defilement';
 import { cheminRetour, libelleRetour } from '../lib/retour';
+import { noterLePas, pasEnregistre } from '../lib/lecon-pas';
 import { graineDeSession, lettreAffichee, melangerPropositions } from '../lib/melange';
 import { POUR_APP } from '../lib/cible';
 import { proposerLApp, LIEN_APP } from '../lib/apple';
@@ -377,6 +378,11 @@ export function monterLecon(doc: Document = document): void {
     );
   }
 
+  // « Reprendre » rouvre la leçon au pas où on l'a quittée, dans l'app, où
+  // retoucher l'onglet Cours ramène à sa racine. Pas quand on arrive d'une
+  // question ratée : on vient lire la leçon, depuis le début.
+  if (POUR_APP && !retour) index = pasEnregistre(code, derniere);
+
   const courant = (): HTMLElement | null => (index === derniere ? fin : (sections[index] ?? null));
 
   /**
@@ -393,6 +399,7 @@ export function monterLecon(doc: Document = document): void {
 
   const aller = (i: number) => {
     index = i;
+    if (POUR_APP) noterLePas(code, i, derniere);
     rendre();
     finir();
     if (pasAPas) remonter();
