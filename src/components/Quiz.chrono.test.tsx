@@ -185,7 +185,7 @@ describe('la confirmation d’arrêt', () => {
     expect(screen.getByText(/Énoncé de ecluses-0001/)).toBeTruthy();
     expect(screen.queryByText(/Énoncé de ecluses-0002/)).toBeNull();
     expect(secondesAffichees()).toBe(17);
-    expect(screen.getByText(/Il te reste 3 questions/)).toBeTruthy();
+    expect(screen.getByText(/Aucune question n’a encore été validée/)).toBeTruthy();
     // Le focus reste dans la confirmation.
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Continuer l’examen' }));
   });
