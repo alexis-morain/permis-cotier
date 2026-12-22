@@ -15,7 +15,7 @@ import { lienRetour, pageCourante } from '../lib/page';
 import { cheminIndexable } from '../lib/indexation';
 import {
   SITE,
-  APP_STORE,
+  banniereAppStore,
   titrePage,
   descriptionPage,
   cheminServi,
@@ -191,7 +191,7 @@ const retour = POUR_APP ? (lienRetour(chemin, miettes) ?? retourApp ?? null) : n
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {/* La bannière de Safari sur iPhone : « Ouvrir » si l'app est installée,
         « Obtenir » sinon. Rien dans la coquille, qui est l'app. */}
-    {!POUR_APP && <meta name="apple-itunes-app" content={`app-id=${APP_STORE.id}`} />}
+    {!POUR_APP && <meta name="apple-itunes-app" content={banniereAppStore()} />}
 
     {/*
       Le manifeste et l'enregistrement du service worker. `@vite-pwa/astro`

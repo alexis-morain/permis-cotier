@@ -6,7 +6,7 @@ import type { QuestionAffichable } from '../lib/banque';
 import { CLE_STOCKAGE, VERSION_STOCKAGE } from '../lib/progression';
 import { modeConcentration, partager, vibrer } from '../lib/natif';
 import { nomDuTheme } from '../lib/themes-client';
-import { APP_STORE } from '../lib/seo';
+import { lienAppStore } from '../lib/seo';
 
 // Les greffons de la coquille, attrapés pour qu'on voie ce que l'écran leur
 // demande. Sur le site ils ne font rien : les attraper ne change aucun test.
@@ -1486,7 +1486,7 @@ describe('la ligne vers l’app, au verdict de l’examen', () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(iPhone);
     finir();
     const lien = ligne()!;
-    expect(lien.getAttribute('href')).toBe(APP_STORE.url);
+    expect(lien.getAttribute('href')).toBe(lienAppStore('site-verdict'));
     expect(lien.getAttribute('data-mesure')).toBe('verdict-app-store');
     expect(lien.className).not.toContain('bouton');
     const actions = document.querySelector('.jeu__actions')!;

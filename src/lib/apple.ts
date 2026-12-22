@@ -1,5 +1,5 @@
 import { POUR_APP } from './cible';
-import { APP_STORE } from './seo';
+import { lienAppStore } from './seo';
 
 /** Ce que le test lit du navigateur : de quoi se passer d'un vrai `navigator`. */
 interface Navigateur {
@@ -31,6 +31,7 @@ export function proposerLApp(): boolean {
 
 /** La phrase, et son lien : le même texte sur le verdict et en fin de cours. */
 export const LIEN_APP = {
-  href: APP_STORE.url,
+  verdict: lienAppStore('site-verdict'),
+  finDeCours: lienAppStore('site-fin-cours'),
   texte: 'Révise aussi hors ligne avec l’app, sur iPhone, iPad et Mac.',
 } as const;

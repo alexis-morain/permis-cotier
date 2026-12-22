@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { APP_STORE, SITE, logicielApp } from '../lib/seo';
+import { SITE, logicielApp, lienAppStore } from '../lib/seo';
 import { captureVitrine } from '../lib/vitrine';
 
 const base = Astro.site ?? new URL(SITE.domaine);
@@ -34,7 +34,7 @@ const captures = [
     </p>
 
     <div class="app__liens">
-      <a class="app__badge" href={APP_STORE.url} data-mesure="app-app-store">
+      <a class="app__badge" href={lienAppStore('site-page-app')} data-mesure="app-app-store">
         <img src="/vitrine/app-store.svg" alt="Télécharger dans l’App Store" width="190" height="60" />
       </a>
       <figure class="app__qr">
