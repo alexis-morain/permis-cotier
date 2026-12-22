@@ -10,7 +10,7 @@ import type { ArticleGuide } from './guide-types';
 export type { ArticleGuide } from './guide-types';
 
 /** Une publication de l'administration ou du Parlement, jamais une école. */
-const OFFICIEL = /^https:\/\/(?:[a-z-]+\.)*(?:gouv\.fr|senat\.fr|assemblee-nationale\.fr)\//;
+const OFFICIEL = /^https:\/\/(?:[a-z-]+\.)*(?:gouv\.fr|senat\.fr|assemblee-nationale\.fr|meteofrance\.fr|shom\.fr|anfr\.fr)\//;
 
 export const MOTS_MIN = 700;
 export const MOTS_MAX = 1200;

@@ -25,7 +25,7 @@ Exporte `article`, `satisfies ArticleGuide` :
 | `court` | Libellé court (fil d'Ariane, recherche). |
 | `question` | La question posée, telle qu'on la pose (hub, liens). |
 | `reponse` | **La réponse en une phrase.** Elle ouvre la page, sert de méta description et d'entrée de `llms.txt`. |
-| `sources` | Les textes cités. `{ texte, ref, fichier }` pour un extrait de `data/sources/<ref>/<fichier>.md` (l'URL Légifrance est lue dans le fichier) ; `{ texte, ref, url }` pour une page de l'administration ou du Parlement (`*.gouv.fr`, `senat.fr`, `assemblee-nationale.fr`) ; `{ texte, ref }` pour une fiche maison (`fiche-*`). Jamais une école. |
+| `sources` | Les textes cités. `{ texte, ref, fichier }` pour un extrait de `data/sources/<ref>/<fichier>.md` (l'URL Légifrance est lue dans le fichier) ; `{ texte, ref, url }` pour une page de l'administration ou du Parlement (`*.gouv.fr`, `senat.fr`, `assemblee-nationale.fr`, `meteofrance.fr`, `shom.fr`, `anfr.fr`, sous-domaines compris) ; `{ texte, ref }` pour une fiche maison (`fiche-*`). Jamais une école. |
 | `notions` | Codes de notion du programme que l'article met en contexte (`src/lib/notions.ts`) : la fiche de la notion renvoie vers l'article, et l'article vers la notion. |
 | `questions` | La FAQ : **4 à 6** `{ question, reponse }`. Elle est affichée en bas de page **et** balisée `FAQPage` : ne pas la recopier dans le corps. |
 

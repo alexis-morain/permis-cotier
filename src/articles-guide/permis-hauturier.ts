@@ -16,6 +16,7 @@ export const article = {
     'Seulement pour naviguer au-delà de 6 milles d’un abri, soit 11,1 km : en deçà, l’option côtière suffit. L’extension s’ajoute au côtier, par une épreuve théorique de navigation sur carte.',
   sources: [
     { texte: 'Décret n° 2007-1167 du 2 août 2007, article 2', ref: 'decret-2007-1167', fichier: 'article-2' },
+    { texte: 'Décret n° 2007-1167 du 2 août 2007, article 3', ref: 'decret-2007-1167', fichier: 'article-3' },
     { texte: 'Décret n° 2007-1167 du 2 août 2007, article 13', ref: 'decret-2007-1167', fichier: 'article-13' },
     { texte: 'Arrêté du 28 septembre 2007, article 4', ref: 'arrete-2007-09-28', fichier: 'article-4' },
     { texte: 'Arrêté du 28 septembre 2007, article 6', ref: 'arrete-2007-09-28', fichier: 'article-6' },

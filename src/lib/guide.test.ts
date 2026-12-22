@@ -63,7 +63,7 @@ describe('sources citées', () => {
     // Le CPF et l'inscription à l'examen ne sont pas tout entiers dans les
     // textes : la page cite alors service-public, le ministère ou le Sénat,
     // jamais un site d'école ou d'éditeur.
-    const officiel = /^https:\/\/(?:[a-z-]+\.)*(?:gouv\.fr|senat\.fr|assemblee-nationale\.fr)\//;
+    const officiel = /^https:\/\/(?:[a-z-]+\.)*(?:gouv\.fr|senat\.fr|assemblee-nationale\.fr|meteofrance\.fr|shom\.fr|anfr\.fr)\//;
     for (const p of GUIDE) {
       for (const citee of p.sources) {
         if (citee.fichier || estRefDeFiche(citee.ref)) continue;
