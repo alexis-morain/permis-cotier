@@ -35,7 +35,7 @@ export const article = {
     {
       question: 'Quel feu pour un bateau au mouillage ?',
       reponse:
-        'Un navire de moins de 50 mètres peut se contenter d’un feu blanc visible sur tout l’horizon, à l’endroit le plus visible. Un navire de moins de 7 mètres en est dispensé, sauf dans un chenal étroit, une voie d’accès ou un ancrage.',
+        'Un navire de moins de 50 mètres peut se contenter d’un feu blanc visible sur tout l’horizon, à l’endroit le plus visible. Un navire de moins de 7 mètres en est dispensé, sauf s’il est au mouillage ou échoué dans un chenal étroit, une voie d’accès ou un ancrage, à proximité de ces lieux, ou sur les routes habituellement fréquentées par d’autres navires (règle 30 e). Échoué, il ajoute deux feux rouges superposés, dont il est dispensé sous 12 mètres (règle 30 f).',
     },
     {
       question: 'Quelle est la portée des feux d’un bateau de moins de 12 mètres ?',

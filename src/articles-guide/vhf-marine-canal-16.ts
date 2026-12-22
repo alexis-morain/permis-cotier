@@ -12,7 +12,7 @@ export const article = {
   court: 'La VHF marine et le canal 16',
   question: 'Que faut-il savoir sur la VHF marine et le canal 16 ?',
   reponse:
-    'Le canal 16 est la voie VHF de détresse, d’urgence et d’appel, qui met en relation directe avec le CROSS ; une VHF fixe n’est imposée qu’à partir de 6 milles d’un abri, et le permis plaisance tient lieu de CRR dans les eaux territoriales françaises.',
+    'Le canal 16 est la voie VHF de détresse, d’urgence et d’appel, qui met en relation directe avec le CROSS ; une VHF fixe n’est imposée qu’à partir de 6 milles d’un abri, sauf pour certains bateaux de location, qui emportent une VHF au-delà de 2 milles ; le permis plaisance tient lieu de CRR dans les eaux territoriales françaises.',
   sources: [
     { texte: 'Arrêté du 18 mai 2005 (certificats restreints de radiotéléphoniste), article 1er', ref: 'arrete-2005-05-18', fichier: 'article-1' },
     { texte: 'Division 240, article 240-2.04 : matériel côtier', ref: 'division-240', fichier: 'article-240-2-04' },
@@ -36,6 +36,11 @@ export const article = {
       ref: 'mer-gouv-moyens-individuels',
       url: 'https://www.mer.gouv.fr/sites/default/files/2024-03/moyens%20individuels%20securit%C3%A9%20reperages_4p-14a.pdf',
     },
+    {
+      texte: 'Ministère de la Mer, « La VHF dite CRR » (brochure)',
+      ref: 'mer-gouv-crr',
+      url: 'https://www.mer.gouv.fr/sites/default/files/2021-02/La_VHF_dite_CRR_4p_DEF_Web.pdf',
+    },
     { texte: 'Fiche « VHF : voies, procédures d’appel et SMDSM »', ref: 'fiche-vhf' },
   ],
   notions: ['vhf-canaux', 'vhf-crr', 'vhf-emport', 'vhf-licence-mmsi'],
@@ -48,7 +53,7 @@ export const article = {
     {
       question: 'Quelle est la fréquence du canal 16 ?',
       reponse:
-        '156,800 MHz, selon la fiche VHF de ce site. Le canal 70, 156,525 MHz, est réservé à l’appel sélectif numérique : aucune conversation n’y passe.',
+        '156,8 MHz, selon la brochure « La VHF dite CRR » du ministère de la Mer, qui rappelle que le canal 16 est un canal de sécurité à ne pas encombrer.',
     },
     {
       question: 'La VHF est-elle obligatoire en navigation côtière ?',

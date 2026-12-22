@@ -8,11 +8,11 @@ export const article = {
   slug: 'mayday-pan-pan',
   publieLe: '2027-04-26',
   verifieLe: '2026-12-22',
-  titre: 'Mayday, Pan-Pan, Sécurité : appeler les secours en mer',
-  court: 'Mayday, Pan-Pan et Sécurité',
-  question: 'Quand dire Mayday, Pan-Pan ou Sécurité, et qui appeler ?',
+  titre: 'Mayday et Pan-Pan : appeler les secours en mer',
+  court: 'Mayday et Pan-Pan',
+  question: 'Quand dire Mayday ou Pan-Pan, et qui appeler ?',
   reponse:
-    'En mer, on appelle sur le canal 16 de la VHF : MAYDAY pour un danger grave et imminent, PAN PAN pour une urgence sans danger imminent, SÉCURITÉ pour un avis de navigation ; depuis le littoral, le numéro du CROSS est le 196.',
+    'En mer, on appelle sur le canal 16 de la VHF : MAYDAY pour un danger grave et imminent, PAN PAN pour une urgence sans danger imminent ; depuis le littoral, le numéro du CROSS est le 196.',
   sources: [
     {
       texte: 'Décret n° 77-733 du 6 juillet 1977, règlement international pour prévenir les abordages en mer (RIPAM), annexe IV : signaux de détresse',
@@ -41,8 +41,6 @@ export const article = {
       ref: 'mer-gouv-assistance',
       url: 'https://www.mer.gouv.fr/sites/default/files/2020-11/Sauvetage_remorquage_assistance_4p_DEF_Web.pdf',
     },
-    { texte: 'Fiche « VHF : voies, procédures d’appel et SMDSM »', ref: 'fiche-vhf' },
-    { texte: 'Fiche « Conduite à tenir en cas de danger grave ou de détresse »', ref: 'fiche-conduite-urgence' },
   ],
   notions: ['vhf-detresse', 'vhf-urgence-securite', 'vhf-fausses-alertes', 'vhf-sauvetage', 'signaux-detresse'],
   questions: [
@@ -54,7 +52,7 @@ export const article = {
     {
       question: 'Que dit-on dans un message Mayday ?',
       reponse:
-        'MAYDAY trois fois, puis le nom du navire trois fois, sa position, la nature de la détresse, l’assistance demandée et le nombre de personnes à bord. Le message se répète jusqu’à accusé de réception.',
+        'Le nom du navire, sa position, la nature de la détresse, l’assistance demandée et le nombre de personnes à bord. Le ministère de la Mer demande ces éléments dans un message de détresse ou d’urgence.',
     },
     {
       question: 'Quel numéro appeler en cas d’urgence en mer ?',
