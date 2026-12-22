@@ -96,6 +96,10 @@ class EcranWeb: CAPBridgeViewController {
     /// (`Coquille.astro`, `app:onglet`).
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        // La barre appartient à l'onglet qui apparaît : cachée seulement s'il
+        // est lui-même en série. Un onglet quitté pendant que la barre était
+        // cachée (la série d'un autre) ne doit pas la laisser cachée ici.
+        EcranPlugin.basculer(dans: self, cachee: serie != nil)
         webView?.evaluateJavaScript("window.dispatchEvent(new Event('app:onglet'))", completionHandler: nil)
     }
 
@@ -150,6 +154,10 @@ class EcranWeb: CAPBridgeViewController {
         finDuRetour = nil
         hauteurRendue = nil
         guard webView.canGoBack, let racine = webView.backForwardList.backList.first else {
+            // Rien à défaire dans l'historique, mais la page peut avoir un
+            // état à elle (le verdict d'un examen) : elle revient à sa racine
+            // (`app:retouche`, `lib/retouche.ts`).
+            webView.evaluateJavaScript("window.dispatchEvent(new Event('app:retouche'))", completionHandler: nil)
             webView.scrollView.setContentOffset(.zero, animated: true)
             return
         }

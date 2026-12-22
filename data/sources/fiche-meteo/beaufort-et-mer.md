@@ -12,7 +12,9 @@
   https://meteofrance.com/meteo-marine ; seuils des BMS : Météo-France,
   « Descriptif technique des informations Bulletins météorologiques spéciaux »,
   février 2022, https://donneespubliques.meteofrance.fr/client/document/descriptif_technique_bms_complet_2022_mar-20220224_284.pdf
-  (vérifié le 2026-10-03).
+  (vérifié le 2026-10-03) ; rafales : Météo-France, Guide marine, glossaire « Rafale »,
+  https://meteofrance.fr/sites/default/files/files/editorial/Guide%20MARINE%202026.pdf
+  (vérifié le 2026-12-22).
 
 ## Nature de cette fiche
 
@@ -26,8 +28,9 @@ Météo-France citée ci-dessus, qui fait foi.
 ## Échelle anémométrique de Beaufort
 
 Le degré Beaufort décrit la force du vent moyen, mesuré à dix mètres au-dessus
-de la surface, sur une durée de dix minutes. Il ne décrit pas les rafales, qui
-dépassent couramment le vent moyen d'un tiers.
+de la surface, sur une durée de dix minutes. Il ne décrit pas les rafales : en mer,
+elles peuvent être supérieures de 40 à 50 % à la vitesse du vent moyen
+(Météo-France, Guide marine).
 
 | Degré | Nom | Vent moyen (nœuds) |
 | --- | --- | --- |
@@ -129,9 +132,10 @@ dans le bulletin de côte, qui décrit une zone entière :
   direction sur quelques centaines de mètres. À l'inverse, sous une côte au vent
   de terre, on trouve une zone abritée où la mer reste plate et le vent tombe :
   cette accalmie ne dit rien de ce qui attend au large.
-- **Les rafales.** Le degré Beaufort décrit le vent moyen. Les rafales dépassent
-  couramment ce vent moyen d'un tiers, davantage sous un grain. Un force 5
-  annoncé, c'est un force 5 à tenir avec des pointes de l'ordre du force 6.
+- **Les rafales.** Le degré Beaufort décrit le vent moyen. En mer, les rafales
+  peuvent être supérieures de 40 à 50 % au vent moyen (Météo-France, Guide
+  marine). Un force 5 (17 à 21 nœuds) annoncé, c'est un force 5 à tenir avec des
+  pointes pouvant atteindre le force 6 ou 7.
 
 La brume et le brouillard de mer se forment quand de l'air doux et humide passe
 au-dessus d'une mer plus froide. Ils s'installent par vent faible, souvent au
