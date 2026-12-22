@@ -13,7 +13,7 @@
   « Descriptif technique des informations Bulletins météorologiques spéciaux »,
   février 2022, https://donneespubliques.meteofrance.fr/client/document/descriptif_technique_bms_complet_2022_mar-20220224_284.pdf
   (vérifié le 2026-10-03) ; rafales : Météo-France, Guide marine, glossaire « Rafale »,
-  https://meteofrance.fr/sites/meteofrance.fr/files/files/editorial/Guide_marine_octobre2022.pdf
+  https://meteofrance.fr/sites/default/files/files/editorial/Guide%20MARINE%202026.pdf
   (vérifié le 2026-12-22).
 
 ## Nature de cette fiche

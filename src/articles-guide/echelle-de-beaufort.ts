@@ -16,9 +16,9 @@ export const article = {
   sources: [
     { texte: 'Fiche « Échelle de Beaufort, état de la mer et bulletins »', ref: 'fiche-meteo' },
     {
-      texte: 'Météo-France, « Guide marine », octobre 2022 (glossaire « Rafale », « Avis ou BMS », échelles)',
+      texte: 'Météo-France, « Guide marine 2026 » (glossaire « Rafale », « Avis ou BMS », échelles)',
       ref: 'meteofrance-guide-marine',
-      url: 'https://meteofrance.fr/sites/meteofrance.fr/files/files/editorial/Guide_marine_octobre2022.pdf',
+      url: 'https://meteofrance.fr/sites/default/files/files/editorial/Guide%20MARINE%202026.pdf',
     },
     { texte: 'Arrêté du 28 septembre 2007, article 1 (programme de l’épreuve théorique)', ref: 'arrete-2007-09-28', fichier: 'article-1' },
     { texte: 'Arrêté du 28 septembre 2007, annexe I (objectif n° 4 de la formation pratique)', ref: 'arrete-2007-09-28', fichier: 'article-annexe-i' },
