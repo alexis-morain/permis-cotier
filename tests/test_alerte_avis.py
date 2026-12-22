@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -37,12 +38,68 @@ def test_etat_aller_retour_et_absence(tmp_path):
     assert a.charger_etat(f) is None
 
 
-def test_premier_passage_sans_etat_marque_vu_sans_envoyer(tmp_path):
+MAINTENANT = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+RECENT = avis("r1", "2026-12-18T17:30:00Z", note=4)       # 4 jours
+LIMITE = avis("r2", "2026-12-08T13:00:00Z", note=2)       # 13 j 23 h : dedans
+ANCIEN = avis("r3", "2026-12-08T11:00:00Z", note=5)       # 14 j 1 h : dehors
+
+
+def test_sans_etat_et_sans_initialiser_envoie_un_courriel_etat_perdu(tmp_path):
     f = tmp_path / "vus.json"
     envoyes = []
-    assert a.passer([A2, A1], f, envoi=envoyes.append) == "initialise"
-    assert envoyes == []
+    r = a.passer([RECENT, LIMITE, ANCIEN, A1], f, maintenant=MAINTENANT,
+                 envoi=lambda lot, perdu=False: envoyes.append((lot, perdu)))
+    assert r == "perdu:2"
+    (lot, perdu), = envoyes
+    assert perdu is True and [x["id"] for x in lot] == ["r2", "r1"]  # 14 jours, du plus ancien
+    assert a.charger_etat(f) == {"a1", "r1", "r2", "r3"}  # tout est marqué vu après l'envoi
+
+
+def test_etat_perdu_sans_avis_recent_previent_quand_meme(tmp_path):
+    f = tmp_path / "vus.json"
+    envoyes = []
+    r = a.passer([A1], f, maintenant=MAINTENANT, envoi=lambda lot, perdu=False: envoyes.append((lot, perdu)))
+    assert r == "perdu:0" and envoyes == [([], True)]
+    assert a.charger_etat(f) == {"a1"}
+
+
+def test_etat_corrompu_vaut_etat_perdu(tmp_path):
+    f = tmp_path / "vus.json"
+    f.write_text("{pas du json")
+    envoyes = []
+    assert a.passer([RECENT], f, maintenant=MAINTENANT,
+                    envoi=lambda lot, perdu=False: envoyes.append(perdu)) == "perdu:1"
+    assert envoyes == [True]
+
+
+def test_etat_perdu_envoi_en_echec_n_ecrit_pas_l_etat(tmp_path):
+    f = tmp_path / "vus.json"
+
+    def casse(lot, perdu=False):
+        raise SystemExit("Resend a refusé")
+
+    with pytest.raises(SystemExit):
+        a.passer([RECENT], f, maintenant=MAINTENANT, envoi=casse)
+    assert not f.exists()  # le passage suivant retentera, aucun avis avalé
+
+
+def test_initialiser_seul_marque_sans_mail(tmp_path):
+    f = tmp_path / "vus.json"
+    assert a.passer([A2, A1], f, initialiser=True, maintenant=MAINTENANT, envoi=pytest.fail) == "initialise"
     assert a.charger_etat(f) == {"a1", "a2"}
+
+
+def test_rendu_etat_perdu():
+    sujet, html, texte = a.rendre([RECENT], perdu=True)
+    assert sujet == "État des avis perdu : 1 avis des 14 derniers jours"
+    assert "perdu" in texte and "14 derniers jours" in html and a.LIEN_AVIS in texte
+    sujet0, _, texte0 = a.rendre([], perdu=True)
+    assert "aucun avis" in texte0 and sujet0.startswith("État des avis perdu")
+
+
+def test_cle_idempotence_etat_perdu_distincte():
+    assert a.cle_idempotence([RECENT], perdu=True) != a.cle_idempotence([RECENT])
+    assert a.cle_idempotence([], perdu=True, jour="2026-12-22") != a.cle_idempotence([], perdu=True, jour="2026-12-23")
 
 
 def test_passage_envoie_les_nouveaux_puis_ne_les_renvoie_pas(tmp_path):
@@ -148,13 +205,15 @@ def test_main_essai_sans_secrets(tmp_path, monkeypatch, capsys):
     assert "Top" not in capsys.readouterr().out  # aucun texte d'avis dans les logs
 
 
-def test_main_premier_passage_previent_sans_envoyer(tmp_path, monkeypatch, capsys):
+def test_main_sans_etat_envoie_le_courriel_etat_perdu(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(a, "lire_avis", lambda: [A2, A1])
     monkeypatch.setenv("RESEND_API_KEY", "k")
     monkeypatch.setenv("RAPPORT_DESTINATAIRE", "d@example.test")
-    monkeypatch.setattr(a, "envoyer", lambda *_a, **_k: pytest.fail("pas d'envoi"))
+    envoyes = []
+    monkeypatch.setattr(a, "envoyer", lambda lot, dest, cle, perdu=False: envoyes.append(perdu))
     assert a.main(["--etat", str(tmp_path / "v.json")]) == 0
     sortie = capsys.readouterr().out
+    assert envoyes == [True]  # état perdu : un courriel, pas un silence
     assert "::warning::" in sortie and "d@example.test" not in sortie
 
 

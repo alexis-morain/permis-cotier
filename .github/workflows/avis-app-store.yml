@@ -12,8 +12,10 @@ name: Avis App Store
 # `avis-vus-`, qui rend le plus récent. Le cache n'est enregistré que si le job
 # réussit : un envoi refusé laisse l'ancien état, et le passage suivant renvoie
 # les mêmes avis. Un cache non lu pendant 7 jours est supprimé par GitHub ; avec
-# un passage toutes les 6 h il ne l'est pas. S'il disparaît tout de même, le
-# passage suivant le dit (avertissement) et marque les avis existants comme vus.
+# un passage toutes les 6 h il ne l'est pas. S'il disparaît tout de même (ou si le
+# fichier est illisible), le passage suivant ne marque rien en silence : il envoie
+# un courriel « état perdu » qui liste les avis des 14 derniers jours, puis
+# reconstitue l'état. Seule la case « initialiser » marque tout comme vu sans mail.
 #
 # Limite d'Apple : l'API ne rend pas les notes sans texte (étoiles seules), ni la
 # plateforme de l'avis.

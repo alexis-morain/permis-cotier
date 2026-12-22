@@ -11,8 +11,14 @@ L'API ne dit pas non plus si l'avis vient de l'iPhone ou du Mac.
 
 L'état est un fichier JSON des identifiants d'avis déjà signalés. Il n'est écrit
 qu'après un envoi réussi : un envoi qui échoue laisse l'état intact, et le passage
-suivant renvoie les mêmes avis. Sans état (premier passage, cache perdu), les avis
-existants sont marqués vus sans courrier : l'historique ne repart pas.
+suivant renvoie les mêmes avis.
+
+Sans état (cache perdu, fichier corrompu, premier passage) et sans `--initialiser`,
+le script ne marque rien en silence : il envoie un courriel « état perdu » qui
+liste les avis des 14 derniers jours, puis enregistre l'état. 14 jours, parce
+que GitHub supprime un cache non lu depuis 7 jours : la fenêtre couvre tout le
+trou possible, au prix d'au plus un rappel d'avis déjà vus. Seul `--initialiser`
+(lancement à la main) marque tout comme vu sans courrier.
 
 Variables : ASC_KEY_ID, ASC_ISSUER_ID et ASC_KEY_P8 ou ASC_KEY_PATH (comme
 `app_store.py`) ; RESEND_API_KEY et RAPPORT_DESTINATAIRE pour l'envoi. Aucun
@@ -26,7 +32,7 @@ import html as htmllib
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,6 +42,7 @@ import rapport_mensuel as rapport  # noqa: E402  (client Resend, reprise sur cou
 EXPEDITEUR = "Le Permis Côtier <avis@lepermiscotier.fr>"
 LIEN_AVIS = "https://appstoreconnect.apple.com/apps/6818903859/distribution/activity/ios/ratingsResponses"
 NBSP = " "
+FENETRE_PERDU = timedelta(days=14)
 
 
 # --- Lecture ------------------------------------------------------------------
@@ -102,17 +109,26 @@ def lignes_avis(a: dict) -> list[str]:
     ]
 
 
-def sujet_de(avis: list[dict]) -> str:
+def sujet_de(avis: list[dict], perdu: bool = False) -> str:
+    if perdu:
+        return f"État des avis perdu : {len(avis)} avis des 14 derniers jours" if avis else "État des avis perdu : aucun avis récent"
     if len(avis) == 1:
         return f"Nouvel avis App Store : {etoiles(avis[0].get('rating'))}"
     return f"{len(avis)} nouveaux avis App Store"
 
 
-def rendre(avis: list[dict]) -> tuple[str, str, str]:
+def rendre(avis: list[dict], perdu: bool = False) -> tuple[str, str, str]:
     e = htmllib.escape
-    sujet = sujet_de(avis)
+    sujet = sujet_de(avis, perdu)
     texte = [sujet, ""]
     corps = [f"<h1>{e(sujet)}</h1>"]
+    if perdu:
+        intro = ("La mémoire des avis déjà signalés a disparu (cache expiré ou fichier illisible). "
+                 "Voici les avis des 14 derniers jours, dont certains ont peut-être déjà été signalés. "
+                 "L'état est reconstitué : les prochains courriels ne porteront que sur les nouveaux avis."
+                 + ("" if avis else " Aucun avis sur cette période."))
+        texte += [intro, ""]
+        corps.append(f"<p>{e(intro)}</p>")
     for a in avis:
         note, titre, texte_avis, lieu = lignes_avis(a)
         texte += [note, titre, texte_avis, lieu, ""]
@@ -135,21 +151,21 @@ def rendre(avis: list[dict]) -> tuple[str, str, str]:
 # --- Envoi --------------------------------------------------------------------
 
 
-def cle_idempotence(avis: list[dict]) -> str:
+def cle_idempotence(avis: list[dict], perdu: bool = False, jour: str = "") -> str:
     """Stable pour un même lot : un rejeu dans les 24 h ne double pas le courrier."""
-    empreinte = hashlib.sha256(",".join(sorted(a["id"] for a in avis)).encode()).hexdigest()[:32]
-    return f"avis-app-store-{empreinte}"
+    graine = ("perdu:" + jour + ":" if perdu else "") + ",".join(sorted(a["id"] for a in avis))
+    return f"avis-app-store-{hashlib.sha256(graine.encode()).hexdigest()[:32]}"
 
 
-def envoyer(avis: list[dict], destinataire: str, cle: str, poster=rapport.poster) -> None:
-    sujet, html, texte = rendre(avis)
+def envoyer(avis: list[dict], destinataire: str, cle: str, perdu: bool = False, poster=rapport.poster) -> None:
+    sujet, html, texte = rendre(avis, perdu)
     statut, brut = poster(rapport.RESEND, {
         "from": EXPEDITEUR, "to": [destinataire], "subject": sujet, "html": html, "text": texte,
     }, {
         "Authorization": f"Bearer {cle}",
         "Content-Type": "application/json",
         "User-Agent": rapport.UA_RAPPORT,
-        "Idempotency-Key": cle_idempotence(avis),
+        "Idempotency-Key": cle_idempotence(avis, perdu, datetime.now(timezone.utc).strftime("%Y-%m-%d")),
     })
     if statut >= 300:
         try:
@@ -162,9 +178,26 @@ def envoyer(avis: list[dict], destinataire: str, cle: str, poster=rapport.poster
 # --- Passage ------------------------------------------------------------------
 
 
+def recents(avis: list[dict], maintenant: datetime) -> list[dict]:
+    """Les avis des 14 derniers jours, du plus ancien au plus récent."""
+    limite = maintenant - FENETRE_PERDU
+    sortie = []
+    for a in avis:
+        try:
+            d = datetime.fromisoformat((a.get("createdDate") or "").replace("Z", "+00:00"))
+        except ValueError:
+            sortie.append(a)  # date illisible : dans le doute, on la montre
+            continue
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=timezone.utc)
+        if d >= limite:
+            sortie.append(a)
+    return sorted(sortie, key=lambda a: a.get("createdDate") or "")
+
+
 def passer(avis: list[dict], etat: Path, *, initialiser: bool = False, essai: Path | None = None,
-           envoi=None) -> str:
-    """Un passage. `envoi(avis_nouveaux)` envoie le courrier ; rend ce qui s'est passé, en un mot."""
+           envoi=None, maintenant: datetime | None = None) -> str:
+    """Un passage. `envoi(lot, perdu=False)` envoie le courrier ; rend ce qui s'est passé, en un mot."""
     tous = {a["id"] for a in avis}
     vus = charger_etat(etat)
     if essai is not None:
@@ -173,9 +206,14 @@ def passer(avis: list[dict], etat: Path, *, initialiser: bool = False, essai: Pa
         if lot:
             essai.write_text(rendre(lot)[1], encoding="utf-8")
         return "essai"
-    if initialiser or vus is None:
+    if initialiser:
         ecrire_etat(etat, tous)
         return "initialise"
+    if vus is None:
+        lot = recents(avis, maintenant or datetime.now(timezone.utc))
+        envoi(lot, perdu=True)  # un échec laisse l'état absent : le passage suivant retente
+        ecrire_etat(etat, tous)
+        return f"perdu:{len(lot)}"
     lot = nouveaux(avis, vus)
     if not lot:
         return "rien"
@@ -196,17 +234,17 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("Poser RESEND_API_KEY et RAPPORT_DESTINATAIRE, ou lancer avec --essai ou --initialiser.")
 
     etat = Path(args.etat)
-    sans_etat = charger_etat(etat) is None
     avis = rapport.reessayer(lire_avis)
     resultat = passer(avis, etat, initialiser=args.initialiser,
                       essai=Path(args.essai) if args.essai else None,
-                      envoi=lambda lot: envoyer(lot, destinataire, cle))
+                      envoi=lambda lot, perdu=False: envoyer(lot, destinataire, cle, perdu))
     if resultat == "essai":
         print(f"{len(avis)} avis lus. Essai : rien n'est envoyé ni écrit dans l'état.")
     elif resultat == "initialise":
-        if sans_etat and not args.initialiser:
-            print("::warning::Aucun état d'avis retrouvé : les avis existants sont marqués vus, sans courrier.")
         print(f"État initialisé : {len(avis)} avis marqués vus, aucun courrier.")
+    elif resultat.startswith("perdu"):
+        print("::warning::Aucun état d'avis retrouvé : courriel « état perdu » envoyé, état reconstitué.")
+        print(f"{resultat.split(':')[1]} avis des 14 derniers jours listés dans le courriel.")
     elif resultat == "rien":
         print(f"{len(avis)} avis lus, aucun nouveau.")
     else:
