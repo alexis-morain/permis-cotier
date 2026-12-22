@@ -153,14 +153,26 @@ function chapitresApp(cours: readonly CoursListe[], suivies: Suivies): HTMLEleme
 }
 
 /** Les cours dans l'ordre du parcours, l'avancement de chacun, et la leçon à faire maintenant. */
-export function monterListeCours(racine: HTMLElement, cours: readonly CoursListe[], suivies: Suivies): void {
+export function monterListeCours(
+  racine: HTMLElement,
+  cours: readonly CoursListe[],
+  suivies: Suivies,
+  bouton: HTMLAnchorElement | null = null,
+): void {
   const toutes = cours.flatMap((c) => c.lecons);
   const faites = toutes.filter((l) => suivies[l.code]).length;
   const prochaine = toutes.find((l) => !suivies[l.code]) ?? toutes[0];
   const enCours = cours.find((c) => c.lecons.some((l) => l.code === prochaine?.code));
 
   const enfants: Node[] = [];
-  if (prochaine) {
+  if (prochaine && bouton) {
+    // Le site pose un bouton sous le titre : il change de texte, de lien et de
+    // mesure, sans changer de place, et la liste n'a plus de bloc de reprise.
+    bouton.textContent = `${faites === 0 ? 'Commencer' : 'Reprendre'} : ${prochaine.nom}`;
+    bouton.setAttribute('href', prochaine.chemin);
+    bouton.setAttribute('data-mesure', faites === 0 ? 'cours-commencer' : 'cours-reprise');
+    bouton.setAttribute('data-mesure-notion', prochaine.code);
+  } else if (prochaine) {
     enfants.push(
       el('div', { class: 'parcours__reprise' },
         faites === 0
@@ -332,7 +344,8 @@ export function monterCours(doc: Document = document): void {
   if (listes.length > 0) {
     const donnees = lireBloc(doc, ID_LISTE) as Partial<DonneesListe> | null;
     if (donnees && Array.isArray(donnees.cours)) {
-      for (const racine of listes) monterListeCours(racine, donnees.cours, suivies);
+      const bouton = doc.querySelector<HTMLAnchorElement>('[data-cours-bouton]');
+      for (const racine of listes) monterListeCours(racine, donnees.cours, suivies, bouton);
     }
   }
 
