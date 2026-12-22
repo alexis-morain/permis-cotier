@@ -200,3 +200,8 @@ jobs:
       # ARIA. Zéro défaut aujourd'hui : le premier qui entre est une régression.
       - name: Accessibilité de la cible app
         run: node scripts/verifier-accessibilite.mjs dist-app
+
+      # La page de soutien est sur le site seulement : l'app n'en a ni la page,
+      # ni le lien, ni les adresses de don (App Store 3.1.1).
+      - name: Soutien sur le site, absent de l'app
+        run: node scripts/verifier-soutien.mjs dist dist-app

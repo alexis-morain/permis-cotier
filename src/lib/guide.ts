@@ -36,6 +36,8 @@ const PAGES_D_ORIGINE: readonly PageGuide[] = [
     sources: [
       { texte: 'Décret n° 2007-1167 du 2 août 2007, article 2', ref: 'decret-2007-1167', fichier: 'article-2' },
       { texte: 'Décret n° 2007-1167 du 2 août 2007, article 3', ref: 'decret-2007-1167', fichier: 'article-3' },
+      { texte: 'Décret n° 2007-1167 du 2 août 2007, article 12', ref: 'decret-2007-1167', fichier: 'article-12' },
+      { texte: 'Arrêté du 23 novembre 1987, division 240, article 240-1.02', ref: 'division-240', fichier: 'article-240-1-02' },
     ],
   },
   {
@@ -58,9 +60,11 @@ const PAGES_D_ORIGINE: readonly PageGuide[] = [
     court: 'Côtier ou fluvial',
     question: 'Faut-il passer l’option côtière ou l’option eaux intérieures ?',
     reponse:
-      'Deux options du même permis, séparées par le plan d’eau et non par le niveau. La côtière vaut en mer jusqu’à 6 milles d’un abri, celle des eaux intérieures sur les canaux, rivières et plans d’eau, pour un bateau de moins de 20 mètres.',
+      'Deux options du même permis, séparées par le plan d’eau et non par le niveau. La côtière vaut en mer jusqu’à 6 milles d’un abri, celle des eaux intérieures sur les canaux, rivières et fleuves, pour un bateau de moins de 20 mètres. L’option côtière vaut aussi sur les lacs et plans d’eau fermés.',
     sources: [
       { texte: 'Décret n° 2007-1167 du 2 août 2007, article 2', ref: 'decret-2007-1167', fichier: 'article-2' },
+      { texte: 'Décret n° 2007-1167 du 2 août 2007, article 12', ref: 'decret-2007-1167', fichier: 'article-12' },
+      { texte: 'Arrêté du 28 septembre 2007, article 1er', ref: 'arrete-2007-09-28', fichier: 'article-1' },
       { texte: 'Arrêté du 28 septembre 2007, article 2', ref: 'arrete-2007-09-28', fichier: 'article-2' },
     ],
   },
@@ -197,6 +201,39 @@ export function pageGuide(slug: string): PageGuide | undefined {
 /** Les autres pages du guide, pour le maillage en pied de page. */
 export function autresPages(slug: string, pages: readonly PageGuide[] = GUIDE): readonly PageGuide[] {
   return pages.filter((p) => p.slug !== slug);
+}
+
+/** Combien de liens porte le pied de page d'un guide (le hub garde la liste entière). */
+export const VOISINS_MAX = 6;
+
+/**
+ * Les guides voisins d'une page, pour son pied de page : d'abord ceux qui
+ * partagent une notion du programme avec elle (le plus de notions communes en
+ * tête), puis les plus proches par date de publication, puis l'ordre des slugs
+ * pour départager. Choix déterministe, toujours parmi `pages` (les publiées).
+ */
+export function voisinsDuGuide(
+  slug: string,
+  pages: readonly PageGuide[] = GUIDE,
+  max: number = VOISINS_MAX,
+): readonly PageGuide[] {
+  const page = pages.find((p) => p.slug === slug);
+  const miennes = new Set(notionsDuGuide(slug));
+  const jour = (d: string) => Date.parse(`${d}T00:00:00Z`);
+  const ref = page ? jour(page.publieLe) : 0;
+  const communes = (p: PageGuide) => notionsDuGuide(p.slug).filter((n) => miennes.has(n)).length;
+  return pages
+    .filter((p) => p.slug !== slug)
+    .map((p) => ({ p, communes: communes(p), ecart: Math.abs(jour(p.publieLe) - ref) }))
+    .sort(
+      (a, b) =>
+        Number(b.communes > 0) - Number(a.communes > 0) ||
+        b.communes - a.communes ||
+        a.ecart - b.ecart ||
+        a.p.slug.localeCompare(b.p.slug),
+    )
+    .slice(0, max)
+    .map((x) => x.p);
 }
 
 /**

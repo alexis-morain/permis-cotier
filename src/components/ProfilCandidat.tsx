@@ -277,14 +277,27 @@ export default function ProfilCandidat({ banque, totalLecons }: Props) {
       {/* Le geste du jour juste sous le titre, avant tout le reste : c'est
           pour lui qu'on ouvre la fiche. */}
       <header className="fiche__tete">
-        <h1 ref={titre} tabIndex={-1}>
-          {enApp
-            // Dans l'app, l'écran s'appelle comme son onglet.
-            ? 'Ta fiche'
-            : rien
+        {enApp ? (
+          // Les Réglages en tête : la date d'examen et le rappel sont les deux
+          // leviers de retour, et ils dormaient en bas de la page.
+          <div className="fiche__titre">
+            {/* Dans l'app, l'écran s'appelle comme son onglet. */}
+            <h1 ref={titre} tabIndex={-1}>Ta fiche</h1>
+            <a className="fiche__reglages" href="/parametres" data-mesure="profil-reglages">Réglages</a>
+          </div>
+        ) : (
+          <h1 ref={titre} tabIndex={-1}>
+            {rien
               ? (prenom ? `${prenom}, rien encore sur ta fiche.` : 'Rien encore sur ta fiche.')
               : (prenom ? `${prenom}, voilà où tu en es.` : 'Voilà où tu en es.')}
-        </h1>
+          </h1>
+        )}
+        {enApp && etat.dateExamen === null && (
+          <p className="fiche__invitation">
+            <a href="/parametres" data-mesure="profil-invitation-date">Ta date d’examen</a>
+            {'\u00a0'}: pose-la, l’app compte les jours avec toi.
+          </p>
+        )}
         {rien && (
           <p>
             Elle se remplit en jouant : un examen blanc dit en dix minutes où sont tes trous, une leçon

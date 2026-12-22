@@ -135,6 +135,9 @@ final class BarreOnglets: UITabBarController, UITabBarControllerDelegate {
         guard let rang = ecrans.firstIndex(where: { $0.cheminDeDepart == chemin }),
               rang != selectedIndex else { return false }
         selectedIndex = rang
+        // La barre suit l'onglet visé : rendue s'il n'est pas en série, sans
+        // quoi un onglet rejoint depuis une série d'un autre restait sans barre.
+        EcranPlugin.basculer(dans: ecrans[rang], cachee: ecrans[rang].serie != nil)
         return true
     }
 
