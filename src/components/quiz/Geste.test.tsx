@@ -149,6 +149,35 @@ describe('lire le résultat', () => {
     expect(proposerLaNote).not.toHaveBeenCalled();
   });
 
+  it('ne propose pas la note à un recalé à 30 bonnes sur 40, quel que soit le nombre d’examens finis', () => {
+    const verdict = (anterieurs: number) => {
+      localStorage.clear();
+      const vieux = Array.from({ length: anterieurs }, () => ({ date: '2026-12-01', bonnes: 20, total: 40, reussi: false }));
+      localStorage.setItem('permis-cotier:progression', JSON.stringify({ version: 1, examens: vieux }));
+      const frames: FrameRequestCallback[] = [];
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((f) => frames.push(f));
+      vi.mocked(proposerLaNote).mockClear();
+      const { unmount } = render(<Quiz mode="examen" questions={Array.from({ length: 40 }, (_, i) => question(`ecluses-${String(i + 1).padStart(4, '0')}`))} />);
+      fireEvent.click(screen.getByRole('button', { name: /Commencer l’examen/ }));
+      // 30 réponses justes (première proposition), 10 passées : 10 erreurs, recalé.
+      for (let i = 0; i < 40; i++) {
+        if (i < 30) {
+          fireEvent.click(screen.getByRole('button', { name: /Première proposition/ }));
+          fireEvent.click(screen.getByRole('button', { name: /^(Valider et passer|Valider)$/ }));
+        } else {
+          fireEvent.click(screen.getByRole('button', { name: /^(Passer|Valider et passer)$/ }));
+        }
+      }
+      frames.splice(0).forEach((f) => f(0));
+      const appels = vi.mocked(proposerLaNote).mock.calls.length;
+      unmount();
+      return appels;
+    };
+    // Même recalé de peu, même après plusieurs examens : jamais de demande.
+    expect(verdict(1)).toBe(0);
+    expect(verdict(5)).toBe(0);
+  }, 30_000);
+
   it('fait entrer le score avec l’entrée commune, coupée sans mouvement', () => {
     const css = feuille('src/styles/app-jeu.css');
     expect(corps(css, 'html[data-app] .resultat__score').join(';')).toMatch(/animation:\s*app-entree var\(--duree\) var\(--courbe\)/);

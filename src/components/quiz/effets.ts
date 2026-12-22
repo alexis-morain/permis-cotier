@@ -25,6 +25,7 @@ import { douceur } from '../../lib/douceur';
 import { defilerSec } from '../../lib/defilement';
 import { POUR_APP } from '../../lib/cible';
 import { modeConcentration, proposerLaNote, vibrer } from '../../lib/natif';
+import { momentDeNote } from '../../lib/evaluation';
 import { rangDeLaTouche } from '../../lib/melange';
 import type { QuestionAffichable } from '../../lib/banque';
 import { gagnerAuGeste, type BadgeAnnonce } from '../../lib/badges-geste';
@@ -171,7 +172,7 @@ export function useFinEtMesureDeLaSerie({ session, mode, nomSerie, theme, notion
         frame = requestAnimationFrame(() => {
           void vibrer(r.reussi ? 'reussi' : 'echoue');
           // La note ne se demande qu'après un examen réussi : jamais sur un échec.
-          if (r.reussi) void proposerLaNote();
+          if (momentDeNote({ type: 'examen', reussi: r.reussi })) void proposerLaNote();
         });
       }
       evenement('examen-termine', {

@@ -1,5 +1,39 @@
 import { describe, it, expect } from 'vitest';
-import { CLE_EVALUATION, DELAI_JOURS, lireEtat, marquerDemandee, noteDue } from './evaluation';
+import { CLE_EVALUATION, DELAI_JOURS, lireEtat, marquerDemandee, momentDeNote, noteDue } from './evaluation';
+
+describe('momentDeNote', () => {
+  const examen = (bonnes: number, examensFinis: number, extra: object = {}) => ({
+    type: 'examen' as const,
+    bonnes,
+    total: 40,
+    reussi: 40 - bonnes <= 5,
+    examensFinis,
+    ...extra,
+  });
+
+  it('propose la note à un examen réussi, dès le premier', () => {
+    expect(momentDeNote(examen(38, 1))).toBe(true);
+    expect(momentDeNote(examen(35, 1))).toBe(true);
+  });
+
+  it('se tait à un examen recalé, même de peu, même au 10e examen', () => {
+    expect(momentDeNote(examen(34, 10))).toBe(false);
+    expect(momentDeNote(examen(30, 3))).toBe(false);
+    expect(momentDeNote(examen(12, 3))).toBe(false);
+  });
+
+  it('propose la note quand toutes les leçons du chapitre sont faites', () => {
+    expect(momentDeNote({ type: 'chapitre', leconsDuChapitre: ['a', 'b', 'c'], faites: ['c', 'a', 'b', 'z'] })).toBe(true);
+  });
+
+  it('se tait tant qu’une leçon du chapitre manque', () => {
+    expect(momentDeNote({ type: 'chapitre', leconsDuChapitre: ['a', 'b', 'c'], faites: ['a', 'c'] })).toBe(false);
+  });
+
+  it('se tait pour un chapitre sans leçon', () => {
+    expect(momentDeNote({ type: 'chapitre', leconsDuChapitre: [], faites: ['a'] })).toBe(false);
+  });
+});
 import type { Stockage } from './stockage';
 
 function memoire(): Stockage & { valeurs: Map<string, string> } {

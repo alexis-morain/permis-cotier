@@ -1,3 +1,19 @@
+Demande de note : la fenêtre d’Apple arrive aussi à la fin d’un chapitre du cours. Rien de visible dans l’app, aucun écran ni texte ajouté.
+
+À savoir d’abord
+• Sur TestFlight, la fenêtre « Vous aimez Permis Côtier ? » ne s’affiche JAMAIS : le système la masque dans les builds de test. On ne peut donc pas la voir ici, seulement vérifier que rien d’autre ne change. Elle ne se voit qu’en version App Store, et Apple l’affiche au plus trois fois par an.
+
+Les moments où l’app la demande (délai de 120 jours entre deux demandes, ou version majeure nouvelle)
+• Examen blanc réussi : comme avant.
+• Fin de la dernière leçon d’un chapitre du cours, à l’écran « Leçon faite », quand toutes les leçons du chapitre sont faites.
+• Jamais en plein examen, jamais à un examen interrompu ou recalé, jamais sur le site.
+
+À vérifier sur iPhone (TestFlight)
+• Finir un examen réussi, puis la dernière leçon d’un chapitre dont les autres leçons sont faites : le verdict et l’écran « Leçon faite » s’affichent comme avant, sans blocage ni délai, vibration comprise.
+• Ouvrir directement la dernière leçon d’un chapitre sans avoir fait les autres, et la finir : rien de nouveau.
+• Un examen recalé, même à 33 bonnes : rien de nouveau.
+• Une leçon qui n’est pas la dernière du chapitre : rien de nouveau.
+• Avion activé : même comportement, la demande ne dépend pas du réseau.
 Rappel des questions à revoir : une notification à 18 h, sur réglage, coupée par défaut.
 
 Réglage

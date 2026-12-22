@@ -59,6 +59,7 @@ const donneesLecon: DonneesLecon = {
   code: affichable.code,
   cours: coursDeLaLecon,
   ...(suite ? { suite } : {}),
+  leconsDuCours: duCours.map((l) => l.notion.code),
   questions: affichable.questions,
   theme: notion.theme,
   banque: (await questionsDuTheme(notion.theme)).map((q) => q.id),

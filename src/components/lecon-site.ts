@@ -32,7 +32,8 @@ import { cheminRetour, libelleRetour } from '../lib/retour';
 import { graineDeSession, lettreAffichee, melangerPropositions } from '../lib/melange';
 import { POUR_APP } from '../lib/cible';
 import { proposerLApp, LIEN_APP } from '../lib/apple';
-import { vibrer } from '../lib/natif';
+import { momentDeNote } from '../lib/evaluation';
+import { proposerLaNote, vibrer } from '../lib/natif';
 import { ANNONCES_MONTREES, gagnerAuGeste, type BadgeAnnonce } from '../lib/badges-geste';
 
 /** Ce qui vient après la leçon : la suivante du cours, ou le cours d'après. */
@@ -73,6 +74,8 @@ export interface DonneesLecon {
   code: string;
   cours: { code: string; titre: string; chemin: string };
   suite?: Suite;
+  /** Les codes de toutes les leçons du cours : la note attend qu'elles soient faites. */
+  leconsDuCours?: string[];
   /** Vide quand la notion n'a pas encore de question. */
   questions: QuestionAffichable[];
   /**
@@ -349,7 +352,7 @@ export function monterLecon(doc: Document = document): void {
   if (!entete || !barre || !annonce || !mode || !boutonMode) return;
   montees.add(racine);
 
-  const { code, cours, suite, questions, theme, banque } = donnees as DonneesLecon;
+  const { code, cours, suite, questions, theme, banque, leconsDuCours } = donnees as DonneesLecon;
   const types: TypeEcran[] = [...(rendus as TypeEcran[]), 'fin'];
   const derniere = types.length - 1;
 
@@ -406,9 +409,17 @@ export function monterLecon(doc: Document = document): void {
     if (index !== derniere || terminee) return;
     terminee = true;
     const resultat = score ?? { bonnes: 0, total: 0 };
-    sauvegarder(terminerLecon(charger(), code, resultat, aujourdhui()));
+    const apres = terminerLecon(charger(), code, resultat, aujourdhui());
+    sauvegarder(apres);
     evenement('lecon-terminee', { notion: code, cours: cours.code, ...resultat });
     void vibrer('lecon');
+    // La dernière leçon d'un chapitre, toutes les autres déjà faites : un bon
+    // moment pour la note.
+    if (suite?.type !== 'lecon' && momentDeNote({
+      type: 'chapitre',
+      leconsDuChapitre: leconsDuCours ?? [],
+      faites: Object.keys(apres.lecons),
+    })) void proposerLaNote();
     // `parcouru` se gagne ici, `retenu` aussi par les réponses de la
     // vérification. L'annonce va dans la fin si elle est encore là.
     if (!theme || !Array.isArray(banque)) return;
