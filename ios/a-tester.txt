@@ -26,3 +26,16 @@ Date d’examen (Fiche > Réglages, présentation étape 5, questionnaire)
 À regarder aussi
 • Aucune barre d’onglets absente nulle part, sur iPhone et iPad. VoiceOver : la croix se lit « Quitter » (série) ou « Arrêter » (examen), la feuille se lit en groupe.
 • Mac : Échap ouvre la même feuille en série entamée, la referme au second appui.
+Demande de note : rien de visible. Sur TestFlight la fenêtre d’Apple ne s’affiche jamais (système) ; on vérifie seulement que rien d’autre ne change : examen réussi et fin de la dernière leçon d’un chapitre (« Leçon faite ») s’affichent comme avant, sans blocage ; examen recalé ou leçon non finale : rien de nouveau.
+
+Rappel des questions à revoir (Fiche > Réglages > Rappel, éteint par défaut)
+• L’allumer demande l’autorisation des notifications. Refusée, l’interrupteur reste allumé mais rien ne part. VoiceOver : libellé, état, phrase d’aide. Texte maximal et sombre : lisible.
+• Forcer une échéance : rater au moins 5 questions d’une série. Réglage allumé, série finie : notification à 18 h le jour même (le lendemain s’il est plus de 18 h). Pour ne pas attendre : heure de l’iPhone à 17 h 58, app en arrière-plan.
+• Contenu : « 12 questions à revoir » (le nombre réel), « Cinq minutes suffisent pour les repasser. » Toucher la notification ouvre l’app là où elle était.
+• Éteindre l’interrupteur, ou repasser sous 5 questions dues : plus aucune notification en attente (id 1800). Les rappels de date d’examen (1700 à 1707) restent. Une seule par jour. Mac : pareil.
+
+Petit écran, Fiche, finitions (audit d’ergonomie, lots 5, 6, 8)
+• iPhone SE ou 8 : sous une question illustrée (feux, balisage, carte), au moins deux propositions sans défiler, en examen comme en thème ; les visuels de feux restent lisibles. Même chose à l’étape 3 de la présentation, et la maquette d’examen de l’étape 4 n’a plus de croix. Un grand iPhone : rien ne change.
+• Fiche : lien « Réglages » à droite du titre (44 pt), et, sans date d’examen, une ligne « Ta date d’examen » qui mène aux Réglages ; elle disparaît une fois la date posée.
+• Examen blanc, rien de coché : « Passer » à filet, pas jaune ; coché : « Valider et passer » jaune.
+• Leçon : « Continuer » reste collé au bas de l’écran à chaque pas, court ou long.
