@@ -128,6 +128,16 @@ export default defineConfig({
   build: { format: pourApp ? 'directory' : 'file' },
   integrations: [
     react(),
+    // La page de soutien n'existe que sur le site : dans la coquille, la route
+    // n'est pas injectée, donc la page n'est pas construite (App Store 3.1.1).
+    ...(pourApp ? [] : [{
+      name: 'permis-cotier:soutenir',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+          injectRoute({ pattern: '/soutenir', entrypoint: './src/pages-web/soutenir.astro' });
+        },
+      },
+    }]),
     // Avant la PWA : elle calcule la révision de chaque page dans le même
     // hook, et doit voir les pages déjà typographiées.
     typographieDuHtml(),
