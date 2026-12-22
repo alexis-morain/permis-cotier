@@ -185,6 +185,42 @@ def valeur(brut) -> float:
     return brut.get("value", 0) if isinstance(brut, dict) else (brut or 0)
 
 
+# Signatures de robots relevées dans les sessions Umami (90 jours au 22/12/2026,
+# ~22 % des sessions). Umami ne les filtre pas et /metrics et /stats ignorent le
+# filtre `screen` : on lit les sessions une à une. À réviser si une signature
+# se met à attraper de vrais visiteurs.
+ECRANS_ROBOTS = frozenset({
+    "1600x1600",  # Chine, Windows/Chrome
+    "1280x1200",  # Windows/Chrome, Asie, Allemagne, États-Unis
+    "800x600",
+})
+VILLES_ROBOTS = frozenset({  # centres de données
+    "ashburn", "boardman", "council bluffs", "taiyuan", "zhengzhou",
+})
+TAILLE_PAGE_SESSIONS = 500
+PAGES_SESSIONS_MAX = 200  # garde-fou contre une pagination qui ne finirait pas
+
+
+def est_robot(session: dict) -> bool:
+    """Vrai si l'écran ou la ville de la session porte une signature de robot."""
+    ecran = (session.get("screen") or "").strip().lower()
+    ville = (session.get("city") or "").strip().lower()
+    return ecran in ECRANS_ROBOTS or ville in VILLES_ROBOTS
+
+
+def compter_sessions_humaines(get, base: str, a: int, b: int) -> int:
+    """Les sessions du mois qui ne portent aucune signature de robot, en paginant."""
+    humaines, page = 0, 1
+    while page <= PAGES_SESSIONS_MAX:
+        reponse = get(f"{base}/sessions?startAt={a}&endAt={b}&pageSize={TAILLE_PAGE_SESSIONS}&page={page}")
+        lignes = reponse.get("data") or []
+        humaines += sum(1 for s in lignes if not est_robot(s))
+        if len(lignes) < TAILLE_PAGE_SESSIONS or page * TAILLE_PAGE_SESSIONS >= (reponse.get("count") or 0):
+            break
+        page += 1
+    return humaines
+
+
 def collecter_umami(get, mois: str) -> tuple[dict[str, dict[str, float]], dict[str, list]]:
     """Les séries du site et les tops du mois. `get(chemin)` rend le JSON."""
     series: dict[str, dict[str, float]] = {}
@@ -210,6 +246,13 @@ def collecter_umami(get, mois: str) -> tuple[dict[str, dict[str, float]], dict[s
         if visites:
             poser("duree_visite", m, valeur(stats.get("totaltime")) / visites)
             poser("rebond", m, valeur(stats.get("bounces")) / visites * 100)
+        # ChatGPT arrive sans référent, avec ?utm_source=chatgpt.com : Umami le range en « direct ».
+        chatgpt = get(f"{base}/stats?startAt={a}&endAt={b}&query=utm_source=chatgpt.com")
+        poser("chatgpt", m, valeur(chatgpt.get("visitors")))
+        try:
+            poser("sessions_humaines", m, compter_sessions_humaines(get, base, a, b))
+        except Exception:  # la ligne vaut n.d., le reste du site se lit
+            pass
 
     for i in range(MOIS_EVENEMENTS):
         m = decaler(mois, -i)
@@ -243,7 +286,9 @@ def deriver(series: dict[str, dict[str, float]]) -> None:
     commence, termine = series.get("evt:examen-commence", {}), series.get("evt:examen-termine", {})
     abandon, revenu = series.get("evt:entrainement-abandonne", {}), series.get("evt:entrainement-revenu", {})
     ios, mac = series.get("ios:dl", {}), series.get("mac:dl", {})
+    visiteurs, chatgpt = series.get("visiteurs", {}), series.get("chatgpt", {})
     calculees = {
+        "part_chatgpt": {m: n / visiteurs[m] * 100 for m, n in chatgpt.items() if visiteurs.get(m)},
         "taux_examen": {m: termine.get(m, 0) / n * 100 for m, n in commence.items() if n},
         "abandons_nets": {m: n - revenu.get(m, 0) for m, n in abandon.items()},
         "dl_total": {m: ios.get(m, 0) + mac.get(m, 0) for m in set(ios) | set(mac)},
@@ -568,7 +613,10 @@ def ligne_synthese(d: Donnees, libelle: str, cle: str, genre: str = "n") -> str:
 
 
 SPECS_SITE = [
-    ("Visiteurs", "visiteurs", "n"), ("Visites", "visites", "n"), ("Pages vues", "pages_vues", "n"),
+    ("Visiteurs", "visiteurs", "n"), ("Visites", "visites", "n"),
+    ("Sessions humaines probables (hors robots repérés)", "sessions_humaines", "n"),
+    ("Visiteurs venus de ChatGPT", "chatgpt", "n"), ("Part des visiteurs venue de ChatGPT", "part_chatgpt", "pct"),
+    ("Pages vues", "pages_vues", "n"),
     ("Durée moyenne d'une visite", "duree_visite", "s"), ("Taux de rebond", "rebond", "pct"),
 ]
 SPECS_USAGE = (

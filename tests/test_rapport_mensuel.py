@@ -99,6 +99,13 @@ def faux_umami(appels):
         appels.append(chemin)
         debut = int(chemin.split("startAt=")[1].split("&")[0])
         facteur = 2 if debut >= debut_octobre else 1
+        if "/sessions" in chemin:
+            # Sur cinq sessions, deux portent une signature de robot (par facteur).
+            humaines = [{"screen": "390x844", "city": "Paris"}] * 3 * facteur
+            robots = [{"screen": "1600x1600", "city": "Xi'an"}, {"screen": "1920x1080", "city": "Ashburn"}] * facteur
+            return {"data": humaines + robots, "count": 5 * facteur, "page": 1, "pageSize": 500}
+        if "/stats" in chemin and "utm_source=chatgpt.com" in chemin:
+            return {"visitors": 20 * facteur, "visits": 25 * facteur, "pageviews": 60 * facteur}
         if "/stats" in chemin:
             return {"pageviews": 1000 * facteur, "visitors": 100 * facteur, "visits": 200 * facteur,
                     "bounces": 50 * facteur, "totaltime": 20000 * facteur}
@@ -157,6 +164,75 @@ def test_duree_et_rebond_sont_rapportes_aux_visites():
     series, _ = r.collecter_umami(faux_umami([]), "2026-10")
     assert series["duree_visite"]["2026-10"] == pytest.approx(100)
     assert series["rebond"]["2026-10"] == pytest.approx(25)
+
+
+def test_visiteurs_venus_de_chatgpt():
+    appels = []
+    series, _ = r.collecter_umami(faux_umami(appels), "2026-10")
+    assert series["chatgpt"]["2026-10"] == 40
+    assert series["chatgpt"]["2026-05"] == 20
+    assert series["part_chatgpt"]["2026-10"] == 20  # 40 sur 200
+    assert any(c.endswith("&query=utm_source=chatgpt.com") and "/stats?" in c for c in appels)
+
+
+@pytest.mark.parametrize("session,robot", [
+    ({"screen": "1600x1600", "city": "Xi'an"}, True),
+    ({"screen": "1280x1200", "city": "Berlin"}, True),
+    ({"screen": "800x600", "city": ""}, True),
+    ({"screen": "1920x1080", "city": "Ashburn"}, True),
+    ({"screen": "1920x1080", "city": "Council Bluffs"}, True),
+    ({"screen": "390x844", "city": "Paris"}, False),
+    ({"screen": "1280x720", "city": "Lyon"}, False),
+    ({"screen": None, "city": None}, False),
+    ({}, False),
+])
+def test_est_robot(session, robot):
+    assert r.est_robot(session) is robot
+
+
+def test_sessions_humaines_dans_la_serie():
+    series, _ = r.collecter_umami(faux_umami([]), "2026-10")
+    assert series["sessions_humaines"]["2026-10"] == 6
+    assert series["sessions_humaines"]["2026-09"] == 3
+    # Les chiffres bruts restent là, à côté.
+    assert series["visites"]["2026-10"] == 400
+
+
+def test_sessions_humaines_paginent():
+    pages = []
+
+    def get(chemin):
+        page = int(chemin.split("page=")[1])
+        pages.append(page)
+        plein = [{"screen": "390x844", "city": "Paris"}] * r.TAILLE_PAGE_SESSIONS
+        reste = [{"screen": "800x600"}] * 7
+        return {"data": plein if page < 3 else reste, "count": 2 * r.TAILLE_PAGE_SESSIONS + 7}
+
+    assert r.compter_sessions_humaines(get, "/base", 1, 2) == 2 * r.TAILLE_PAGE_SESSIONS
+    assert pages == [1, 2, 3]
+
+
+def test_sessions_en_panne_laissent_le_reste():
+    plein = faux_umami([])
+
+    def get(chemin):
+        if "/sessions" in chemin:
+            raise OSError("coupé")
+        return plein(chemin)
+
+    series, _ = r.collecter_umami(get, "2026-10")
+    assert "sessions_humaines" not in series
+    assert series["visiteurs"]["2026-10"] == 200
+    assert r.formater(series.get("sessions_humaines", {}).get("2026-10"), "n") == "n.d."
+
+
+def test_les_nouvelles_lignes_sont_dans_le_tableau_du_site():
+    series, tops = r.collecter_umami(faux_umami([]), "2026-10")
+    d = r.Donnees(mois="2026-10", series=series, tops=tops)
+    _, html, texte = r.rendre(d)
+    assert "Visiteurs venus de ChatGPT | 40 | 20" in texte
+    assert "Sessions humaines probables" in texte
+    assert "Visiteurs venus de ChatGPT" in html
 
 
 def test_part_des_pays():
