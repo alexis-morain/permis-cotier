@@ -1,5 +1,8 @@
 /** @vitest-environment jsdom */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+vi.mock('./cible', () => ({ POUR_APP: true }));
+
 import { noterLePas, pasEnregistre } from './lecon-pas';
 
 beforeEach(() => localStorage.clear());
