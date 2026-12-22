@@ -460,8 +460,10 @@ html[data-app] .reglagesApp__champ[type="date"] { flex: 1 1 10.5em; }
 /* Un champ de date vide ne montre rien sous WebKit : l'invite dit qu'on peut le toucher. */
 html[data-app] input[type="date"][data-vide]::before {
   content: "Choisir une date";
+  display: block;
+  white-space: nowrap;
+  text-align: right;
   color: var(--texte-doux);
-  margin-inline-end: auto;
 }
 
 /* La Fiche et ses thèmes à gros corps : ce qui ne tient pas passe à la ligne. */
