@@ -418,6 +418,10 @@ html[data-app] .reglagesApp__pile .segmente { display: flex; flex-wrap: nowrap; 
 @container (max-width: 14rem) {
   html[data-app] .reglagesApp__pile .segmente { flex-direction: column; }
   html[data-app] .reglagesApp__pile .segmente__option + .segmente__option { border-left: 0; border-top: 1px solid var(--filet-fort); }
+  /* Empilées, les options gardent leur hauteur : avec `flex: 1 1 0` elles
+     rétrécissaient sous leur texte, et « Tranquille » passait sous la case
+     « 20 » à la taille de texte maximale (second audit, 22 décembre). */
+  html[data-app] .reglagesApp__pile .segmente .segmente__option { flex: none; }
 }
 html[data-app] .reglagesApp__pile .segmente__option { flex: 1 1 0; padding-inline: 0.4rem; }
 html[data-app] .reglagesApp__valeur {
@@ -478,7 +482,9 @@ html[data-app] .reglagesApp__champ[type="date"] { flex: 1 1 10.5em; }
 html[data-app] input[type="date"][data-vide]::before {
   content: "Choisir une date";
   display: block;
-  white-space: nowrap;
+  /* Aux tailles d'accessibilité, l'invite ne tient pas sur une ligne : elle
+     passe à la ligne plutôt que de sortir de la carte. */
+  white-space: normal;
   text-align: right;
   color: var(--texte-doux);
 }

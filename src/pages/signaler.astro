@@ -54,7 +54,7 @@ const RAISONS = JSON.stringify({
 
 ---
 
-<Base titre="Signaler une erreur" description="Signaler une question fausse ou une explication incorrecte." indexable={false}>
+<Base titre="Signaler une erreur" description="Signaler une question fausse ou une explication incorrecte." indexable={false} retourApp={{ nom: 'Ta fiche', chemin: '/profil' }}>
   <div class="page page--etroite" style={POUR_APP ? undefined : 'padding-block:3rem 0'}>
     <h1>Une question te paraît fausse ?</h1>
     <p>
