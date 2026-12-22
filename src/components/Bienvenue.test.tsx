@@ -5,7 +5,7 @@ import Bienvenue from './Bienvenue';
 import type { QuestionAffichable } from '../lib/affichable';
 import type { LeconAccueil } from '../lib/accueil';
 import { CLE_BIENVENUE } from '../lib/bienvenue';
-import { CLE_STOCKAGE, EVENEMENT_DATE_EXAMEN, charger, etatInitial, sauvegarder, terminerLecon } from '../lib/progression';
+import { CLE_STOCKAGE, EVENEMENT_DATE_EXAMEN, aujourdhui, charger, etatInitial, sauvegarder, terminerLecon } from '../lib/progression';
 import { PROGRESSION_CHANGEE } from '../lib/vivant';
 
 // L'écran n'existe que dans la coquille : les composants du jeu qu'il emprunte
@@ -263,16 +263,41 @@ describe('l’étape 5, les erreurs et la date', () => {
     const ecouter = (e: Event) => annonces.push((e as CustomEvent<string | null>).detail);
     window.addEventListener(EVENEMENT_DATE_EXAMEN, ecouter);
     jusquALaFin();
-    fireEvent.change(screen.getByLabelText('Quand passes-tu l’épreuve ?'), { target: { value: '2027-03-12' } });
+    const champ = screen.getByLabelText('Quand passes-tu l’épreuve ?');
+    fireEvent.change(champ, { target: { value: '2027-03-12' } });
+    // Le sélecteur d'iOS envoie un `change` par cran : rien n'est posé ni
+    // annoncé (donc aucune permission demandée) tant qu'il n'est pas fermé.
+    expect(charger().dateExamen).toBeNull();
+    expect(annonces).toEqual([]);
+    fireEvent.blur(champ);
     window.removeEventListener(EVENEMENT_DATE_EXAMEN, ecouter);
     expect(charger().dateExamen).toBe('2027-03-12');
     expect(annonces).toEqual(['2027-03-12']);
+  });
+
+  it('refuse une date passée : le champ a pour minimum le jour même', () => {
+    jusquALaFin();
+    const champ = screen.getByLabelText('Quand passes-tu l’épreuve ?') as HTMLInputElement;
+    expect(champ.min).toBe(aujourdhui());
+    fireEvent.change(champ, { target: { value: '2020-01-01' } });
+    fireEvent.blur(champ);
+    expect(charger().dateExamen).toBeNull();
+    expect(champ.value).toBe('');
+  });
+
+  it('marque le champ vide pour son invite', () => {
+    jusquALaFin();
+    const champ = screen.getByLabelText('Quand passes-tu l’épreuve ?');
+    expect(champ.hasAttribute('data-vide')).toBe(true);
+    fireEvent.change(champ, { target: { value: '2027-03-12' } });
+    expect(champ.hasAttribute('data-vide')).toBe(false);
   });
 
   it('garde le reste de la progression en posant la date', () => {
     sauvegarder(terminerLecon(etatInitial(), 'a1', { bonnes: 2, total: 3 }, '2026-11-01'));
     jusquALaFin();
     fireEvent.change(screen.getByLabelText('Quand passes-tu l’épreuve ?'), { target: { value: '2027-03-12' } });
+    fireEvent.blur(screen.getByLabelText('Quand passes-tu l’épreuve ?'));
     expect(Object.keys(charger().lecons)).toEqual(['a1']);
   });
 
@@ -306,6 +331,7 @@ describe('l’étape 5, les erreurs et la date', () => {
     sauvegarder(terminerLecon(etatInitial(), 'a1', { bonnes: 3, total: 3 }, '2026-11-01'));
     jusquALaFin();
     fireEvent.change(screen.getByLabelText('Quand passes-tu l’épreuve ?'), { target: { value: '2027-03-12' } });
+    fireEvent.blur(screen.getByLabelText('Quand passes-tu l’épreuve ?'));
     fireEvent.click(principal());
     expect(mesure.evenement).toHaveBeenCalledWith('bienvenue-fini', { date: 'oui' });
   });

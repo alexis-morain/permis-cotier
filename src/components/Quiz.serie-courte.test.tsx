@@ -235,6 +235,6 @@ describe('le récapitulatif ailleurs', () => {
     }
     expect(document.querySelectorAll('.recap__ligne')).toHaveLength(4);
     expect(screen.queryByRole('button', { name: 'Encore 10' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Refaire un examen' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Refaire un examen' })).toBeTruthy();
   });
 });

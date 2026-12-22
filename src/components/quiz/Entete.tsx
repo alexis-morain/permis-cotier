@@ -8,6 +8,8 @@ interface Props {
   session: Session;
   /** Ce que le chrono appelle quand l'échéance est passée. */
   echoir: () => void;
+  /** La feuille d'arrêt est ouverte : le temps court, mais `echu` attend. */
+  differe: boolean;
 }
 
 /** Le chrono en dessous de cinq secondes passe au rouge, sur les deux cibles. */
@@ -16,27 +18,25 @@ const urgent = (restant: number | null) => restant !== null && restant <= 5;
 /**
  * La barre du haut de l'app : la croix à gauche, « 2 / 10 » au centre, le
  * chrono à droite en examen, et dessous une jauge fine pleine largeur. La
- * croix arrête l'examen (avec la confirmation) ou ramène au choix du thème.
+ * croix arrête l'examen (avec la confirmation) ou quitte la série, pour
+ * revenir à l'écran d'où l'on vient (`quitter`, que `Quiz` définit).
  * Le compteur est muet pour VoiceOver, qui entend déjà « Question 12 sur 40 »
  * en tête de l'énoncé. Pas de jauge de chrono : le nombre dit tout, et passe
  * au rouge sur les cinq dernières secondes.
  */
-export function EnteteApp({ session, mode, demanderArret, echoir, theme }: Props & { mode: Mode; demanderArret: (oui: boolean) => void; theme: string }) {
-  const restant = useChrono(session.echeance, echoir);
+export function EnteteApp({ session, mode, quitter, echoir, differe, theme }: Props & { mode: Mode; quitter: () => void; theme: string }) {
+  const restant = useChrono(session.echeance, echoir, differe);
   const presse = urgent(restant);
   const groupe = groupeDuTheme(theme);
   return (
     <>
     <div className="jeu__entete">
-      {mode === 'examen' ? (
-        <button className="jeu__croix" type="button" aria-label="Arrêter" onClick={() => demanderArret(true)}>
-          <span aria-hidden="true">✕</span>
-        </button>
-      ) : (
-        <a className="jeu__croix" href="/entrainement" aria-label="Quitter">
-          <span aria-hidden="true">✕</span>
-        </a>
-      )}
+      {/* Un bouton dans les deux cas : un lien vers `/entrainement` était pris
+          pour une racine d'onglet par la coquille, qui basculait et laissait
+          l'onglet d'origine sur sa série (audit du 22 décembre, D1). */}
+      <button className="jeu__croix" type="button" aria-label={mode === 'examen' ? 'Arrêter' : 'Quitter'} onClick={quitter}>
+        <span aria-hidden="true">✕</span>
+      </button>
       <span className="jeu__compteur" aria-hidden="true">
         {session.index + 1} / {session.questions.length}
       </span>
@@ -71,8 +71,8 @@ const CONSIGNE_LONGUE = `${CONSIGNE}. La réponse doit être exacte, une bonne c
  * enfant direct de `.jeu` pour que la grille le range à droite et que la
  * feuille de l'app, qui vise `.jeu > …`, retrouve son balisage.
  */
-export function EnteteSite({ session, echoir, mode, theme }: Props & { mode: Mode; theme: string }) {
-  const restant = useChrono(session.echeance, echoir);
+export function EnteteSite({ session, echoir, differe, mode, theme }: Props & { mode: Mode; theme: string }) {
+  const restant = useChrono(session.echeance, echoir, differe);
   const presse = urgent(restant);
   const groupe = groupeDuTheme(theme);
   return (

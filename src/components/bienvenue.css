@@ -307,6 +307,14 @@
 .demoExamen > * { min-width: 0; }
 .demoExamen__jeu { animation: app-entree var(--duree) var(--courbe) both; }
 .demoExamen__entete { pointer-events: none; }
+/* La maquette n'est pas l'écran : sa croix ne répondait à rien, et à quelqu'un
+   qui la touchait elle disait qu'on pouvait quitter. Sans elle, le rail prend
+   la place et les deux nombres restent à droite. */
+html[data-app] .demoExamen .demoExamen__entete .jeu__croix { display: none; }
+html[data-app] .demoExamen .demoExamen__entete { grid-template-columns: minmax(0, 1fr) auto auto; }
+html[data-app] .demoExamen .demoExamen__entete .jeu__avancement { grid-column: 1; }
+html[data-app] .demoExamen .demoExamen__entete .jeu__compteur { grid-column: 2; }
+html[data-app] .demoExamen .demoExamen__entete .jeu__chrono { grid-column: 3; }
 .demoExamen__legende {
   margin: 0.75rem 0 0;
   max-width: none;
@@ -328,6 +336,18 @@
   letter-spacing: -0.01em;
 }
 .bienvenue__visuel { height: min(26svh, 14rem); }
+
+/* Un petit iPhone (SE, 8 : 667 pt) : le titre, la consigne, l'image et un
+   énoncé de cinq lignes ne laissaient voir qu'une proposition au-dessus de
+   « Valider ». Tout se resserre jusqu'à en montrer deux, et plus
+   (`scripts/verifier-petit-ecran.mjs`). Les écrans de 700 pt et plus restent
+   tels quels. */
+@media (max-height: 43.75rem) {
+  .bienvenue__titre { margin-bottom: 0.5rem; font-size: 1.625rem; }
+  .bienvenue__consigne { margin-bottom: 0.5rem; font-size: 0.8125rem; line-height: 1.35; }
+  .bienvenue__enonce { margin-block: 0.5rem; font-size: 1.0625rem; }
+  .bienvenue__visuel { height: min(18svh, 14rem); }
+}
 
 /* Corrigée, le pied est la feuille du verdict : le fond pâle, un filet teinté,
    les coins du haut arrondis, la seule ombre de l'écran. Elle monte du bas en

@@ -3,6 +3,8 @@ import {
   GUIDE_TOUS as GUIDE,
   pageGuide,
   autresPages,
+  voisinsDuGuide,
+  VOISINS_MAX,
   sourcesResolues,
   notionsDuGuide,
   guidesDeLaNotion,
@@ -33,6 +35,35 @@ describe('table du guide', () => {
       expect(autresPages(p.slug, GUIDE).map((a) => a.slug)).not.toContain(p.slug);
       expect(autresPages(p.slug, GUIDE)).toHaveLength(GUIDE.length - 1);
     }
+  });
+
+  it('limite le pied de page à six voisins, déterministes, sans la page elle-même', () => {
+    for (const p of GUIDE) {
+      const v = voisinsDuGuide(p.slug, GUIDE).map((a) => a.slug);
+      expect(v.length).toBeLessThanOrEqual(VOISINS_MAX);
+      expect(v).not.toContain(p.slug);
+      expect(new Set(v).size).toBe(v.length);
+      expect(voisinsDuGuide(p.slug, GUIDE).map((a) => a.slug)).toEqual(v);
+    }
+  });
+
+  it('met d’abord les guides qui partagent une notion, puis les plus proches par date', () => {
+    const base = GUIDE[0]!;
+    const communes = (slug: string) =>
+      notionsDuGuide(slug).filter((n) => notionsDuGuide(base.slug).includes(n)).length;
+    const tous = GUIDE.filter((p) => p.slug !== base.slug);
+    const attendu = tous.filter((p) => communes(p.slug) > 0).length;
+    const vus = voisinsDuGuide(base.slug, GUIDE, tous.length).map((p) => communes(p.slug) > 0);
+    // tous ceux qui partagent une notion passent avant ceux qui n'en partagent aucune
+    expect(vus.slice(0, attendu).every(Boolean)).toBe(true);
+    expect(vus.slice(attendu).some(Boolean)).toBe(false);
+    const sans = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({
+      ...base,
+      slug: `x${i}`,
+      publieLe: `2027-01-${String(4 + i).padStart(2, '0')}`,
+    }));
+    // aucune notion commune : les plus proches par date, de part et d'autre
+    expect(voisinsDuGuide('x4', sans).map((p) => p.slug)).toEqual(['x3', 'x5', 'x2', 'x6', 'x1', 'x7']);
   });
 
   it('tient dans la largeur affichée par Google, marque comprise', () => {

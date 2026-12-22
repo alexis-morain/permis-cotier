@@ -147,6 +147,25 @@ html[data-app] .jeu__visuel {
   padding: 0.75rem;
 }
 
+/* Un petit iPhone (SE, 8 : 667 pt) : la barre du haut, le thème, un énoncé de
+   trois à six lignes et la barre du bas laissent moins de 200 pt à tout le
+   reste, et une seule proposition tenait sous l'image. En épreuve chronométrée
+   défiler coûte des secondes, et le bouton grisé ne dit pas qu'il y a une
+   suite : l'image cède, de façon que deux propositions au moins se voient sans
+   défiler (`scripts/verifier-petit-ecran.mjs`). Les visuels sont plus larges
+   que hauts, `contain` les rétrécit à la hauteur de la boîte sans les
+   déformer. L'iPhone de 700 pt et plus ne change pas. */
+@media (max-height: 43.75rem) {
+  html[data-app] .jeu { gap: 0.625rem; }
+  html[data-app] .jeu:has(> .jeu__pied, > .jeu__actions--collant) { padding-block-start: 0.25rem; }
+  html[data-app] .jeu__visuel {
+    max-height: 20svh;
+    padding: 0.5rem;
+  }
+  html[data-app] .jeu__enonce { font-size: 1.1875rem; }
+  html[data-app] .jeu__consigne { font-size: 0.8125rem; line-height: 1.35; }
+}
+
 /* ------------------------------------------------ Propositions
 
    Celles de `quiz.css` : une rangée à filet, la lettre dans un carré, cochée
@@ -473,6 +492,7 @@ html[data-app] .recap .revue__item { border-top: 0; }
 
 /* Le thème de la question, entre la barre du haut et le visuel. */
 html[data-app] .jeu__meta { order: 0; margin-top: 0.75rem; }
+@media (max-height: 43.75rem) { html[data-app] .jeu__meta { margin-top: 0; } }
 
 /* Au grand texte, « Ski nautique et responsabilités » en étiquette tenait
    plus que la largeur : la note se coupait sur trois lignes et la jauge

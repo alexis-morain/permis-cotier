@@ -71,8 +71,10 @@ sort avant le lundi prévu. Aucune question de la banque n'est touchée :
 
 ## Où ça se lit
 
-- Le hub `/guide`, le pied de chaque page (« Le reste du guide »), la recherche,
-  `llms.txt`, le sitemap : la liste des pages publiées (`GUIDE` de `src/lib/guide.ts`).
+- Le hub `/guide`, la recherche, `llms.txt`, le sitemap : la liste des pages publiées
+  (`GUIDE` de `src/lib/guide.ts`). Le pied de chaque page (« Le reste du guide ») n'en porte
+  que six (`voisinsDuGuide`) : d'abord les guides qui partagent une notion, puis les plus
+  proches par date de publication.
 - L'accueil ne liste que les sept pages d'origine, et un lien « Tout le guide » dès
   qu'un article est publié.
 - Les sept pages d'origine restent des fichiers de `src/pages/guide/` avec leur
