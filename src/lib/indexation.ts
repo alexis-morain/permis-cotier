@@ -4,8 +4,10 @@
  * Le site compte près de mille pages, dont la plupart se ressemblent
  * (questions, notions, leçons). Google en a exploré presque toutes et n'en a
  * indexé que deux. On concentre donc l'index sur une quinzaine de pages
- * fortes : le reste porte `noindex, follow`, ce qui laisse les liens vivre,
- * et sort du sitemap.
+ * fortes : pour Google, le reste porte `googlebot: noindex, follow`, ce qui
+ * laisse les liens vivre, et sort du sitemap. Les autres moteurs gardent les
+ * pages de contenu (Bing nourrit ChatGPT, première source du site) ; seules les
+ * pages qui refusent l'index elles-mêmes portent `robots: noindex`.
  *
  * Cette liste est la source unique : le layout y lit le `robots`, le sitemap
  * s'y filtre, et `scripts/verifier-indexation.mjs` en contrôle le build.
