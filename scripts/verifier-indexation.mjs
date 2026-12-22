@@ -2,7 +2,8 @@
  * La liste blanche des pages indexables, vérifiée sur `dist/`.
  *
  * `src/lib/indexation.ts` dit quelles pages Google doit garder. Ici on relit
- * le build : toute page HTML hors liste porte `noindex`, toute page de la
+ * le build : toute page HTML hors liste porte `noindex` pour Google (`robots` ou
+ * `googlebot`), toute page de la
  * liste n'en porte pas et a sa canonique, et le sitemap annonce exactement la
  * liste, ni plus ni moins. Un défaut de ce genre ne casse aucun test et ne se
  * voit pas à l'écran.
@@ -38,7 +39,11 @@ const erreurs = [];
 const construites = new Map();
 for (const fichier of pagesHtml(DIST)) {
   const html = readFileSync(fichier, 'utf-8');
-  const robots = /name="robots" content="([^"]*)"/.exec(html)?.[1] ?? '';
+  // Ce que Google retient : le plus restrictif de `robots` et `googlebot`.
+  const robots = [
+    /name="robots" content="([^"]*)"/.exec(html)?.[1] ?? '',
+    /name="googlebot" content="([^"]*)"/.exec(html)?.[1] ?? '',
+  ].join(', ');
   const canonique = /rel="canonical" href="([^"]*)"/.exec(html)?.[1];
   const chemin = cheminDe(fichier);
   construites.set(chemin, { robots, canonique });
@@ -53,6 +58,20 @@ for (const [chemin, { robots, canonique }] of construites) {
   if (blanche && canonique && new URL(canonique).pathname !== chemin) {
     erreurs.push(`${chemin} : canonique vers ${new URL(canonique).pathname}`);
   }
+}
+
+// Les pages de contenu hors liste restent ouvertes aux autres moteurs : un
+// `noindex` dans `robots` les ferait sortir de Bing, et donc de ChatGPT.
+const CONTENU = /^\/(cours|question|notion|theme|fiches-revision|source)\//;
+let ouvertesHorsGoogle = 0;
+for (const fichier of pagesHtml(DIST)) {
+  const chemin = cheminDe(fichier);
+  if (INDEXABLES.includes(chemin) || !CONTENU.test(chemin)) continue;
+  const html = readFileSync(fichier, 'utf-8');
+  const robots = /name="robots" content="([^"]*)"/.exec(html)?.[1] ?? '';
+  const googlebot = /name="googlebot" content="([^"]*)"/.exec(html)?.[1] ?? '';
+  if (robots.includes('noindex')) erreurs.push(`${chemin} : page de contenu fermée à tous les moteurs`);
+  else if (googlebot.includes('noindex')) ouvertesHorsGoogle++;
 }
 
 for (const chemin of INDEXABLES) {
@@ -72,7 +91,7 @@ for (const c of annoncees) if (!attendues.includes(c)) erreurs.push(`sitemap : $
 for (const c of attendues) if (!annoncees.includes(c)) erreurs.push(`sitemap : ${c} manque`);
 if (new Set(annoncees).size !== annoncees.length) erreurs.push('sitemap : adresse en double');
 
-console.log(`${construites.size} pages construites, ${attendues.length} indexables, ${annoncees.length} au sitemap.`);
+console.log(`${construites.size} pages construites, ${attendues.length} indexables, ${annoncees.length} au sitemap, ${ouvertesHorsGoogle} ouvertes hors Google.`);
 if (erreurs.length) {
   console.log(`Bloquant (${erreurs.length}) :`);
   for (const e of erreurs.slice(0, 25)) console.log(`  ✗ ${e}`);

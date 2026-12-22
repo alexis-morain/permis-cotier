@@ -68,11 +68,18 @@ const {
 
 const base = Astro.site ?? new URL(SITE.domaine);
 const url = canonique ?? new URL(cheminServi(Astro.url.pathname), base).href;
-// Sur le site, seules les pages de la liste blanche sont indexables, quoi que
-// demande la page (`src/lib/indexation.ts`). Dans l'app, rien ne change.
+// Sur le site, seules les pages de la liste blanche sont indexables par Google,
+// quoi que demande la page (`src/lib/indexation.ts`). Les autres pages de
+// contenu (leçons, questions, notions, thèmes, fiches) restent ouvertes aux
+// autres moteurs : Bing nourrit la recherche de ChatGPT, première source du
+// site, et le `noindex` général de #82 les en faisait sortir. Google lit
+// `robots` et `googlebot` et retient le plus restrictif. Une page qui refuse
+// l'index elle-même (`indexable={false}`) reste fermée à tous. Dans l'app,
+// rien ne change.
 const indexable = POUR_APP
   ? indexableDemande
   : indexableDemande && cheminIndexable(cheminServi(Astro.url.pathname));
+const horsGoogleSeulement = !POUR_APP && indexableDemande && !indexable;
 const titreComplet = titrePage(titre);
 const descriptionCourte = descriptionPage(description);
 const imageAbsolue = new URL(image, base).href;
@@ -155,8 +162,9 @@ const retour = POUR_APP ? (lienRetour(chemin, miettes) ?? retourApp ?? null) : n
     <title>{titreComplet}</title>
     <meta name="description" content={descriptionCourte} />
     <link rel="canonical" href={url} />
-    {!indexable && <meta name="robots" content="noindex, follow" />}
-    {indexable && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+    {!indexable && !horsGoogleSeulement && <meta name="robots" content="noindex, follow" />}
+    {(indexable || horsGoogleSeulement) && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+    {horsGoogleSeulement && <meta name="googlebot" content="noindex, follow" />}
     <meta property="og:title" content={titreComplet} />
     <meta property="og:description" content={descriptionCourte} />
     <meta property="og:type" content="website" />
