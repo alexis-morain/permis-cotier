@@ -1,32 +1,28 @@
-Navigation et séries : la croix, Retour, le chrono, la date d’examen, « Reprendre » une leçon.
+Ergonomie, second tour : en-têtes collés, vérification de leçon, reprise d’examen, signalement, Réglages en grand texte. Puis les points du tour précédent, jamais essayés sur iPhone.
 
-Sortir d’une série
-• Accueil > « Faire ma série du jour » (5 questions dues au moins : rater une série d’abord) > la croix : retour sur l’Accueil, barre d’onglets visible. Entraînement > un thème > la croix : retour sur la liste.
-• Une réponse donnée puis la croix : feuille « Quitter la série ? ». « Continuer » la ferme ; sans réponse, la croix sort tout de suite.
-• Examen recalé > « Revoir mes erreurs » > la croix : retour sur le verdict. Retoucher l’onglet Examen sur le verdict : retour aux règles. « Refaire un examen » repart tout de suite.
+Ce qui reste en haut, ce qui colle en bas
+• Série corrigée avec une longue explication, défiler : la croix, le rail et le compteur restent visibles. Leçon en vérification, Réglages, Tes erreurs : « Retour » reste en haut ; dans une leçon, la ligne « Leçon n / m » colle dessous.
+• Vérification de fin de leçon, question avec image : une fois une réponse cochée, « Valider » est visible au-dessus de la barre d’onglets, sans défiler.
+• Taille de texte maximale, clair et sombre : rien ne chevauche ; aux très grandes tailles la ligne de leçon défile au lieu de coller.
 
-Chrono
-• Examen > la croix > attendre : le compte continue de baisser, la question ne change pas sous la feuille. Passé vingt secondes, « Continuer l’examen » passe aussitôt à la question suivante.
+Leçon finie
+• Finir une leçon > « S’entraîner sur cette notion » > la croix : retour sur « Leçon faite », score et boutons, sans nouvelle vibration. Rouverte depuis l’onglet Cours, la leçon repart au début.
 
-Retour et leçons
-• Accueil > « Continuer le cours » > leçon > Retour : retour sur l’Accueil. Depuis le Cours, Retour remonte d’un cran comme avant.
-• Série > « La leçon qui l’explique » > « Revenir à ta série » : même question, déjà corrigée. Leçon quittée à l’étape 3 : « Reprendre » rouvre à cette étape.
+Examen
+• En plein examen, tuer l’app, la rouvrir, onglet Examen, attendre 30 s sur « Reprendre à la question N » puis toucher : c’est bien la question N, avec 20 s.
+• Laisser l’examen en arrière-plan une minute puis revenir : noter combien de questions sont passées (une seule attendue).
+• La croix > attendre : le compte baisse, la question ne change pas sous la feuille ; passé 20 s, « Continuer l’examen » passe à la suivante.
 
-Date d’examen (Réglages, présentation, questionnaire)
-• Champ vide : « Choisir une date ». Pas de fenêtre de notifications tant qu’aucune date n’est choisie ; après le choix, les rappels 1700 à 1707 sont posés. Jours passés grisés.
+Divers
+• Fiche > Signaler une erreur : bouton Retour en haut, il ramène à la Fiche.
+• Réglages en texte maximal : « Questions par jour » empilé sans chevauchement, « Choisir une date » lisible en entier.
+• Temps entre le toucher de l’icône et l’Accueil affiché (page blanche ?), app fermée puis rouverte.
 
-À regarder aussi : barre d’onglets jamais absente (iPhone, iPad) ; VoiceOver lit la croix « Quitter » ou « Arrêter » ; Mac : Échap ouvre la feuille.
-
-Demande de note : rien de visible. Sur TestFlight la fenêtre d’Apple ne s’affiche jamais (système) ; on vérifie seulement que rien d’autre ne change : examen réussi et fin de la dernière leçon d’un chapitre (« Leçon faite ») s’affichent comme avant, sans blocage ; examen recalé ou leçon non finale : rien de nouveau.
-
-Rappel des questions à revoir (Fiche > Réglages > Rappel, éteint par défaut)
-• L’allumer demande l’autorisation des notifications. Refusée, l’interrupteur reste allumé mais rien ne part. VoiceOver : libellé, état, phrase d’aide. Texte maximal et sombre : lisible.
-• Forcer une échéance : rater au moins 5 questions d’une série. Réglage allumé, série finie : notification à 18 h le jour même (le lendemain s’il est plus de 18 h). Pour ne pas attendre : heure de l’iPhone à 17 h 58, app en arrière-plan.
-• Contenu : « 12 questions à revoir » (le nombre réel), « Cinq minutes suffisent pour les repasser. » Toucher la notification ouvre l’app là où elle était.
-• Éteindre l’interrupteur, ou repasser sous 5 questions dues : plus aucune notification en attente (id 1800). Les rappels de date d’examen (1700 à 1707) restent. Une seule par jour. Mac : pareil.
-
-Petit écran, Fiche, finitions (audit d’ergonomie, lots 5, 6, 8)
-• iPhone SE ou 8 : sous une question illustrée (feux, balisage, carte), au moins deux propositions sans défiler, en examen comme en thème ; les visuels de feux restent lisibles. Même chose à l’étape 3 de la présentation, et la maquette d’examen de l’étape 4 n’a plus de croix. Un grand iPhone : rien ne change.
-• Fiche : lien « Réglages » à droite du titre (44 pt), et, sans date d’examen, une ligne « Ta date d’examen » qui mène aux Réglages ; elle disparaît une fois la date posée.
-• Examen blanc, rien de coché : « Passer » à filet, pas jaune ; coché : « Valider et passer » jaune.
-• Leçon : « Continuer » reste collé au bas de l’écran à chaque pas, court ou long.
+Tour précédent, à confirmer sur iPhone
+• Accueil > « Faire ma série du jour » > la croix : retour sur l’Accueil, barre d’onglets visible. Une réponse donnée : feuille « Quitter la série ? ».
+• Examen recalé > « Revoir mes erreurs » > la croix : retour sur le verdict. « Refaire un examen » repart tout de suite.
+• Accueil > « Continuer le cours » > leçon > Retour : retour sur l’Accueil. Leçon quittée à l’étape 3 : « Reprendre » rouvre à cette étape.
+• Date d’examen vide : « Choisir une date », pas de fenêtre de notifications avant le choix ; jours passés grisés.
+• Geste de retour par le bord gauche dans une leçon ; VoiceOver lit la croix « Quitter » ou « Arrêter ».
+• Rappel « À revoir » (Fiche > Réglages, éteint par défaut) : rater 5 questions, l’allumer, notification à 18 h.
+• iPhone SE : deux propositions visibles sous une question illustrée.
