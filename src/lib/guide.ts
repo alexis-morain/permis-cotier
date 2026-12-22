@@ -199,6 +199,39 @@ export function autresPages(slug: string, pages: readonly PageGuide[] = GUIDE): 
   return pages.filter((p) => p.slug !== slug);
 }
 
+/** Combien de liens porte le pied de page d'un guide (le hub garde la liste entière). */
+export const VOISINS_MAX = 6;
+
+/**
+ * Les guides voisins d'une page, pour son pied de page : d'abord ceux qui
+ * partagent une notion du programme avec elle (le plus de notions communes en
+ * tête), puis les plus proches par date de publication, puis l'ordre des slugs
+ * pour départager. Choix déterministe, toujours parmi `pages` (les publiées).
+ */
+export function voisinsDuGuide(
+  slug: string,
+  pages: readonly PageGuide[] = GUIDE,
+  max: number = VOISINS_MAX,
+): readonly PageGuide[] {
+  const page = pages.find((p) => p.slug === slug);
+  const miennes = new Set(notionsDuGuide(slug));
+  const jour = (d: string) => Date.parse(`${d}T00:00:00Z`);
+  const ref = page ? jour(page.publieLe) : 0;
+  const communes = (p: PageGuide) => notionsDuGuide(p.slug).filter((n) => miennes.has(n)).length;
+  return pages
+    .filter((p) => p.slug !== slug)
+    .map((p) => ({ p, communes: communes(p), ecart: Math.abs(jour(p.publieLe) - ref) }))
+    .sort(
+      (a, b) =>
+        Number(b.communes > 0) - Number(a.communes > 0) ||
+        b.communes - a.communes ||
+        a.ecart - b.ecart ||
+        a.p.slug.localeCompare(b.p.slug),
+    )
+    .slice(0, max)
+    .map((x) => x.p);
+}
+
 /**
  * Les sources d'une page, chacune avec sa provenance et son adresse.
  *
