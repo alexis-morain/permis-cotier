@@ -67,7 +67,7 @@ const PAGES_D_ORIGINE: readonly PageGuide[] = [
   {
     slug: 'prix-du-permis-cotier',
     publieLe: '2026-09-05',
-    titre: 'Combien coûte le permis côtier',
+    titre: 'Prix du permis côtier (permis bateau) : ce qu’il coûte',
     court: 'Ce que ça coûte',
     question: 'Quel est le prix du permis côtier ?',
     reponse:
@@ -92,7 +92,7 @@ const PAGES_D_ORIGINE: readonly PageGuide[] = [
   {
     slug: 'ou-passer-le-permis-cotier',
     publieLe: '2026-09-05',
-    titre: 'Où passer le permis côtier',
+    titre: 'Code bateau à La Poste : où passer le permis côtier',
     court: 'Où le passer',
     question: 'Où passe-t-on l’examen du permis côtier ?',
     reponse:
@@ -143,7 +143,7 @@ const PAGES_D_ORIGINE: readonly PageGuide[] = [
   {
     slug: 'permis-cotier-cpf',
     publieLe: '2026-10-09',
-    titre: 'Le permis côtier avec son CPF',
+    titre: 'Permis bateau CPF : non, le permis côtier n’est pas éligible',
     court: 'Le CPF',
     question: 'Peut-on payer le permis côtier avec son CPF ?',
     reponse:
