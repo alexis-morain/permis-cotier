@@ -3,6 +3,8 @@ Nouveau : tu peux soutenir le projet depuis l'app. Le reste est celui de la 1.0.
 Ta fiche
 • Sous « L'app », une section « Soutenir le projet » : l'app est gratuite et open source, avec un lien vers le code sur GitHub (ton navigateur).
 • « Noter l'app sur l'App Store » doit ouvrir l'App Store du Mac sur la fiche de l'app. À vérifier surtout : si rien ne s'ouvre, dis-le-moi.
+• Si les trois achats sont en vente chez Apple, un bloc « Un pourboire » apparaît sous les deux gestes : trois cellules, leur prix, la feuille de paiement d'Apple au clic, « Merci » après l'achat. Sans produits en vente, rien n'apparaît.
+• « Faire un don » : GitHub Sponsors, Ko-fi, Buy Me a Coffee et PayPal s'ouvrent dans ton navigateur.
 • « Donner un avis » ouvre un formulaire. Le bouton prépare un brouillon dans Mail, à envoyer toi-même.
 • La fenêtre de note d'Apple peut apparaître après deux heures d'usage, à la fin d'une leçon ou d'un examen réussi. Elle n'apparaît pas en TestFlight.
 

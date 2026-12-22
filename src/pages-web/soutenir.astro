@@ -4,20 +4,14 @@
  *
  * Elle n'est pas dans `src/pages/` : `astro.config.mjs` la branche par
  * `injectRoute` hors de la cible « app ». Dans la coquille iOS et Mac, la page
- * n'est donc pas construite du tout, et rien n'y mène (règle 3.1.1 de l'App
- * Store sur les paiements hors achat intégré). Le lien du pied de page, lui,
- * est déjà dans le bloc `!POUR_APP` du layout.
+ * n'est donc pas construite du tout. Les mêmes quatre adresses (`lib/soutien.ts`)
+ * sont aussi dans la section « Soutenir le projet » de la Fiche de l'app. Le
+ * lien du pied de page est dans le bloc `!POUR_APP` du layout.
  */
 import Base from '../layouts/Base.astro';
 import { DEPOT } from '../lib/seo';
+import { LIENS_DE_SOUTIEN as liens } from '../lib/soutien';
 
-// Les quatre adresses du soutien, dans l'ordre voulu : GitHub Sponsors d'abord.
-const liens = [
-  { nom: 'GitHub Sponsors', url: 'https://github.com/sponsors/alexis-morain', cle: 'github-sponsors', note: 'Mensuel ou ponctuel, sans frais.' },
-  { nom: 'Ko-fi', url: 'https://ko-fi.com/alexismorain', cle: 'ko-fi', note: null },
-  { nom: 'Buy Me a Coffee', url: 'https://buymeacoffee.com/alexismorain', cle: 'buymeacoffee', note: null },
-  { nom: 'PayPal', url: 'https://paypal.me/alexmorain2612', cle: 'paypal', note: null },
-];
 ---
 
 <Base

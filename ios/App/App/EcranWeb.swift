@@ -60,6 +60,8 @@ class EcranWeb: CAPBridgeViewController {
         bridge?.registerPluginInstance(SonPlugin())
         // La fenêtre de note d'Apple, demandée par le web à un bon moment.
         bridge?.registerPluginInstance(NotePlugin())
+        // Le pourboire, par achat intégré StoreKit 2 (`PourboirePlugin`).
+        bridge?.registerPluginInstance(PourboirePlugin())
         #if targetEnvironment(macCatalyst)
         // Vibration et barre d'état : sans objet sur Mac (`GreffonsMuets`).
         bridge?.registerPluginInstance(VibrationMuettePlugin())

@@ -1,0 +1,75 @@
+{
+  "appPolicies": {
+    "eula": "",
+    "policies": [
+      {
+        "locale": "fr",
+        "policyText": "",
+        "policyURL": ""
+      }
+    ]
+  },
+  "identifier": "5F2B7A10",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "6A1B0001",
+      "localizations": [
+        {
+          "description": "Un pourboire, sans contrepartie.",
+          "displayName": "Un café",
+          "locale": "fr"
+        }
+      ],
+      "productID": "fr.lepermiscotier.app.pourboire.petit",
+      "referenceName": "Pourboire petit",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "6A1B0002",
+      "localizations": [
+        {
+          "description": "Un pourboire, sans contrepartie.",
+          "displayName": "Un déjeuner à quai",
+          "locale": "fr"
+        }
+      ],
+      "productID": "fr.lepermiscotier.app.pourboire.moyen",
+      "referenceName": "Pourboire moyen",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6A1B0003",
+      "localizations": [
+        {
+          "description": "Un pourboire, sans contrepartie.",
+          "displayName": "Un plein de gasoil",
+          "locale": "fr"
+        }
+      ],
+      "productID": "fr.lepermiscotier.app.pourboire.grand",
+      "referenceName": "Pourboire grand",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "0",
+    "_developerTeamID": "27VZJ5H6Q9",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 0,
+    "_locale": "fr_FR",
+    "_storefront": "FRA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

@@ -60,6 +60,7 @@ const SEULEMENT_APP_ASTRO = [
   'src/components/EntrainementApp.astro',
   'src/components/ReglagesApp.astro',
   'src/components/OuvrirRecherche.astro',
+  'src/components/SoutenirApp.astro',
 ];
 const ECRANS_SEULEMENT_APP = ['src/pages/[ecran].astro', 'src/pages/profil/[themes].astro'];
 const IMPORT_CIBLE = /import\s*\{\s*POUR_APP\s*\}\s*from\s*['"][^'"]*\/cible(?:\.ts)?['"];?/g;

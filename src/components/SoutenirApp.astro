@@ -1,0 +1,57 @@
+---
+/**
+ * La section « Soutenir le projet » de la Fiche, dans l'app seulement : un
+ * composant propre à l'app, que `siteSansApp()` (`astro.config.mjs`) vide dans
+ * le build du site. Sans cela l'îlot du pourboire partirait dans le bundle du
+ * site, qui ne le montre jamais.
+ */
+import { APP_STORE, DEPOT } from '../lib/seo';
+import { LIENS_DE_SOUTIEN } from '../lib/soutien';
+import Pourboire from './Pourboire';
+
+// Les gestes pour soutenir le projet, dans l'app. La note ouvre l'application
+// App Store (`itms-apps`) : un lien https passerait par Safari intégré, qui
+// montrerait la page web de la fiche et non la fenêtre de note. Le pourboire
+// est un achat intégré (`Pourboire.tsx`, StoreKit), caché tant que rien n'est
+// en vente. Les quatre liens de don externes sont aussi ceux du site
+// (`lib/soutien.ts`) : choix d'Alexis de décembre 2026, partout, dans l'app
+// comme sur le site. Ils s'ouvrent dehors, comme tout lien externe de l'app
+// (`Coquille.astro`). Apple (3.1.1) peut s'y opposer en revue : voir
+// `docs/app-ios.md`, « Pourboires ».
+const gestes = [
+  { nom: 'Noter l’app sur l’App Store', lien: APP_STORE.urlNoteApp, mesure: 'soutenir-note' },
+  { nom: 'Donner un avis', lien: '/avis', mesure: 'soutenir-avis' },
+];
+---
+
+  <section class="page page--etroite lapp" aria-labelledby="soutenir-titre">
+    <h2 id="soutenir-titre">Soutenir le projet</h2>
+    <p class="discret">
+      L’app est gratuite et open source : le code est sous licence MIT, la banque de
+      questions sous CC BY-SA 4.0, le tout sur <a href={DEPOT}>GitHub</a>. Je la tiens
+      seul. Si elle t’aide, une note ou un avis comptent déjà beaucoup.
+    </p>
+    <ul class="cellules">
+      {gestes.map((g) => (
+        <li>
+          <a class="cellules__ligne" href={g.lien} data-mesure={g.mesure} data-mesure-lieu="fiche">
+            <span>{g.nom}</span>
+            <span class="cellules__chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <Pourboire client:only="react" />
+    <h3 class="soutien__titre">Faire un don</h3>
+    <p class="discret">Sans contrepartie. Ça s’ouvre hors de l’app.</p>
+    <ul class="cellules">
+      {LIENS_DE_SOUTIEN.map((l) => (
+        <li>
+          <a class="cellules__ligne" href={l.url}>
+            <span>{l.nom}</span>
+            <span class="cellules__chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>

@@ -1,4 +1,10 @@
-Ergonomie, second tour : en-têtes collés, vérification de leçon, reprise d’examen, signalement, Réglages en grand texte. Puis les points du tour précédent, jamais essayés sur iPhone.
+Soutenir le projet : un pourboire par achat intégré, et les quatre liens de don dans la Fiche. Puis l’ergonomie du tour précédent, jamais essayée sur iPhone.
+
+Pourboire (TestFlight : achats en bac à sable)
+• Fiche > Soutenir le projet : si les trois achats sont en vente chez Apple, « Un pourboire » apparaît avec trois cellules et leur prix ; sinon la section n’a pas de bloc pourboire, et aucun message d’erreur.
+• Toucher « Un café » : la feuille de paiement d’Apple, un compte bac à sable ; annuler ne dit rien, acheter affiche « Merci » et vibre légèrement. Les trois cellules sont grisées pendant l’achat.
+• VoiceOver : chaque cellule se lit « Un café, 1,99 € » ; le merci est annoncé. Texte maximal : rien ne se chevauche.
+• « Faire un don » : GitHub Sponsors, Ko-fi, Buy Me a Coffee, PayPal s’ouvrent dans Safari intégré, un geste le referme.
 
 Ce qui reste en haut, ce qui colle en bas
 • Série corrigée avec une longue explication, défiler : la croix, le rail et le compteur restent visibles. Leçon en vérification, Réglages, Tes erreurs : « Retour » reste en haut ; dans une leçon, la ligne « Leçon n / m » colle dessous.
@@ -17,12 +23,3 @@ Divers
 • Fiche > Signaler une erreur : bouton Retour en haut, il ramène à la Fiche.
 • Réglages en texte maximal : « Questions par jour » empilé sans chevauchement, « Choisir une date » lisible en entier.
 • Temps entre le toucher de l’icône et l’Accueil affiché (page blanche ?), app fermée puis rouverte.
-
-Tour précédent, à confirmer sur iPhone
-• Accueil > « Faire ma série du jour » > la croix : retour sur l’Accueil, barre d’onglets visible. Une réponse donnée : feuille « Quitter la série ? ».
-• Examen recalé > « Revoir mes erreurs » > la croix : retour sur le verdict. « Refaire un examen » repart tout de suite.
-• Accueil > « Continuer le cours » > leçon > Retour : retour sur l’Accueil. Leçon quittée à l’étape 3 : « Reprendre » rouvre à cette étape.
-• Date d’examen vide : « Choisir une date », pas de fenêtre de notifications avant le choix ; jours passés grisés.
-• Geste de retour par le bord gauche dans une leçon ; VoiceOver lit la croix « Quitter » ou « Arrêter ».
-• Rappel « À revoir » (Fiche > Réglages, éteint par défaut) : rater 5 questions, l’allumer, notification à 18 h.
-• iPhone SE : deux propositions visibles sous une question illustrée.
