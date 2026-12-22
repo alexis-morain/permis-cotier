@@ -175,21 +175,34 @@ html[data-app] .lecon__entete {
   padding-block: 0.25rem 0.75rem;
   margin-bottom: 1rem;
 }
+/* Quand la page a un Retour collé, la ligne de leçon se colle dessous : les
+   deux ne se chevauchent pas. Retour fait 2,75 rem (`app.css`). Si l'écran est
+   trop bas pour porter les deux (règle des 20 %, voir `--exces-lecon` dans
+   app.css), la ligne de leçon défile et seul le Retour reste. */
+html[data-app] main[data-retour] .lecon__entete {
+  top: calc(env(safe-area-inset-top) + 2.75rem - 1000 * var(--exces-lecon));
+}
+/* La ligne « Leçon 1 / 10 · Lire le balisage » passe à la ligne au lieu de se
+   couper à droite : à la taille de texte maximale elle dépasse la largeur de
+   l'écran (7,6 rem de large), et un `nowrap` sans points de suspension perdait
+   le titre du cours sans le dire. Passer à la ligne ne cache rien, alors que
+   l'ellipse ôtait le nom du cours justement quand on le lit le moins bien. La
+   hauteur peut donc grandir ; elle n'est collée que si elle tient dans les
+   20 % (`--exces-lecon`, app.css), et à ces tailles elle défile. Le point
+   médian reste au bout de la première ligne, le titre prend la suivante. */
 html[data-app] .lecon__chapitre {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   min-height: 2.75rem;
   margin: 0;
   font-size: 0.9rem;
-  white-space: nowrap;
 }
 html[data-app] .lecon__chapitre a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 html[data-app] .lecon__chapitre .discret { white-space: pre; }
 
@@ -205,6 +218,40 @@ html[data-app] .lecon__suite {
 }
 html[data-app] .lecon__suite .bouton { min-height: 3.25rem; }
 html[data-app] .lecon__suite .bouton--principal { flex: 1 1 auto; }
+
+/* La vérification de fin de leçon : « Valider » puis « Question suivante », avec
+   « Signaler une erreur » à côté, collent au bas comme « Continuer » (même
+   bande : mêmes marges, même filet, même hauteur de bouton, au-dessus de la
+   barre d'onglets). Avant, la barre restait dans la page, sous l'énoncé et
+   les propositions : une image de bouée la poussait sous la barre d'onglets, et
+   « Valider » n'était visible qu'en défilant. La correction passe au-dessus,
+   dans la page, et défile sous la bande. Le bloc de la vérification prend la
+   hauteur de l'écran, comme celui d'un pas, pour que la bande tombe en bas
+   même d'une question courte. */
+html[data-app] .lecon--pas-a-pas > .ecran--courant > .verification {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+/* `app-jeu.css` range le visuel d'une série par `order: 1` : ici l'ordre est
+   celui du DOM, l'image sous l'énoncé et avant les propositions. */
+html[data-app] .verification > .jeu__visuel { order: 0; }
+html[data-app] .verification > .jeu__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex-wrap: nowrap;
+  margin: auto 0 0;
+  padding: 0.75rem 0 max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--filet);
+  background: var(--fond);
+}
+html[data-app] .verification > .jeu__actions .bouton { min-height: 3.25rem; }
+/* La correction gardée dans le champ par `scrollIntoView` s'arrête au-dessus
+   de la bande (3,25 rem de bouton, 1,5 rem de marges, la zone sûre en bas). */
+html[data-app]:has(.verification) {
+  scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+}
 
 /* Le bouton ne bouge plus d'un pas à l'autre. Collant, il suivait la fin du
    texte quand le pas était court (y = 368, 428, 563) et le bas de l'écran

@@ -253,7 +253,12 @@ function degagerReponses(): void {
   const bas = Math.max(...marquees.map((e) => e.getBoundingClientRect().bottom));
   const haut = Math.min(...marquees.map((e) => e.getBoundingClientRect().top));
   // L'en-tête collé en haut reste visible : la première réponse s'arrête dessous.
-  const defile = Math.min(bas - hautPanneau + 12, haut - 72);
+  // On lit sa place collée (`app-jeu.css`) : `top` plus sa hauteur. Si sa règle
+  // des 20 % l'a décollée (`top` très négatif), l'ancienne marge fixe reste.
+  const entete = document.querySelector<HTMLElement>('.jeu__entete');
+  const top = entete ? parseFloat(getComputedStyle(entete).top) : NaN;
+  const hautColle = entete && top >= 0 ? top + entete.offsetHeight + 8 : 72;
+  const defile = Math.min(bas - hautPanneau + 12, haut - hautColle);
   if (defile > 0) window.scrollBy({ top: defile, behavior: douceur() });
 }
 
