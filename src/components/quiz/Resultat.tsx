@@ -10,6 +10,7 @@ import { pointFinal, rappel } from '../../lib/raison';
 import { POUR_APP } from '../../lib/cible';
 import { partager } from '../../lib/natif';
 import { fichePourLeVerdict, lienPdfFiche } from '../../lib/fiche-a-reviser';
+import { proposerLApp, LIEN_APP } from '../../lib/apple';
 import RevueDesErreurs from './RevueDesErreurs';
 import Recap from './Recap';
 import AnnonceBadges from './AnnonceBadges';
@@ -370,7 +371,11 @@ function ActionsApp({ mode, session, retour, ratees, recale }: PropsActions) {
 /** Comme dans l'app : ce qui a été raté d'abord, puis refaire, puis l'accueil. */
 function ActionsSite({ mode, session, retour, revue, basculerRevue, ratees }: PropsActions) {
   const r = session.resultat!;
+  // Le moment où l'on a envie de recommencer : une ligne vers l'app, sous les
+  // boutons, aux seuls appareils Apple. Pas pour un examen interrompu.
+  const ligneApp = mode === 'examen' && !session.interrompu && r.total > 0 && proposerLApp();
   return (
+    <>
     <div className="jeu__actions">
       {ratees > 0 && (
         <button
@@ -405,5 +410,11 @@ function ActionsSite({ mode, session, retour, revue, basculerRevue, ratees }: Pr
           navigateur est déjà là, un doublon en HTML n'ajoute rien. */}
       <a className="bouton bouton--discret" href="/">Accueil</a>
     </div>
+    {ligneApp && (
+      <p className="resultat__app">
+        <a className="signaler" href={LIEN_APP.href} data-mesure="verdict-app-store">{LIEN_APP.texte}</a>
+      </p>
+    )}
+    </>
   );
 }
