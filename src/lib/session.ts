@@ -390,6 +390,17 @@ export function restaurerSession(
   };
 }
 
+/**
+ * La reprise est calculée au montage de l'écran de départ, mais l'élève ne
+ * touche « Reprendre » qu'après avoir lu. Si l'échéance sauvegardée est passée
+ * entre-temps, la question repart entière, comme le veut `restaurerSession` :
+ * sinon le bouton « Reprendre à la question 9 » ouvrait la 10.
+ */
+export function reprendreMaintenant(s: Session, maintenant: number): Session {
+  const echeance = s.echeance !== null && s.echeance <= maintenant ? maintenant + MS_PAR_QUESTION : s.echeance;
+  return { ...s, echeance, montreeLe: maintenant };
+}
+
 export interface Lenteur {
   /** Questions où les vingt secondes sont tombées sur des cases vides. */
   sansReponse: string[];

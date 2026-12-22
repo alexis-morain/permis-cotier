@@ -6,6 +6,7 @@ import {
   MAX_SELECTION,
   extraireSauvegarde,
   restaurerSession,
+  reprendreMaintenant,
   SAUVEGARDE_PERIMEE_MS,
   lenteurs,
   secondesRestantes,
@@ -536,5 +537,23 @@ describe('graine de mélange', () => {
   it('tire une graine différente à chaque session neuve', () => {
     const graines = new Set(Array.from({ length: 50 }, () => creerSession('examen', trois).graine));
     expect(graines.size).toBe(50);
+  });
+});
+
+describe('reprendreMaintenant', () => {
+  it('rend vingt secondes pleines à une question dont l’échéance est passée', () => {
+    const s = { ...examen(), echeance: T0 + 5_000 };
+    const repris = reprendreMaintenant(s, T0 + 30_000);
+    expect(repris.echeance).toBe(T0 + 30_000 + 20_000);
+    expect(repris.montreeLe).toBe(T0 + 30_000);
+  });
+
+  it('garde une échéance encore devant : recharger ne rend pas une seconde', () => {
+    const s = { ...examen(), echeance: T0 + 15_000 };
+    expect(reprendreMaintenant(s, T0 + 10_000).echeance).toBe(T0 + 15_000);
+  });
+
+  it('laisse une série d’entraînement sans échéance', () => {
+    expect(reprendreMaintenant(entrainement(), T0 + 10_000).echeance).toBeNull();
   });
 });

@@ -191,6 +191,50 @@ html[data-app] .retour {
   min-height: 2.75rem;
 }
 
+/* Le Retour reste à portée quand la page défile (HIG, Toolbars : le retour
+   est toujours visible). Il colle sous la bande de la zone sûre, que peint
+   `body::before` (z-index 20). Son fond est celui de la page, sur toute la
+   largeur de l'écran : le texte qui monte passe dessous, jamais à côté. Au
+   z-index 3, il passe devant la ligne de leçon (2) et reste derrière le pied
+   de la série (5).
+
+   La règle des 20 % : une ligne collée ne doit pas manger plus d'un cinquième
+   de la hauteur visible. À la plus grande taille de texte (corps d'environ
+   53 px) un iPhone de 874 pt ne fait que 16,875 rem de haut : le Retour seul
+   (2,75 rem, 17 %) tient, Retour et ligne de leçon ensemble (6,875 rem) non. Une
+   requête `@media` ne convient pas : elle compte le `rem` à 16 px, pas à la
+   taille de texte de la page, et ne suit donc pas Dynamic Type. On le fait
+   en calcul : `--exces-*` vaut 0 tant que la ligne tient dans 20 svh, et son
+   dépassement sinon ; `top` recule alors de mille fois ce dépassement, la
+   ligne n'atteint jamais son seuil de collage et défile avec la page. */
+html[data-app] {
+  --exces-ligne: max(0px, 2.75rem - 20svh);
+  --exces-lecon: max(0px, 6.875rem - 20svh);
+  /* Ce que les lignes collées prennent en haut, pour `scroll-padding-top` :
+     une ancre, un focus ou un `scrollIntoView` s'arrête sous elles et non
+     derrière. Jamais moins que la zone sûre. */
+  --colle-ligne: max(env(safe-area-inset-top), calc(env(safe-area-inset-top) + 2.75rem - 1000 * var(--exces-ligne)));
+  --colle-lecon: max(env(safe-area-inset-top), calc(env(safe-area-inset-top) + 6.875rem - 1000 * var(--exces-lecon)));
+  --colle-haut: env(safe-area-inset-top);
+  scroll-padding-top: var(--colle-haut);
+}
+html[data-app]:has(main[data-retour]),
+html[data-app]:has(.jeu__entete) { --colle-haut: var(--colle-ligne); }
+html[data-app]:has(main[data-retour] .lecon__entete) { --colle-haut: var(--colle-lecon); }
+
+html[data-app] .retour {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) - 1000 * var(--exces-ligne));
+  z-index: 3;
+}
+html[data-app] .retour::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  background: var(--fond);
+  z-index: -1;
+}
+
 html[data-app] .retour__lien {
   touch-action: manipulation;
   display: inline-flex;

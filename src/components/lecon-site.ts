@@ -29,7 +29,7 @@ import { evenement } from '../lib/mesure';
 import { douceur } from '../lib/douceur';
 import { defilerSec, remonterAuBloc } from '../lib/defilement';
 import { cheminRetour, libelleRetour } from '../lib/retour';
-import { noterLePas, pasEnregistre } from '../lib/lecon-pas';
+import { finNotee, noterLaFin, noterLePas, oublierLaFin, pasEnregistre } from '../lib/lecon-pas';
 import { graineDeSession, lettreAffichee, melangerPropositions } from '../lib/melange';
 import { POUR_APP } from '../lib/cible';
 import { proposerLApp, LIEN_APP } from '../lib/apple';
@@ -378,11 +378,12 @@ export function monterLecon(doc: Document = document): void {
     );
   }
 
-  // « Reprendre » rouvre la leçon au pas où on l'a quittée (dans l'app, où
-  // retoucher l'onglet Cours ramène à sa racine). Pas quand on arrive d'une
-  // question ratée : on vient lire la leçon, depuis le début.
+  // « Reprendre » rouvre au pas quitté (dans l'app, retoucher l'onglet Cours
+  // ramène à sa racine). Pas depuis une question ratée : on lit depuis le début.
   if (!retour) index = pasEnregistre(code, derniere);
-
+  // Retour par l'historique sur la fin vue : on la retrouve, `terminee` la dit faite.
+  const finVue = finNotee(code);
+  if (finVue) [score, terminee, index] = [finVue, true, derniere];
   const courant = (): HTMLElement | null => (index === derniere ? fin : (sections[index] ?? null));
 
   /**
@@ -416,6 +417,7 @@ export function monterLecon(doc: Document = document): void {
     if (index !== derniere || terminee) return;
     terminee = true;
     const resultat = score ?? { bonnes: 0, total: 0 };
+    noterLaFin(code, resultat);
     const apres = terminerLecon(charger(), code, resultat, aujourdhui());
     sauvegarder(apres);
     evenement('lecon-terminee', { notion: code, cours: cours.code, ...resultat });
@@ -450,6 +452,7 @@ export function monterLecon(doc: Document = document): void {
 
   const recommencer = () => {
     terminee = false;
+    oublierLaFin();
     score = null;
     verification?.reprendre();
     aller(0);
@@ -593,5 +596,5 @@ export function monterLecon(doc: Document = document): void {
   });
 
   rendre();
-  evenement('lecon-commencee', { notion: code, cours: cours.code });
+  if (!finVue) evenement('lecon-commencee', { notion: code, cours: cours.code });
 }

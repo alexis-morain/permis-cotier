@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { creerSession, questionCourante, reduire, restaurerSession } from '../lib/session';
+import { creerSession, questionCourante, reduire, reprendreMaintenant, restaurerSession } from '../lib/session';
 import type { Action, Mode, Session } from '../lib/session';
 import { aleaSeme, erreursDeLExamen, estDue, questionsParIds, serieCourte, serieDuJour, tirerExamen, TAILLE_SERIE_COURTE } from '../lib/quiz';
 import { melangerPropositions } from '../lib/melange';
@@ -295,7 +295,7 @@ function Partie({
     // Les réponses du journal repris ont déjà été comptées dans la progression
     // avant l'interruption : sans ce décalage, elles y entreraient deux fois.
     journalEcrit.current = reprise.journal.length;
-    envoyer({ type: 'restaurer', session: reprise });
+    envoyer({ type: 'restaurer', session: reprendreMaintenant(reprise, Date.now()) });
   }, []);
 
   if (serie.length === 0) return <SerieVide revoir={revoir} />;
