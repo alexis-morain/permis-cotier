@@ -313,6 +313,13 @@ sources seulement : Wikimedia Commons, avec auteur et licence dans
 `data/CREDITS.md`, ou un composant paramétré du site pour les feux de navires.
 L'IA ne sert qu'aux scènes décoratives, jamais à ce qui porte la réponse.
 
+## Soutenir
+
+Le site et l'app sont gratuits et libres, faits et tenus par une seule personne. Si le projet t'aide, la page
+[lepermiscotier.fr/soutenir](https://lepermiscotier.fr/soutenir) dit où va l'argent. Le plus court :
+[GitHub Sponsors](https://github.com/sponsors/alexis-morain), mensuel ou ponctuel, sans frais. Une étoile sur ce
+dépôt, un signalement d'erreur ou une contribution aident aussi. Soutien volontaire, sans contrepartie. Pas de reçu fiscal.
+
 ## Licences
 
 - Code : [MIT](LICENSE).

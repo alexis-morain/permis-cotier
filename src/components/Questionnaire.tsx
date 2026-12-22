@@ -6,6 +6,7 @@ import { evenement } from '../lib/mesure';
 import { defilerSec } from '../lib/defilement';
 import { POUR_APP } from '../lib/cible';
 import { ajusterRetourApp } from '../lib/retour';
+import { useDateValidee } from './useDateValidee';
 import './profil.css';
 
 /**
@@ -49,6 +50,24 @@ export default function Questionnaire({ totalQuestions }: Props) {
     if (index === 0) return;
     defilerSec(0);
     titre.current?.focus({ preventScroll: true });
+  }, [index]);
+
+  // Dans l'app, la date est validée à la fermeture du sélecteur ; ici encore
+  // à l'écran suivant, qui retire le champ avant qu'il ait perdu le focus.
+  const date = useDateValidee(dateExamen, (valeur) => {
+    if (!profil) return;
+    setDateExamen(valeur);
+    ecrire(profil, valeur);
+    if (valeur) evenement('date-examen-renseignee');
+    // Dans l'app, la coquille arme sur cette annonce les rappels avant
+    // l'épreuve, et demande la permission ici, à la date choisie.
+    annoncerDateExamen(valeur || null);
+  });
+  const retenirLaDate = date.retenir;
+  useEffect(() => {
+    if (ECRANS[index] !== 'date') return;
+    return () => retenirLaDate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 
   if (!profil) return null;
@@ -218,16 +237,7 @@ export default function Questionnaire({ totalQuestions }: Props) {
             id="date-examen"
             className="champ questionnaire__date"
             type="date"
-            value={dateExamen}
-            onChange={(e) => {
-              setDateExamen(e.target.value);
-              ecrire(p, e.target.value);
-              if (e.target.value) evenement('date-examen-renseignee');
-              // Dans l'app, la coquille arme sur cette annonce les rappels
-              // avant l'épreuve, et demande la permission ici, où l'on voit
-              // à quoi elle sert.
-              annoncerDateExamen(e.target.value || null);
-            }}
+            {...date.champ}
           />
           {jours !== null && (
             <p className="questionnaire__jours">

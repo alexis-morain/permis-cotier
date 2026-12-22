@@ -206,6 +206,23 @@ html[data-app] .lecon__suite {
 html[data-app] .lecon__suite .bouton { min-height: 3.25rem; }
 html[data-app] .lecon__suite .bouton--principal { flex: 1 1 auto; }
 
+/* Le bouton ne bouge plus d'un pas à l'autre. Collant, il suivait la fin du
+   texte quand le pas était court (y = 368, 428, 563) et le bas de l'écran
+   quand il était long (y = 611) : à chaque pas, un autre endroit à viser. La
+   leçon fait au moins la hauteur visible et le pas courant la remplit, le
+   bouton pris au bas du pas : il est toujours collé au bord. */
+html[data-app] .lecon--pas-a-pas {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 1rem - env(safe-area-inset-top));
+}
+html[data-app] .lecon--pas-a-pas > .ecran--courant {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+html[data-app] .lecon--pas-a-pas > .ecran--courant > .lecon__suite { margin-top: auto; }
+
 /* Le texte de la leçon est en police système, à la taille et à la graisse du
    corps (docs/app-da.md, « La page calme »). L'accroche, seule sur son écran,
    passe une taille au-dessus, en `rem` : elle suit Dynamic Type. */
@@ -457,6 +474,14 @@ html[data-app] .alerte__bouton:active { background: var(--fond-2); }
 html[data-app] .fiche__tous { margin: 0.75rem 0 0; }
 html[data-app] .fiche__tous .cellules__ligne { padding-inline: 0; }
 html[data-app] .reglagesApp__champ[type="date"] { flex: 1 1 10.5em; }
+/* Un champ de date vide ne montre rien sous WebKit : l'invite dit qu'on peut le toucher. */
+html[data-app] input[type="date"][data-vide]::before {
+  content: "Choisir une date";
+  display: block;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--texte-doux);
+}
 
 /* La Fiche et ses thèmes à gros corps : ce qui ne tient pas passe à la ligne. */
 html[data-app] .indice__nombre { flex-wrap: wrap; }

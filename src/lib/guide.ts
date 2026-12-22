@@ -36,6 +36,8 @@ const PAGES_D_ORIGINE: readonly PageGuide[] = [
     sources: [
       { texte: 'Décret n° 2007-1167 du 2 août 2007, article 2', ref: 'decret-2007-1167', fichier: 'article-2' },
       { texte: 'Décret n° 2007-1167 du 2 août 2007, article 3', ref: 'decret-2007-1167', fichier: 'article-3' },
+      { texte: 'Décret n° 2007-1167 du 2 août 2007, article 12', ref: 'decret-2007-1167', fichier: 'article-12' },
+      { texte: 'Arrêté du 23 novembre 1987, division 240, article 240-1.02', ref: 'division-240', fichier: 'article-240-1-02' },
     ],
   },
   {
@@ -58,9 +60,11 @@ const PAGES_D_ORIGINE: readonly PageGuide[] = [
     court: 'Côtier ou fluvial',
     question: 'Faut-il passer l’option côtière ou l’option eaux intérieures ?',
     reponse:
-      'Deux options du même permis, séparées par le plan d’eau et non par le niveau. La côtière vaut en mer jusqu’à 6 milles d’un abri, celle des eaux intérieures sur les canaux, rivières et plans d’eau, pour un bateau de moins de 20 mètres.',
+      'Deux options du même permis, séparées par le plan d’eau et non par le niveau. La côtière vaut en mer jusqu’à 6 milles d’un abri, celle des eaux intérieures sur les canaux, rivières et fleuves, pour un bateau de moins de 20 mètres. L’option côtière vaut aussi sur les lacs et plans d’eau fermés.',
     sources: [
       { texte: 'Décret n° 2007-1167 du 2 août 2007, article 2', ref: 'decret-2007-1167', fichier: 'article-2' },
+      { texte: 'Décret n° 2007-1167 du 2 août 2007, article 12', ref: 'decret-2007-1167', fichier: 'article-12' },
+      { texte: 'Arrêté du 28 septembre 2007, article 1er', ref: 'arrete-2007-09-28', fichier: 'article-1' },
       { texte: 'Arrêté du 28 septembre 2007, article 2', ref: 'arrete-2007-09-28', fichier: 'article-2' },
     ],
   },
