@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { POUR_APP } from '../lib/cible';
+import { DATE_VALIDEE_A_LA_FERMETURE } from '../lib/date-examen';
 import { aujourdhui } from '../lib/progression';
 
 /**
@@ -18,7 +18,7 @@ import { aujourdhui } from '../lib/progression';
  * Sur le site, rien ne change : pas de coquille à armer, l'écriture suit la frappe.
  */
 export function useDateValidee(enregistree: string, valider: (valeur: string) => void) {
-  const differe = POUR_APP;
+  const differe = DATE_VALIDEE_A_LA_FERMETURE;
   const [brouillon, setBrouillon] = useState(enregistree);
 
   // Une date posée ailleurs (« Effacer la date », « Je ne sais pas encore »,

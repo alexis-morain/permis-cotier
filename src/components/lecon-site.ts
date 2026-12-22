@@ -378,10 +378,10 @@ export function monterLecon(doc: Document = document): void {
     );
   }
 
-  // « Reprendre » rouvre la leçon au pas où on l'a quittée, dans l'app, où
-  // retoucher l'onglet Cours ramène à sa racine. Pas quand on arrive d'une
+  // « Reprendre » rouvre la leçon au pas où on l'a quittée (dans l'app, où
+  // retoucher l'onglet Cours ramène à sa racine). Pas quand on arrive d'une
   // question ratée : on vient lire la leçon, depuis le début.
-  if (POUR_APP && !retour) index = pasEnregistre(code, derniere);
+  if (!retour) index = pasEnregistre(code, derniere);
 
   const courant = (): HTMLElement | null => (index === derniere ? fin : (sections[index] ?? null));
 
@@ -399,7 +399,7 @@ export function monterLecon(doc: Document = document): void {
 
   const aller = (i: number) => {
     index = i;
-    if (POUR_APP) noterLePas(code, i, derniere);
+    noterLePas(code, i, derniere);
     rendre();
     finir();
     if (pasAPas) remonter();

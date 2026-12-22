@@ -12,7 +12,6 @@ import { nomDuTheme } from '../lib/themes-client';
 import { POUR_APP } from '../lib/cible';
 import { vibrer } from '../lib/natif';
 import { revenirOuAller } from '../lib/historique-onglet';
-import { EVENEMENT_RETOUCHE } from '../lib/retouche';
 import { defilerSec, remonterAuBloc } from '../lib/defilement';
 import { banqueGardee, chercherMiseAJour, plusRecente } from '../lib/banque-locale';
 import BoutonSignal from './BoutonSignal';
@@ -22,6 +21,7 @@ import { Panne, SerieVide, Silhouette } from './quiz/Morceaux';
 import PanneauVerdict from './quiz/PanneauVerdict';
 import Proposition from './quiz/Proposition';
 import Resultat from './quiz/Resultat';
+import { useGelDuChrono, useRefaireEtRetoucher } from './quiz/navigation';
 import {
   useClavier,
   useEcritureDeLaSerie,
@@ -154,11 +154,6 @@ function Partie({
   // ce qui s'est passé ; la description, elle, permet encore de répondre.
   const [visuelAbsent, setVisuelAbsent] = useState<string | null>(null);
   const [arretDemande, setArretDemande] = useState(false);
-  // Le chrono s'arrête pendant la feuille d'arrêt : à sa fermeture l'échéance
-  // est repoussée du temps qu'elle est restée ouverte (`decaler`). `gelA` est
-  // l'instant de l'ouverture, que l'en-tête montre figé.
-  const [gelA, setGelA] = useState<number | null>(null);
-  const gelRef = useRef<number | null>(null);
   const journalEcrit = useRef(0);
   const verdict = useRef<HTMLDivElement>(null);
   const continuer = useRef<HTMLButtonElement>(null);
@@ -244,18 +239,7 @@ function Partie({
   useEffect(() => {
     if (arretDemande) continuer.current?.focus();
   }, [arretDemande]);
-
-  useEffect(() => {
-    if (mode !== 'examen') return;
-    if (arretDemande) {
-      gelRef.current = Date.now();
-      setGelA(gelRef.current);
-    } else if (gelRef.current !== null) {
-      envoyer({ type: 'decaler', ms: Date.now() - gelRef.current });
-      gelRef.current = null;
-      setGelA(null);
-    }
-  }, [arretDemande, mode]);
+  const gelA = useGelDuChrono(mode, arretDemande, envoyer);
 
   // Le focus sur l'énoncé, au montage de chaque question et à ce moment-là
   // seulement. Une fonction de référence recréée à chaque rendu était
@@ -305,40 +289,7 @@ function Partie({
     defilerSec(0);
   }, [mode, questions]);
 
-  // « Refaire un examen » : quarante autres questions, lancées tout de suite.
-  // L'écran des règles, l'élève vient de le lire ; il reste à la première
-  // ouverture. Même geste que « Encore 10 » : le journal repart de zéro.
-  const refaireExamen = useCallback(() => {
-    journalEcrit.current = 0;
-    setGagnes([]);
-    setVisuelAbsent(null);
-    const maintenant = Date.now();
-    envoyer({
-      type: 'restaurer',
-      session: reduire(creerSession('examen', tirerExamen(questions, aleaSeme(maintenant >>> 0))), {
-        type: 'commencer',
-        maintenant,
-      }),
-    });
-    defilerSec(0);
-  }, [questions]);
-
-  // Retoucher l'onglet Examen sur un verdict ramène aux règles, comme la
-  // retouche d'un onglet ramène partout ailleurs à sa racine : le verdict n'est
-  // pas dans l'historique, la coquille le dit par `app:retouche`.
-  const surVerdict = session.phase === 'resultat';
-  useEffect(() => {
-    if (mode !== 'examen' || !surVerdict) return;
-    const retourner = () => {
-      journalEcrit.current = 0;
-      setGagnes([]);
-      setDepart(charger());
-      envoyer({ type: 'restaurer', session: creerSession('examen', tirerExamen(questions, aleaSeme(Date.now() >>> 0))) });
-      defilerSec(0);
-    };
-    window.addEventListener(EVENEMENT_RETOUCHE, retourner);
-    return () => window.removeEventListener(EVENEMENT_RETOUCHE, retourner);
-  }, [mode, surVerdict, questions]);
+  const { refaireExamen } = useRefaireEtRetoucher({ mode, questions, session, envoyer, journalEcrit, setGagnes, setVisuelAbsent, setDepart });
 
   const reprendreDepuis = useCallback((reprise: Session) => {
     // Les réponses du journal repris ont déjà été comptées dans la progression
@@ -374,7 +325,7 @@ function Partie({
         retour={retour}
         retourLecon={retourLecon}
         badges={gagnes}
-        refaire={POUR_APP && mode === 'examen' ? refaireExamen : undefined}
+        refaire={mode === 'examen' ? refaireExamen : undefined}
         serie={
           mode === 'entrainement' && !revoir
             ? { encore: Math.min(TAILLE_SERIE_COURTE, questions.length), relancer: encore }
