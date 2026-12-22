@@ -149,7 +149,7 @@ describe('lire le résultat', () => {
     expect(proposerLaNote).not.toHaveBeenCalled();
   });
 
-  it('propose la note à un recalé à 30 bonnes sur 40 au 3e examen fini, pas au 2e', () => {
+  it('ne propose pas la note à un recalé à 30 bonnes sur 40, quel que soit le nombre d’examens finis', () => {
     const verdict = (anterieurs: number) => {
       localStorage.clear();
       const vieux = Array.from({ length: anterieurs }, () => ({ date: '2026-12-01', bonnes: 20, total: 40, reussi: false }));
@@ -173,8 +173,9 @@ describe('lire le résultat', () => {
       unmount();
       return appels;
     };
-    expect(verdict(1)).toBe(0); // 2e examen fini
-    expect(verdict(2)).toBe(1); // 3e examen fini
+    // Même recalé de peu, même après plusieurs examens : jamais de demande.
+    expect(verdict(1)).toBe(0);
+    expect(verdict(5)).toBe(0);
   }, 30_000);
 
   it('fait entrer le score avec l’entrée commune, coupée sans mouvement', () => {

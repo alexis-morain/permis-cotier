@@ -110,8 +110,8 @@ function pageServeur(lecon: LeconAffichable, suite: Suite | null = chenal, autre
 }
 
 /** Sans suite (`null`), la leçon est la dernière du parcours. */
-function monter(lecon: LeconAffichable, suite: Suite | null = chenal) {
-  document.body.innerHTML = pageServeur(lecon, suite);
+function monter(lecon: LeconAffichable, suite: Suite | null = chenal, autres: object = {}) {
+  document.body.innerHTML = pageServeur(lecon, suite, autres);
   monterLecon();
 }
 
@@ -484,13 +484,31 @@ describe('le retour de chaque geste', () => {
     expect(vi.mocked(vibrer).mock.calls).toEqual([['lecon']]);
   });
 
-  it('propose la note à la fin de la dernière leçon d’un chapitre, une seule fois', () => {
+  const faites = (codes: string[]) =>
+    localStorage.setItem(
+      'permis-cotier:progression',
+      JSON.stringify({
+        version: 1,
+        lecons: Object.fromEntries(codes.map((c) => [c, { faiteLe: '2026-12-01', bonnes: 1, total: 1 }])),
+      }),
+    );
+
+  it('propose la note à la fin de la dernière leçon d’un chapitre dont toutes les leçons sont faites, une seule fois', () => {
     vi.mocked(proposerLaNote).mockClear();
-    monter(courte, null);
+    faites(['balisage-chenal-prefere']);
+    monter(courte, null, { leconsDuCours: ['balisage-chenal-prefere', 'signaux-portuaires'] });
     cliquer('Terminer la leçon');
     cliquer('Tout lire d’une traite');
     cliquer('Reprendre pas à pas');
     expect(proposerLaNote).toHaveBeenCalledTimes(1);
+  });
+
+  it('ne propose pas la note si une autre leçon du chapitre n’est pas faite', () => {
+    vi.mocked(proposerLaNote).mockClear();
+    faites([]);
+    monter(courte, null, { leconsDuCours: ['balisage-chenal-prefere', 'signaux-portuaires'] });
+    cliquer('Terminer la leçon');
+    expect(proposerLaNote).not.toHaveBeenCalled();
   });
 
   it('ne propose pas la note à la fin d’une leçon qui n’est pas la dernière du chapitre', () => {

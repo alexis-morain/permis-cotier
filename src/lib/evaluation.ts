@@ -4,7 +4,7 @@
  * La fenêtre d'Apple (« Vous aimez … ? », les étoiles) est un droit qu'on use :
  * trois fois par an au plus, et le système décide seul de l'afficher. On la
  * demande quand la personne est contente (`momentDeNote`) : un examen blanc
- * réussi ou presque, un chapitre du cours fini. L'appelant choisit ce moment
+ * réussi, un chapitre du cours fini. L'appelant choisit ce moment
  * (`effets.ts`, `lecon-site.ts`). Ce module
  * garde seulement la dernière demande dans `localStorage`, pour ne pas
  * redemander avant 120 jours. Il décide, il ne montre rien : le greffon natif
@@ -55,27 +55,23 @@ export function noteDue(etat: EtatEvaluation, aujourdhui: string, majeure: numbe
   return ecoules !== null && ecoules >= DELAI_JOURS;
 }
 
-/** Un examen blanc entier : 40 questions. */
-const QUESTIONS_D_UN_EXAMEN = 40;
-/** Un recalé de très peu (30 bonnes sur 40) a de quoi être content de lui. */
-const BONNES_MINIMUM = 30;
-/** Avant ce rang, un recalé ne vaut pas la demande : la personne débute. */
-const EXAMENS_MINIMUM = 3;
-
 export type EvenementNote =
-  | { type: 'examen'; bonnes: number; total: number; reussi: boolean; examensFinis: number }
-  | { type: 'chapitre' };
+  | { type: 'examen'; reussi: boolean }
+  /** `faites` : les codes des leçons faites, y compris celle qui vient de finir. */
+  | { type: 'chapitre'; leconsDuChapitre: readonly string[]; faites: readonly string[] };
 
 /**
  * Ce moment est-il bon pour demander la note ? Ne regarde ni le délai ni la
- * version (`noteDue`) : il dit seulement si la personne est contente.
- * L'appelant ne l'interroge jamais en pleine épreuve ni pour un examen
- * interrompu. `examensFinis` compte l'examen qui vient de finir.
+ * version (`noteDue`) : il dit seulement si la personne est contente. Un
+ * examen réussi, ou un chapitre dont toutes les leçons sont faites ; jamais
+ * un recalé. L'appelant ne l'interroge jamais en pleine épreuve ni pour un
+ * examen interrompu.
  */
 export function momentDeNote(e: EvenementNote): boolean {
-  if (e.type === 'chapitre') return true;
-  if (e.reussi) return true;
-  return e.total === QUESTIONS_D_UN_EXAMEN && e.bonnes >= BONNES_MINIMUM && e.examensFinis >= EXAMENS_MINIMUM;
+  if (e.type === 'examen') return e.reussi;
+  if (e.leconsDuChapitre.length === 0) return false;
+  const faites = new Set(e.faites);
+  return e.leconsDuChapitre.every((code) => faites.has(code));
 }
 
 /** On a demandé aujourd'hui : que la fenêtre se soit affichée ou non, le délai court. */

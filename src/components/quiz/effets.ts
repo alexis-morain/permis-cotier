@@ -162,9 +162,7 @@ export function useFinEtMesureDeLaSerie({ session, mode, nomSerie, theme, notion
       // épreuve passée.
       if (!session.interrompu) {
         // Avec son détail par thème, que `sur` relit aux examens suivants.
-        const apres = enregistrerExamen(charger(), examenPasse(r, aujourdhui()));
-        sauvegarder(apres);
-        const examensFinis = apres.examens.length;
+        sauvegarder(enregistrerExamen(charger(), examenPasse(r, aujourdhui())));
         attribuer(badges);
         // Le verdict d'examen se sent, comme celui de chaque question en
         // entraînement. Un examen interrompu n'a pas de verdict à faire sentir.
@@ -173,11 +171,8 @@ export function useFinEtMesureDeLaSerie({ session, mode, nomSerie, theme, notion
         // celle qui le peint.
         frame = requestAnimationFrame(() => {
           void vibrer(r.reussi ? 'reussi' : 'echoue');
-          // La note ne se demande qu'à un verdict content : réussi, ou recalé
-          // de peu à partir du 3e examen fini (`momentDeNote`).
-          if (momentDeNote({ type: 'examen', bonnes: r.bonnes, total: r.total, reussi: r.reussi, examensFinis })) {
-            void proposerLaNote();
-          }
+          // La note ne se demande qu'après un examen réussi : jamais sur un échec.
+          if (momentDeNote({ type: 'examen', reussi: r.reussi })) void proposerLaNote();
         });
       }
       evenement('examen-termine', {
