@@ -118,6 +118,24 @@
 .fiche section > .discret { margin-bottom: 1rem; }
 .fiche__tete { display: flex; flex-direction: column; }
 .fiche__invitation { margin: 0; max-width: var(--mesure); }
+/* Dans l'app, le titre et l'accès aux Réglages sur une ligne ; la cible fait
+   44 pt, et le texte du lien se cale sur le bord de la page. */
+.fiche__titre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-bottom: 1rem; }
+.fiche__titre h1 { margin: 0; }
+.fiche__reglages {
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  /* En pixels : décalage du texte, pas de la police. Au plus grand Dynamic
+     Type, le lien passe sous le titre et ne se retrouve pas indenté de 40 pt. */
+  margin-inline: -12px;
+  padding-inline: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.fiche__titre + .fiche__invitation { margin-top: -0.5rem; margin-bottom: 0.5rem; }
 /* Le score du recalé sous le titre : un résumé, donc la graisse d'un
    chapeau, rien d'autre (DESIGN.md, « Typographie »). */
 .fiche__dernier { margin: 0.75rem 0 0; font-weight: 600; max-width: var(--mesure); }
