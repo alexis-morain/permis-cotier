@@ -1,31 +1,22 @@
-Navigation et séries : la croix, Retour, le chrono, la date d’examen, « Reprendre » une leçon. Tout est dans l’app, rien de nouveau à installer.
+Navigation et séries : la croix, Retour, le chrono, la date d’examen, « Reprendre » une leçon.
 
-Sortir d’une série (le défaut qui bloquait)
-• Accueil > « Faire ma série du jour » (il faut au moins 5 questions dues : rater une série d’abord) > la croix en haut à gauche. Attendu : retour sur l’Accueil, barre d’onglets visible. Avant : liste Entraînement sans barre, définitivement.
-• Entraînement > un thème > la croix : retour sur la liste, barre visible. Même chose depuis « Dix questions mêlées » de l’écran de départ de l’Examen : retour à l’Examen.
-• Répondre à une question d’une série puis la croix : une feuille « Quitter la série ? ». « Continuer la série » la ferme et rien ne bouge ; « Quitter la série » sort. Sans aucune réponse donnée, la croix sort tout de suite. Les réponses déjà données restent comptées dans la Fiche.
-• Examen > recalé (laisser passer les 40 questions) > « Revoir mes erreurs » > la croix : retour sur le verdict de l’Examen, pas sur Entraînement. Retoucher l’onglet Examen dans ce verdict : retour à l’écran des règles.
-• « Refaire un examen » : l’examen repart tout de suite à la question 1, sans repasser par les règles.
+Sortir d’une série
+• Accueil > « Faire ma série du jour » (5 questions dues au moins : rater une série d’abord) > la croix : retour sur l’Accueil, barre d’onglets visible. Entraînement > un thème > la croix : retour sur la liste.
+• Une réponse donnée puis la croix : feuille « Quitter la série ? ». « Continuer » la ferme ; sans réponse, la croix sort tout de suite.
+• Examen recalé > « Revoir mes erreurs » > la croix : retour sur le verdict. Retoucher l’onglet Examen sur le verdict : retour aux règles. « Refaire un examen » repart tout de suite.
 
-Le chrono et la feuille d’arrêt
-• Examen > la croix pendant une question > attendre sans toucher : le compte continue de baisser, mais la question ne change pas sous la feuille. Au-delà de vingt secondes, « Continuer l’examen » passe aussitôt à la question suivante. Verrouiller l’iPhone feuille fermée : au retour, le temps a bien couru (comme avant).
+Chrono
+• Examen > la croix > attendre : le compte continue de baisser, la question ne change pas sous la feuille. Passé vingt secondes, « Continuer l’examen » passe aussitôt à la question suivante.
 
-Retour
-• Accueil > « Continuer le cours » > une leçon > Retour : retour sur l’Accueil, pas sur le chapitre du Cours. Depuis le Cours (Cours > chapitre > leçon), Retour remonte d’un cran comme avant. Le glissement depuis le bord gauche fait la même chose.
-• Série > « La leçon qui l’explique » > « Revenir à ta série » : la même question, déjà corrigée, avec ta réponse cochée. Puis la croix : retour là où tu avais ouvert la série, pas à la leçon.
+Retour et leçons
+• Accueil > « Continuer le cours » > leçon > Retour : retour sur l’Accueil. Depuis le Cours, Retour remonte d’un cran comme avant.
+• Série > « La leçon qui l’explique » > « Revenir à ta série » : même question, déjà corrigée. Leçon quittée à l’étape 3 : « Reprendre » rouvre à cette étape.
 
-Reprendre une leçon
-• Leçon, avancer de deux étapes, changer d’onglet, retoucher Cours, « Reprendre » : la leçon rouvre à l’étape où tu l’avais laissée. Une leçon finie ou ouverte depuis une question ratée repart du début.
+Date d’examen (Réglages, présentation, questionnaire)
+• Champ vide : « Choisir une date ». Pas de fenêtre de notifications tant qu’aucune date n’est choisie ; après le choix, les rappels 1700 à 1707 sont posés. Jours passés grisés.
 
-Date d’examen (Fiche > Réglages, présentation étape 5, questionnaire)
-• Toucher le champ vide : il dit « Choisir une date », le sélecteur s’ouvre, et la fenêtre d’autorisation des notifications n’arrive PAS tant qu’aucune date n’est choisie et le sélecteur fermé.
-• Choisir une date puis fermer le sélecteur : la fenêtre d’autorisation arrive, les quatre rappels sont posés (simulateur : PendingNotifications.plist, ids 1700 à 1707).
-• Les jours passés sont grisés. Ouvrir le sélecteur et le refermer sans rien choisir : la date du jour peut rester posée, c’est ce que le sélecteur d’iOS affiche ; à noter si c’est gênant.
-• « Effacer la date » (Réglages) et « Je ne sais pas encore » (présentation) retirent les rappels, comme avant.
+À regarder aussi : barre d’onglets jamais absente (iPhone, iPad) ; VoiceOver lit la croix « Quitter » ou « Arrêter » ; Mac : Échap ouvre la feuille.
 
-À regarder aussi
-• Aucune barre d’onglets absente nulle part, sur iPhone et iPad. VoiceOver : la croix se lit « Quitter » (série) ou « Arrêter » (examen), la feuille se lit en groupe.
-• Mac : Échap ouvre la même feuille en série entamée, la referme au second appui.
 Demande de note : rien de visible. Sur TestFlight la fenêtre d’Apple ne s’affiche jamais (système) ; on vérifie seulement que rien d’autre ne change : examen réussi et fin de la dernière leçon d’un chapitre (« Leçon faite ») s’affichent comme avant, sans blocage ; examen recalé ou leçon non finale : rien de nouveau.
 
 Rappel des questions à revoir (Fiche > Réglages > Rappel, éteint par défaut)
