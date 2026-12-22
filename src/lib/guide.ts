@@ -92,7 +92,7 @@ const PAGES_D_ORIGINE: readonly PageGuide[] = [
   {
     slug: 'ou-passer-le-permis-cotier',
     publieLe: '2026-09-05',
-    titre: 'Code bateau à La Poste : où passer le permis côtier',
+    titre: 'Code bateau (La Poste, Dekra…) : où passer le côtier',
     court: 'Où le passer',
     question: 'Où passe-t-on l’examen du permis côtier ?',
     reponse:
