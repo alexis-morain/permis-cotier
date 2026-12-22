@@ -45,7 +45,7 @@ export const article = {
     {
       question: 'Combien de personnes faut-il à bord pour tracter une bouée ?',
       reponse:
-        'Deux au moins. L’une conduit le bateau, l’autre surveille les personnes tractées et assure les manœuvres d’urgence, dont le largage de la remorque. Les trois arrêtés de façade posent cette règle.',
+        'Deux au moins. L’une conduit le bateau, l’autre surveille les personnes tractées ; les arrêtés de façade posent cette règle. Elle assure aussi les manœuvres d’urgence (Atlantique) ou le largage éventuel de la remorque d’un engin tracté (Méditerranée).',
     },
     {
       question: 'À quelle distance de la plage peut-on tracter ?',

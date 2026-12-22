@@ -56,7 +56,7 @@ export const article = {
     {
       question: 'Combien d’engins de pêche peut-on avoir à bord ?',
       reponse:
-        'Deux palangres de trente hameçons, deux casiers, une foëne, une épuisette, et des lignes équipées de douze hameçons au plus en tout, un leurre comptant pour un hameçon. Un filet de 50 mètres s’ajoute en mer du Nord, Manche et Atlantique.',
+        'Deux palangres de trente hameçons, deux casiers, une foëne, une épuisette, et des lignes équipées de douze hameçons au plus en tout, un leurre comptant pour un hameçon. Un filet de 50 mètres s’ajoute en mer du Nord, Manche et Atlantique, une grappette à dents en Méditerranée, et en Bretagne, Pays de la Loire et Aquitaine un carrelet par navire et trois balances par personne.',
     },
     {
       question: 'Faut-il s’enregistrer pour pêcher en mer de loisir ?',

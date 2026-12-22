@@ -12,7 +12,7 @@ export const article = {
   court: 'Permis bateau perdu ou volé',
   question: 'Que faire si son permis bateau est perdu ou volé ?',
   reponse:
-    'Demander un duplicata, en ligne sur demarches-plaisance.gouv.fr ou avec le formulaire Cerfa 14679 adressé au service plaisance de son lieu de résidence, avec un timbre fiscal de 78 €.',
+    'Demander un duplicata, en ligne sur demarches-plaisance.gouv.fr ou avec le formulaire Cerfa 14679 adressé au service plaisance de son lieu de résidence, avec le droit de délivrance de 78 € (notice du formulaire).',
   sources: [
     { texte: 'Arrêté du 28 septembre 2007, article 23', ref: 'arrete-2007-09-28', fichier: 'article-23' },
     { texte: 'Décret n° 2007-1167 du 2 août 2007, article 4', ref: 'decret-2007-1167', fichier: 'article-4' },
