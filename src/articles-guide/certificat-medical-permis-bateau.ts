@@ -22,6 +22,11 @@ export const article = {
       ref: 'mer-gouv',
       url: 'https://www.mer.gouv.fr/le-permis-plaisance-permis-de-conduire-les-bateaux-de-plaisance-moteur',
     },
+    {
+      texte: 'Formulaire cerfa n° 14681*03, demande d’inscription à une option de base',
+      ref: 'service-public',
+      url: 'https://www.service-public.gouv.fr/particuliers/vosdroits/R21199',
+    },
   ],
   notions: ['titre-conditions'],
   questions: [

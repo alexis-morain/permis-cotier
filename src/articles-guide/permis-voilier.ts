@@ -12,7 +12,7 @@ export const article = {
   court: 'Le permis voilier',
   question: 'Faut-il un permis pour un voilier ?',
   reponse:
-    'Non en mer : le décret du 2 août 2007 n’exige aucun permis pour conduire un voilier en eaux maritimes, même avec un moteur auxiliaire. Sur les rivières et canaux, un moteur de plus de 4,5 kW (6 ch) impose le permis en eaux intérieures.',
+    'Non en mer : le décret du 2 août 2007 n’exige aucun permis pour conduire un voilier en eaux maritimes, même avec un moteur auxiliaire. Un bateau à voiles dont la voilure est sous le coefficient voilure/masse de l’article 16 de l’arrêté du 28 septembre 2007 compte, lui, comme un bateau à moteur. Sur les rivières et canaux, un moteur de plus de 4,5 kW (6 ch) impose le permis en eaux intérieures.',
   sources: [
     { texte: 'Décret n° 2007-1167 du 2 août 2007, article 1er', ref: 'decret-2007-1167', fichier: 'article-1' },
     { texte: 'Décret n° 2007-1167 du 2 août 2007, article 2', ref: 'decret-2007-1167', fichier: 'article-2' },
