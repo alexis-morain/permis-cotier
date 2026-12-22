@@ -1,1 +1,1 @@
-examen,blanc,QCM,révision,plaisance,mer,balisage,RIPAM,VHF,marée,entraînement,gratuit,nautique
+examen,blanc,QCM,révision,plaisance,mer,balisage,RIPAM,VHF,marée,entraînement,nautique,cotier,moteur
