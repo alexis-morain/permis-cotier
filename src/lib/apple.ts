@@ -4,7 +4,6 @@ import { APP_STORE } from './seo';
 /** Ce que le test lit du navigateur : de quoi se passer d'un vrai `navigator`. */
 interface Navigateur {
   userAgent: string;
-  platform?: string;
 }
 
 /**
@@ -15,7 +14,9 @@ interface Navigateur {
  */
 export function appareilApple(nav: Navigateur | null = typeof navigator === 'undefined' ? null : navigator): boolean {
   if (!nav) return false;
-  return /iPhone|iPad|iPod|Macintosh/.test(nav.userAgent) || /^(Mac|iPhone|iPad|iPod)/.test(nav.platform ?? '');
+  // L'agent seul : `platform` ment quand l'agent est remplacé (outils de test),
+  // et iPadOS 13+ dit « Macintosh » dans l'un comme dans l'autre.
+  return /iPhone|iPad|iPod|Macintosh/.test(nav.userAgent);
 }
 
 /**

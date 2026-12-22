@@ -14,19 +14,23 @@ const ua = {
 
 describe('appareilApple', () => {
   it('reconnaît iPhone, iPad et Mac', () => {
-    expect(appareilApple({ userAgent: ua.iphone, platform: 'iPhone' })).toBe(true);
-    expect(appareilApple({ userAgent: ua.ipad, platform: 'iPad' })).toBe(true);
-    expect(appareilApple({ userAgent: ua.ipadBureau, platform: 'MacIntel' })).toBe(true);
-    expect(appareilApple({ userAgent: ua.mac, platform: 'MacIntel' })).toBe(true);
+    expect(appareilApple({ userAgent: ua.iphone })).toBe(true);
+    expect(appareilApple({ userAgent: ua.ipad })).toBe(true);
+    expect(appareilApple({ userAgent: ua.ipadBureau })).toBe(true);
+    expect(appareilApple({ userAgent: ua.mac })).toBe(true);
   });
 
   it('ne reconnaît ni Android, ni Windows, ni Linux', () => {
-    expect(appareilApple({ userAgent: ua.android, platform: 'Linux armv8l' })).toBe(false);
-    expect(appareilApple({ userAgent: ua.windows, platform: 'Win32' })).toBe(false);
-    expect(appareilApple({ userAgent: ua.linux, platform: 'Linux x86_64' })).toBe(false);
+    expect(appareilApple({ userAgent: ua.android })).toBe(false);
+    expect(appareilApple({ userAgent: ua.windows })).toBe(false);
+    expect(appareilApple({ userAgent: ua.linux })).toBe(false);
   });
 
   it('se tait sans navigateur', () => {
     expect(appareilApple(null)).toBe(false);
   });
+});
+
+it('ne se fie pas à `platform`, que les outils de test laissent à celui de l’hôte', () => {
+  expect(appareilApple({ userAgent: ua.android, platform: 'MacIntel' } as never)).toBe(false);
 });

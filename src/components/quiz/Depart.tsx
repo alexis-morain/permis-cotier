@@ -132,7 +132,7 @@ export default function Depart({ mode, taille, depart, premiereLecon, reprise, c
               Commencer l’examen
             </button>
             {novice && (
-              <a className="bouton" href="/entrainement/melange" data-mesure="depart-court" data-mesure-lieu="bouton">
+              <a className="bouton depart__court-bouton" href="/entrainement/melange" data-mesure="depart-court" data-mesure-lieu="bouton">
                 Dix questions d’abord
               </a>
             )}
