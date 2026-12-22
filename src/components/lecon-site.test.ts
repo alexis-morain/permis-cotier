@@ -15,6 +15,7 @@ import { aujourdhui, charger, etatInitial, sauvegarder, terminerLecon } from '..
 import { notionsDuTheme } from '../lib/notions';
 import { proposerLaNote, vibrer } from '../lib/natif';
 import { evenement } from '../lib/mesure';
+import { APP_STORE } from '../lib/seo';
 
 // Le retour d'un geste, vibration et son (`natif.ts`) : on regarde ce que la
 // leçon demande, pas ce que le greffon en fait. La mesure de même.
@@ -356,6 +357,39 @@ describe('l’écran de leçon', () => {
     monter(courte, { type: 'cours', chemin: '/cours/barre-route', titre: 'Se croiser sans se toucher' });
     cliquer('Terminer la leçon');
     expect(screen.queryByRole('link', { name: 'S’entraîner sur cette notion' })).toBeNull();
+  });
+
+  describe('la ligne vers l’app, à la fin d’un cours', () => {
+    const suiteCours = { type: 'cours', chemin: '/cours/barre-route', titre: 'Se croiser sans se toucher' } as const;
+    const ligne = () => screen.queryByRole('link', { name: /Révise aussi hors ligne avec l’app/ });
+    const iPhone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+    const android = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36';
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('sur un iPhone, mène à l’App Store, mesurée', () => {
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(iPhone);
+      monter(courte, suiteCours);
+      cliquer('Terminer la leçon');
+      const lien = ligne()!;
+      expect(lien.getAttribute('href')).toBe(APP_STORE.url);
+      expect(lien.getAttribute('data-mesure')).toBe('cours-app-store');
+      expect(lien.className).not.toContain('bouton');
+    });
+
+    it('sur Android, rien', () => {
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(android);
+      monter(courte, suiteCours);
+      cliquer('Terminer la leçon');
+      expect(ligne()).toBeNull();
+    });
+
+    it('au milieu d’un cours, rien : le cours n’est pas fini', () => {
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(iPhone);
+      monter(courte);
+      cliquer('Terminer la leçon');
+      expect(ligne()).toBeNull();
+    });
   });
 
   it('au milieu d’un cours, pas d’entraînement du thème : celui de la notion suffit', () => {

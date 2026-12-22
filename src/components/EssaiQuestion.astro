@@ -86,7 +86,8 @@ const consigne =
       </p>
       {!sansSuite && (
         <p class="essai__suite">
-          <a class="bouton" href="/examen" data-mesure="accueil-essai-examen">Passer un examen blanc</a>
+          <a class="bouton" href="/entrainement/melange" data-mesure="accueil-essai-melange">Dix autres questions, tous thèmes mêlés</a>
+          <a href="/examen" data-mesure="accueil-essai-examen">Passer un examen blanc</a>
           <a href={`/entrainement/${q.theme}`} data-mesure="accueil-essai-theme">Ou continuer sur ce thème</a>
         </p>
       )}
@@ -313,6 +314,7 @@ const consigne =
     margin: 1rem 0 0;
   }
   .essai__suite a:not(.bouton) { font-weight: 600; }
+  .essai__suite .bouton { text-align: center; }
 
   @media (min-width: 30rem) {
     .essai { padding: 1.5rem; }

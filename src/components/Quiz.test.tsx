@@ -6,6 +6,7 @@ import type { QuestionAffichable } from '../lib/banque';
 import { CLE_STOCKAGE, VERSION_STOCKAGE } from '../lib/progression';
 import { modeConcentration, partager, vibrer } from '../lib/natif';
 import { nomDuTheme } from '../lib/themes-client';
+import { APP_STORE } from '../lib/seo';
 
 // Les greffons de la coquille, attrapés pour qu'on voie ce que l'écran leur
 // demande. Sur le site ils ne font rien : les attraper ne change aucun test.
@@ -330,6 +331,42 @@ describe('avant un premier examen sans révision', () => {
     expect(lien.getAttribute('data-mesure')).toBe('examen-premiere-lecon');
     // Il prévient, il ne retient pas : l’examen reste à un clic.
     expect(screen.getByRole('button', { name: /Commencer l’examen/ })).toBeTruthy();
+  });
+
+  it('porte, dans la barre, un second bouton vers dix questions, mesuré', () => {
+    render(<Quiz mode="examen" questions={trois} premiereLecon={premiereLecon} />);
+    const barre = document.querySelector('.jeu__actions--collant')!;
+    const court = barre.querySelector('a')!;
+    expect(court.textContent).toBe('Dix questions d’abord');
+    expect(court.getAttribute('href')).toBe('/entrainement/melange');
+    expect(court.getAttribute('data-mesure')).toBe('depart-court');
+    expect(court.getAttribute('data-mesure-lieu')).toBe('bouton');
+    expect(court.className).not.toContain('bouton--principal');
+    expect(barre.querySelector('button')!.className).toContain('bouton--principal');
+    // Le lien du texte cède la place au bouton : une seule voie courte à l’écran.
+    expect(screen.queryByRole('link', { name: /dix questions mêlées/i })).toBeNull();
+  });
+
+  it('ne change rien à la barre hors du cas novice', () => {
+    // Sans première leçon (l’app) : le lien du texte, un seul bouton.
+    render(<Quiz mode="examen" questions={trois} />);
+    expect(document.querySelectorAll('.jeu__actions--collant a')).toHaveLength(0);
+    expect(screen.getByRole('link', { name: /dix questions mêlées/i })).toBeTruthy();
+    cleanup();
+    // Qui navigue ou repasse : même barre qu’avant.
+    localStorage.setItem(
+      CLE_STOCKAGE,
+      JSON.stringify({
+        version: VERSION_STOCKAGE,
+        questions: {},
+        examens: [],
+        dateExamen: null,
+        profil: { prenom: '', motivations: [], phrase: '', depart: 'navigue', rythme: null, rempliLe: '2026-10-01' },
+      }),
+    );
+    render(<Quiz mode="examen" questions={trois} premiereLecon={premiereLecon} />);
+    expect(document.querySelectorAll('.jeu__actions--collant a')).toHaveLength(0);
+    expect(screen.getByRole('link', { name: /dix questions mêlées/i })).toBeTruthy();
   });
 
   it('se tait dès qu’on a révisé quelque chose', () => {
@@ -1435,6 +1472,54 @@ function lancerExamen() {
   render(<Quiz mode="examen" questions={trois} />);
   fireEvent.click(screen.getByRole('button', { name: /Commencer l’examen/ }));
 }
+
+describe('la ligne vers l’app, au verdict de l’examen', () => {
+  const iPhone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+  const android = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36';
+  const finir = () => {
+    lancerExamen();
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
+  };
+  const ligne = () => screen.queryByRole('link', { name: /Révise aussi hors ligne avec l’app/ });
+
+  it('sur un iPhone, sous les boutons, vers l’App Store, mesurée', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(iPhone);
+    finir();
+    const lien = ligne()!;
+    expect(lien.getAttribute('href')).toBe(APP_STORE.url);
+    expect(lien.getAttribute('data-mesure')).toBe('verdict-app-store');
+    expect(lien.className).not.toContain('bouton');
+    const actions = document.querySelector('.jeu__actions')!;
+    expect(actions.contains(lien)).toBe(false);
+    expect(actions.compareDocumentPosition(lien) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('sur Android, rien', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(android);
+    finir();
+    expect(screen.getByText(/Examen blanc terminé/)).toBeTruthy();
+    expect(ligne()).toBeNull();
+  });
+
+  it('dans l’app, rien, même sur un iPhone', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(iPhone);
+    cible.app = true;
+    try {
+      finir();
+      expect(ligne()).toBeNull();
+    } finally {
+      cible.app = false;
+    }
+  });
+
+  it('après un examen arrêté avant la première réponse, rien', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(iPhone);
+    lancerExamen();
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Arrêter et voir le résultat' }));
+    expect(ligne()).toBeNull();
+  });
+});
 
 describe('le plein écran de la série, dans l’app', () => {
   beforeEach(() => vi.mocked(modeConcentration).mockClear());

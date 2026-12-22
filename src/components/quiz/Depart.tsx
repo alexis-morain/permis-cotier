@@ -23,6 +23,8 @@ interface Props {
  * part avant ce clic.
  */
 export default function Depart({ mode, taille, depart, premiereLecon, reprise, commencer, reprendre }: Props) {
+  const novice = mode === 'examen' && !!premiereLecon && !reprise && rienRevise(depart) &&
+    depart.profil.depart !== 'navigue' && depart.profil.depart !== 'repasse';
   return (
     <div className="jeu depart">
       {/* Dans l'app, le titre est celui de l'onglet : l'écran se comprend en
@@ -40,8 +42,7 @@ export default function Depart({ mode, taille, depart, premiereLecon, reprise, c
       {/* Qui a déjà navigué, ou repasse l'épreuve, vient d'entendre le
           questionnaire lui dire de faire un examen blanc tout de suite :
           l'encart le contredirait. */}
-      {mode === 'examen' && premiereLecon && !reprise && rienRevise(depart) &&
-        depart.profil.depart !== 'navigue' && depart.profil.depart !== 'repasse' && (
+      {novice && (
         <div className="encadre depart__novice">
           <p>
             <strong>Tu n’as encore rien révisé.</strong> Au premier essai, on tourne autour de 20 sur 40,
@@ -71,8 +72,10 @@ export default function Depart({ mode, taille, depart, premiereLecon, reprise, c
       {/* Une sortie pour qui veut seulement se situer : dix questions mêlées,
           corrigées une à une, sans chrono. En lien, sous le format : le
           bouton collant reste le seul bouton. Absente quand il y a déjà
-          deux boutons, avec un examen à reprendre. */}
-      {!reprise && (
+          deux boutons, avec un examen à reprendre. Au novice, la même sortie
+          devient le second bouton de la barre : le lien ne se voyait pas
+          (77 abandons sur 109 avant la 7e question). */}
+      {!reprise && !novice && (
         <p className="discret depart__court">
           Pour te situer vite :{' '}
           <a href="/entrainement/melange" data-mesure="depart-court">dix questions mêlées</a>, sans chrono.
@@ -124,9 +127,16 @@ export default function Depart({ mode, taille, depart, premiereLecon, reprise, c
             </button>
           </>
         ) : (
-          <button className="bouton bouton--principal" type="button" onClick={commencer}>
-            Commencer l’examen
-          </button>
+          <>
+            <button className="bouton bouton--principal" type="button" onClick={commencer}>
+              Commencer l’examen
+            </button>
+            {novice && (
+              <a className="bouton depart__court-bouton" href="/entrainement/melange" data-mesure="depart-court" data-mesure-lieu="bouton">
+                Dix questions d’abord
+              </a>
+            )}
+          </>
         )}
       </div>
     </div>

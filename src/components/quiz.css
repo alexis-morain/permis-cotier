@@ -527,6 +527,8 @@ div.sources ul { margin: 0; }
 .resultat__fiche { margin: 1rem 0 0; max-width: 34rem; font-size: 0.875rem; color: var(--texte-doux); }
 .resultat__fiche a { font-weight: 600; white-space: nowrap; }
 .jeu > .resultat__fiche { margin-block: 0.25rem 0; }
+/* La ligne vers l'app, sous les boutons du verdict : un lien, pas une carte. */
+.resultat__app { margin: 0; max-width: 34rem; }
 
 /* Le détail par thème, avec un rail fin sous chaque ligne : `--part` est la
    part de bonnes réponses, posée par l'écran. */
@@ -629,6 +631,10 @@ div.sources ul { margin: 0; }
     border-top: 1px solid var(--filet);
     background: var(--fond-carte);
   }
+
+  /* Le second bouton du novice (« Dix questions d'abord ») prend sa rangée,
+     pleine largeur sous le principal, comme dans l'app. */
+  .depart__court-bouton { flex: 1 1 100%; }
 
   /* La barre monte à 141 px en entraînement, bouton plus lien de signalement :
      un verdict court remonté par le bas passerait dessous. */

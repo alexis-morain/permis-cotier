@@ -31,6 +31,7 @@ import { defilerSec, remonterAuBloc } from '../lib/defilement';
 import { cheminRetour, libelleRetour } from '../lib/retour';
 import { graineDeSession, lettreAffichee, melangerPropositions } from '../lib/melange';
 import { POUR_APP } from '../lib/cible';
+import { proposerLApp, LIEN_APP } from '../lib/apple';
 import { momentDeNote } from '../lib/evaluation';
 import { proposerLaNote, vibrer } from '../lib/natif';
 import { ANNONCES_MONTREES, gagnerAuGeste, type BadgeAnnonce } from '../lib/badges-geste';
@@ -509,6 +510,16 @@ export function monterLecon(doc: Document = document): void {
             'data-mesure-notion': code,
           }, 'S’entraîner sur cette notion'),
           bouton('bouton bouton--discret', 'Revoir la leçon', recommencer),
+        ),
+        // Un cours fini : le moment de dire qu'il existe une app. Une ligne
+        // sous les boutons, aux appareils Apple, sur le site seulement.
+        suite?.type !== 'lecon' && proposerLApp() && el('p', { class: 'fin__app' },
+          el('a', {
+            class: 'signaler',
+            href: LIEN_APP.href,
+            'data-mesure': 'cours-app-store',
+            'data-mesure-cours': cours.code,
+          }, LIEN_APP.texte),
         ),
       ),
     );
