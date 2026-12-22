@@ -4,12 +4,15 @@
     python scripts/app_store.py preparer --commit <sha> [--plateforme MAC_OS]
     python scripts/app_store.py soumettre --version 1.0.1 --build 3 --commit <sha> [--plateforme MAC_OS]
     python scripts/app_store.py verifier-fiche
+    python scripts/app_store.py poser-promo [--plateforme MAC_OS]
 
 `preparer` lit les versions App Store et les builds, et dit s'il faut
 construire, seulement soumettre un build déjà téléversé, ou ne rien faire.
 `soumettre` attend la fin du traitement d'un build, pose dans « À tester » de
 TestFlight le texte de `ios/a-tester.txt` suivi de la référence du commit, puis
 l'envoie en revue si aucune revue n'est en cours.
+`poser-promo` pose seulement le texte promotionnel sur la version en vente
+(le champ se modifie hors revue, sans nouvelle version).
 `--plateforme` vaut `IOS` par défaut ; `MAC_OS` sert l'app Mac (Mac Catalyst),
 même identifiant, même liste de builds, versions à part (`app-mac.yml`).
 `verifier-fiche`, sans secret, refuse une fiche qui ne dit pas le vrai nombre
@@ -158,8 +161,18 @@ MOTS_CLES_PAR_PLATEFORME = {
     "MAC_OS": FICHE_DOSSIER / "mac" / "mots-cles.txt",
 }
 SOUS_TITRE = FICHE_DOSSIER / "sous-titre.txt"
+# Le nom de l'app (`appInfoLocalization`) est commun à l'iPhone et au Mac, comme
+# le sous-titre ; ce n'est pas `CFBundleDisplayName`, le nom sous l'icône.
+NOM = FICHE_DOSSIER / "nom.txt"
+# Le texte promotionnel appartient à la version, donc à la plateforme.
+PROMO_PAR_PLATEFORME = {
+    "IOS": FICHE_DOSSIER / "texte-promo.txt",
+    "MAC_OS": FICHE_DOSSIER / "mac" / "texte-promo.txt",
+}
 LIMITE_MOTS_CLES = 100
 LIMITE_SOUS_TITRE = 30
+LIMITE_NOM = 30
+LIMITE_PROMO = 170
 # Un `appInfo` ne se modifie que tant qu'il n'est ni en vente ni en revue.
 APP_INFO_MODIFIABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"}
 
@@ -221,9 +234,25 @@ def caracteres_refuses(texte: str) -> list[str]:
     return list(dict.fromkeys(CARACTERES_REFUSES.findall(texte)))
 
 
+def longueurs_depassees() -> list[str]:
+    """Les champs de la fiche qui dépassent la limite d'Apple."""
+    champs = [(NOM, LIMITE_NOM), (SOUS_TITRE, LIMITE_SOUS_TITRE)]
+    champs += [(c, LIMITE_MOTS_CLES) for c in MOTS_CLES_PAR_PLATEFORME.values()]
+    champs += [(c, LIMITE_PROMO) for c in PROMO_PAR_PLATEFORME.values()]
+    trop = []
+    for chemin, limite in champs:
+        if chemin.is_file() and len(texte := chemin.read_text(encoding="utf-8").strip()) > limite:
+            nom = chemin.relative_to(RACINE) if chemin.is_relative_to(RACINE) else chemin.name
+            trop.append(f"  {nom} : {len(texte)} caractères, Apple en prend {limite}")
+    return trop
+
+
 def verifier_fiche(chemins: list[Path], compte: int) -> None:
-    """Arrête le pipeline sur une fiche qui ne dit pas le vrai compte, ou
-    qu'App Store Connect refuserait pour un caractère."""
+    """Arrête le pipeline sur une fiche qui ne dit pas le vrai compte, qui
+    dépasse une limite d'Apple, ou qu'App Store Connect refuserait pour un
+    caractère."""
+    if trop := longueurs_depassees():
+        raise SystemExit("La fiche dépasse les limites d'App Store Connect :\n" + "\n".join(trop))
     fautes = []
     refuses = []
     for chemin in chemins:
@@ -611,12 +640,30 @@ def poser_localisation(version_id: str, attributs: dict[str, str]) -> None:
         })
 
 
+def lire_nom() -> str:
+    return lire_champ(NOM, LIMITE_NOM)
+
+
+def lire_promo(plateforme: str = "IOS") -> str:
+    return lire_champ(PROMO_PAR_PLATEFORME[plateforme], LIMITE_PROMO)
+
+
 def poser_sous_titre(texte: str) -> bool:
     """Le sous-titre de l'app, si son `appInfo` modifiable existe. Jamais bloquant.
 
     Quand l'autre plateforme est en revue, l'`appInfo` est verrouillé : la
     version part sans, le sous-titre attendra la soumission suivante.
     """
+    return poser_info_app("subtitle", "Sous-titre", texte)
+
+
+def poser_nom(texte: str) -> bool:
+    """Le nom de l'app, sous les mêmes conditions que le sous-titre."""
+    return poser_info_app("name", "Nom", texte)
+
+
+def poser_info_app(attribut: str, libelle: str, texte: str) -> bool:
+    """Un champ de l'`appInfoLocalization` fr-FR. Jamais bloquant."""
     try:
         infos, _ = lister(f"/v1/apps/{APP_ID}/appInfos", {"limit": "50"})
         modifiable = next(
@@ -625,22 +672,36 @@ def poser_sous_titre(texte: str) -> bool:
             None,
         )
         if not modifiable:
-            print("Sous-titre non posé : aucune fiche d'app modifiable (une revue en cours la verrouille).")
+            print(f"{libelle} non posé : aucune fiche d'app modifiable (une revue en cours la verrouille).")
             return False
         locs, _ = lister(f"/v1/appInfos/{modifiable['id']}/appInfoLocalizations", {"limit": "50"})
         loc = next((l for l in locs if l["attributes"].get("locale") == LOCALE), None)
         if not loc:
-            print(f"Sous-titre non posé : pas de fiche {LOCALE}.")
+            print(f"{libelle} non posé : pas de fiche {LOCALE}.")
             return False
-        if loc["attributes"].get("subtitle") != texte:
+        if loc["attributes"].get(attribut) != texte:
             appeler("PATCH", f"/v1/appInfoLocalizations/{loc['id']}", {
-                "data": {"type": "appInfoLocalizations", "id": loc["id"], "attributes": {"subtitle": texte}},
+                "data": {"type": "appInfoLocalizations", "id": loc["id"], "attributes": {attribut: texte}},
             })
-            print(f"Sous-titre posé : « {texte} ».")
+            print(f"{libelle} posé : « {texte} ».")
         return True
     except ErreurApi as erreur:
-        print(f"Sous-titre non posé, la revue part quand même :\n{erreur}")
+        print(f"{libelle} non posé, la revue part quand même :\n{erreur}")
         return False
+
+
+def poser_promo(plateforme: str = "IOS") -> int:
+    """Le texte promotionnel de la version en vente : le champ se modifie hors revue."""
+    texte = lire_promo(plateforme)
+    versions, brutes = lire_versions(plateforme)
+    en_vente = [v for v in versions if v.etat in {"READY_FOR_SALE", "READY_FOR_DISTRIBUTION"}]
+    if not en_vente:
+        print("Texte promotionnel non posé : aucune version en vente.")
+        return 1
+    haute = max(en_vente, key=lambda v: cle_version(v.chaine))
+    poser_localisation(brutes[haute.chaine]["id"], {"promotionalText": texte})
+    print(f"Texte promotionnel posé sur la {haute.chaine} ({plateforme}).")
+    return 0
 
 
 def envoyer_en_revue(version_id: str, plateforme: str = "IOS") -> None:
@@ -690,6 +751,8 @@ def soumettre(version: str, build: int, commit: str, sans_revue: bool, plateform
     nouveautes = None if premiere else lire_nouveautes()
     mots_cles = lire_mots_cles(plateforme)
     sous_titre = lire_sous_titre()
+    nom = lire_nom()
+    promo = lire_promo(plateforme)
 
     existante = next((v for c, v in brutes.items() if cle_version(c) == cle_version(version)), None)
     if existante:
@@ -704,11 +767,12 @@ def soumettre(version: str, build: int, commit: str, sans_revue: bool, plateform
 
     appeler("PATCH", f"/v1/appStoreVersions/{version_id}/relationships/build",
             {"data": {"type": "builds", "id": objet_build["id"]}})
-    attributs = {"keywords": mots_cles}
+    attributs = {"keywords": mots_cles, "promotionalText": promo}
     if nouveautes:
         attributs["whatsNew"] = nouveautes
     poser_localisation(version_id, attributs)
     poser_sous_titre(sous_titre)
+    poser_nom(nom)
     envoyer_en_revue(version_id, plateforme)
     print(f"{version} ({build}) envoyée en revue.")
     return 0
@@ -731,6 +795,9 @@ def main(argv: list[str] | None = None) -> int:
 
     sous.add_parser("verifier-fiche", help="la fiche dit-elle le vrai nombre de questions ? sans secret")
 
+    pp = sous.add_parser("poser-promo", help="poser le texte promotionnel sur la version en vente")
+    pp.add_argument("--plateforme", choices=PLATEFORMES, default="IOS")
+
     args = parseur.parse_args(argv)
     if args.commande == "verifier-fiche":
         compte = compte_banque()
@@ -738,6 +805,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"La fiche dit le vrai nombre de questions ({compte} publiées).")
         return 0
     try:
+        if args.commande == "poser-promo":
+            return poser_promo(args.plateforme)
         if args.commande == "preparer":
             return preparer(args.commit, args.plateforme)
         return soumettre(args.version, args.build, args.commit, args.sans_revue, args.plateforme)

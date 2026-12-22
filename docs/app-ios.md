@@ -28,12 +28,17 @@ donc **avant la fusion** qui ouvre une version, pas après.
    fiche suive. Sous cent, le nombre parle d'un examen ou d'une série.
 
 `docs/fiche-app-store/` est la copie de ce qu'App Store Connect affiche
-(description, sous-titre, mots-clés, notes au relecteur). Depuis le 21 novembre
-2026, `soumettre` pose à chaque soumission les nouveautés, « À tester », les
-mots-clés de la plateforme (`mots-cles.txt`, `mac/mots-cles.txt`) et le
-sous-titre (`sous-titre.txt`, commun à l'app). Le sous-titre ne se pose que sur
-un `appInfo` modifiable : si l'autre plateforme est en revue, il attend la
-soumission suivante, sans bloquer. Description et notes au relecteur restent à
+(description, nom, sous-titre, mots-clés, texte promotionnel, notes au
+relecteur). Depuis le 21 novembre 2026, `soumettre` pose à chaque soumission les
+nouveautés, « À tester », les mots-clés (`mots-cles.txt`, `mac/mots-cles.txt`,
+même liste) et le texte promotionnel (`texte-promo.txt`, `mac/texte-promo.txt`) de
+la plateforme, puis le nom (`nom.txt`) et le sous-titre (`sous-titre.txt`),
+communs à l'app. Nom et sous-titre ne se posent que sur un `appInfo` modifiable :
+si l'autre plateforme est en revue, ils attendent la soumission suivante, sans
+bloquer. Le nom de la fiche n'est pas `CFBundleDisplayName`, le nom sous l'icône.
+Limites relues par `verifier-fiche` : nom 30, sous-titre 30, mots-clés 100, texte
+promotionnel 170. `python scripts/app_store.py poser-promo [--plateforme MAC_OS]`
+pose le seul texte promotionnel sur la version en vente, sans revue ni version. Description et notes au relecteur restent à
 la main. Sous `docs/`, une retouche de fiche ne reconstruit pas l'app
 (`hors_app()`) : elle part avec la prochaine version.
 

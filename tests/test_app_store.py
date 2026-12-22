@@ -686,3 +686,128 @@ def test_un_refus_de_l_api_sur_le_sous_titre_ne_bloque_pas_la_revue(monkeypatch,
     monkeypatch.setattr(app_store, "appeler", appeler)
     assert app_store.poser_sous_titre("Nouveau") is False
     assert "409" in capsys.readouterr().out
+
+
+# --- Nom, texte promotionnel (fiche « permis bateau ») -------------------------
+
+
+def test_nom_et_texte_promo_tiennent_dans_les_limites_d_apple():
+    import app_store
+
+    assert 0 < len(app_store.lire_nom()) <= app_store.LIMITE_NOM == 30
+    assert app_store.LIMITE_PROMO == 170
+    for plateforme in app_store.PLATEFORMES:
+        promo = app_store.lire_promo(plateforme)
+        assert 0 < len(promo) <= app_store.LIMITE_PROMO
+    assert app_store.PROMO_PAR_PLATEFORME["MAC_OS"].parent.name == "mac"
+
+
+def test_les_mots_cles_ne_repetent_ni_le_nom_ni_le_sous_titre_ni_gratuit():
+    import app_store
+
+    deja = set()
+    for texte in (app_store.lire_nom(), app_store.lire_sous_titre()):
+        deja |= {m.lower() for m in texte.replace(":", " ").split()}
+    for plateforme in app_store.PLATEFORMES:
+        mots = {m.lower() for m in app_store.lire_mots_cles(plateforme).split(",")}
+        assert not mots & deja
+        assert "gratuit" not in mots
+    assert app_store.lire_mots_cles("IOS") == app_store.lire_mots_cles("MAC_OS")
+
+
+def test_verifier_fiche_refuse_un_nom_un_sous_titre_une_promo_trop_longs(tmp_path, monkeypatch):
+    import pytest
+    import app_store
+
+    for attribut, limite in (("NOM", 30), ("SOUS_TITRE", 30)):
+        f = tmp_path / f"{attribut}.txt"
+        f.write_text("a" * (limite + 1), encoding="utf-8")
+        monkeypatch.setattr(app_store, attribut, f)
+        with pytest.raises(SystemExit, match=str(limite + 1)):
+            app_store.verifier_fiche([], 658)
+    monkeypatch.undo()
+    promo = tmp_path / "promo.txt"
+    promo.write_text("a" * 171, encoding="utf-8")
+    monkeypatch.setattr(app_store, "PROMO_PAR_PLATEFORME", {"IOS": promo, "MAC_OS": promo})
+    with pytest.raises(SystemExit, match="171"):
+        app_store.verifier_fiche([], 658)
+
+
+def test_verifier_fiche_refuse_des_mots_cles_trop_longs(tmp_path, monkeypatch):
+    import pytest
+    import app_store
+
+    f = tmp_path / "mots.txt"
+    f.write_text("a," * 51, encoding="utf-8")
+    monkeypatch.setattr(app_store, "MOTS_CLES_PAR_PLATEFORME", {"IOS": f, "MAC_OS": f})
+    with pytest.raises(SystemExit, match="mots"):
+        app_store.verifier_fiche([], 658)
+
+
+def test_le_nom_se_pose_sur_l_app_info_modifiable(monkeypatch):
+    import app_store
+
+    appels = _faux_api(monkeypatch, {
+        ("GET", f"/v1/apps/{app_store.APP_ID}/appInfos"): _app_infos("PREPARE_FOR_SUBMISSION"),
+        ("GET", "/v1/appInfos/i-neuve/appInfoLocalizations"): {"data": [
+            {"type": "appInfoLocalizations", "id": "fr", "attributes": {"locale": "fr-FR", "name": "Ancien"}}]},
+    })
+    assert app_store.poser_nom("Nouveau") is True
+    assert appels[-1] == ("PATCH", "/v1/appInfoLocalizations/fr", {
+        "data": {"type": "appInfoLocalizations", "id": "fr", "attributes": {"name": "Nouveau"}}})
+
+
+def test_sans_app_info_modifiable_le_nom_attend_sans_bloquer(monkeypatch, capsys):
+    import app_store
+
+    appels = _faux_api(monkeypatch, {
+        ("GET", f"/v1/apps/{app_store.APP_ID}/appInfos"): _app_infos("WAITING_FOR_REVIEW"),
+    })
+    assert app_store.poser_nom("Nouveau") is False
+    assert all(m == "GET" for m, _, _ in appels)
+    assert "nom" in capsys.readouterr().out.lower()
+
+
+def test_un_refus_de_l_api_sur_le_nom_ne_bloque_pas_la_revue(monkeypatch, capsys):
+    import app_store
+
+    def appeler(methode, url, corps=None):
+        raise app_store.ErreurApi("GET appInfos\nHTTP 409")
+
+    monkeypatch.setattr(app_store, "appeler", appeler)
+    assert app_store.poser_nom("Nouveau") is False
+    assert "409" in capsys.readouterr().out
+
+
+def test_la_promo_part_avec_la_localisation(monkeypatch):
+    import app_store
+
+    url = "/v1/appStoreVersions/v9/appStoreVersionLocalizations"
+    appels = _faux_api(monkeypatch, {("GET", url): {"data": [
+        {"type": "appStoreVersionLocalizations", "id": "l9", "attributes": {"locale": "fr-FR"}}]}})
+    app_store.poser_localisation("v9", {"keywords": "a,b", "promotionalText": "Promo"})
+    assert appels[-1][2]["data"]["attributes"] == {"keywords": "a,b", "promotionalText": "Promo"}
+
+
+def test_poser_promo_vise_la_version_en_vente_sans_revue(monkeypatch, capsys):
+    import app_store
+
+    versions = [app_store.Version("1.0.20", "REPLACED_WITH_NEW_VERSION"),
+                app_store.Version("1.0.21", "READY_FOR_SALE")]
+    brutes = {"1.0.20": {"id": "v20"}, "1.0.21": {"id": "v21"}}
+    monkeypatch.setattr(app_store, "lire_versions", lambda p="IOS": (versions, brutes))
+    poses = []
+    monkeypatch.setattr(app_store, "poser_localisation", lambda vid, attrs: poses.append((vid, attrs)))
+    assert app_store.poser_promo("IOS") == 0
+    assert poses == [("v21", {"promotionalText": app_store.lire_promo("IOS")})]
+
+
+def test_poser_promo_sans_version_en_vente_ne_pose_rien(monkeypatch):
+    import app_store
+
+    monkeypatch.setattr(app_store, "lire_versions",
+                        lambda p="IOS": ([app_store.Version("1.0", "WAITING_FOR_REVIEW")], {"1.0": {"id": "v1"}}))
+    appels = []
+    monkeypatch.setattr(app_store, "poser_localisation", lambda *a: appels.append(a))
+    assert app_store.poser_promo("IOS") == 1
+    assert appels == []
