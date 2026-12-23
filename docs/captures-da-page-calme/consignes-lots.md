@@ -9,7 +9,7 @@ restent. Tu ne changes pas un mot de copie sauf si une consigne de lot le dit.
 
 1. `DESIGN.md` à la racine de ton worktree : le nouveau système, la référence.
 2. La maquette validée :
-   `/Users/alex-pack/Documents/08_IA/02_Outputs/permis-cotier/maquettes/2026-10-28-da-quiet/apres.html`
+   `maquettes/2026-10-28-da-quiet/apres.html`
    (ouvre-la aussi en image : `apres-planche.png`, `apres-site-accueil.png`,
    `apres-site-examen.png`, `apres-app.png` dans le même dossier ; `avant-*.png` = l'état actuel).
 3. `CLAUDE.md` du dépôt : les pièges de code (typographie posée au build,
@@ -121,7 +121,7 @@ lecture d'image et compare-les à la maquette. La progression est dans
 `src/lib/profil.ts`), la date d'examen dans `permis-cotier:date-examen` :
 sème des états réalistes (candidat qui revient, examens passés, reçu et recalé).
 Les builds de `main` (l'avant) sont dans
-`/Users/alex-pack/.local/share/opencode/worktree/5425edc8f602428458e65e5a650f6da6ddffdecd/da-avant-main/`
+`da-avant-main/`
 (`dist-site/` et `dist-app/`), utiles pour comparer.
 
 Tests qui ne doivent pas rougir à cause de toi : `npm test` entier hors
