@@ -5,9 +5,9 @@ max_score: 40
 na_heuristics: 
 p0_count: 0
 p1_count: 3
-target_identity: "file:/Users/alex-pack/Developer/permis-cotier-impeccable/src/components/ProfilCandidat.tsx"
+target_identity: "file:src/components/ProfilCandidat.tsx"
 target_fingerprint: "sha256:ba910d0b27f04b2d7101b25ebce3347056f12bf70bf63263b782006d385e04e2"
-target_path: /Users/alex-pack/Developer/permis-cotier-impeccable/src/components/ProfilCandidat.tsx
+target_path: src/components/ProfilCandidat.tsx
 timestamp: 2026-10-04T01-39-59Z
 slug: src-components-profilcandidat-tsx
 ---
@@ -29,7 +29,7 @@ attendue sur `localhost`. Avisé : dix tirets cadratins dans le corps de `/notio
 
 # Assessment A : revue de design de la fiche du candidat (`/profil`)
 
-Worktree `/Users/alex-pack/Developer/permis-cotier-impeccable`, serveur `http://[::1]:4360/`, onglet propre, `localStorage` vidé avant chaque parcours. Vu à 1280×800 clair, puis états 1, 3 et 4 à 390×844 clair et sombre. Parcours joué : fiche vide, `/profil/erreurs` vide, `/revoir` vide, `/recherche` « xyzzy », questionnaire rempli (pêche + bateau cochés, phrase « Emmener mes enfants voir les dauphins au large de Belle-Île », « J'ai déjà navigué », 20/jour, examen le 24 octobre, prénom Camille), examen blanc de quarante questions à `a` + Entrée (18/40, recalé), fiche, `/profil/erreurs` (22 dues), puis « Effacer » confirmé. L'examen interrompu n'a pas été rejoué : sa trace est lue dans `src/components/Quiz.tsx`, effet qui appelle `enregistrerExamen` sous `if (!session.interrompu)` (absent de l'historique des examens, compté dans les questions vues, l'objectif du jour et la série, aucun rappel de la raison).
+Worktree `permis-cotier-impeccable`, serveur `http://[::1]:4360/`, onglet propre, `localStorage` vidé avant chaque parcours. Vu à 1280×800 clair, puis états 1, 3 et 4 à 390×844 clair et sombre. Parcours joué : fiche vide, `/profil/erreurs` vide, `/revoir` vide, `/recherche` « xyzzy », questionnaire rempli (pêche + bateau cochés, phrase « Emmener mes enfants voir les dauphins au large de Belle-Île », « J'ai déjà navigué », 20/jour, examen le 24 octobre, prénom Camille), examen blanc de quarante questions à `a` + Entrée (18/40, recalé), fiche, `/profil/erreurs` (22 dues), puis « Effacer » confirmé. L'examen interrompu n'a pas été rejoué : sa trace est lue dans `src/components/Quiz.tsx`, effet qui appelle `enregistrerExamen` sous `if (!session.interrompu)` (absent de l'historique des examens, compté dans les questions vues, l'objectif du jour et la série, aucun rappel de la raison).
 
 Note de méthode : la page du questionnaire s'est rechargée seule deux fois (navigation de type `reload`, sans doute le rechargement du serveur de dev pendant qu'un autre agent écrivait). Le questionnaire est revenu à « 1 sur 6 », réponses gardées. Ce n'est pas un défaut du produit, mais ça révèle un vrai comportement : l'étape n'est pas persistée.
 

@@ -5,9 +5,9 @@ max_score: 40
 na_heuristics: 
 p0_count: 0
 p1_count: 3
-target_identity: "file:/Users/alex-pack/Developer/permis-cotier-accueil/src/components/ProfilCandidat.tsx"
+target_identity: "file:src/components/ProfilCandidat.tsx"
 target_fingerprint: "sha256:d44187f8e2e3c0fb829094d0410d30d5f4262bca0835580434b627ee9981aea2"
-target_path: /Users/alex-pack/Developer/permis-cotier-accueil/src/components/ProfilCandidat.tsx
+target_path: src/components/ProfilCandidat.tsx
 timestamp: 2026-10-04T21-34-12Z
 slug: src-components-profilcandidat-tsx
 ---

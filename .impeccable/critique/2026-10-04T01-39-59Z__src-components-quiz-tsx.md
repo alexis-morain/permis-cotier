@@ -5,9 +5,9 @@ max_score: 40
 na_heuristics: 
 p0_count: 0
 p1_count: 4
-target_identity: "file:/Users/alex-pack/Developer/permis-cotier-impeccable/src/components/Quiz.tsx"
+target_identity: "file:src/components/Quiz.tsx"
 target_fingerprint: "sha256:ecdee3803f99d4231148c2df174e8696c8f65417f9cf07a159e7aabcb29ddeee"
-target_path: /Users/alex-pack/Developer/permis-cotier-impeccable/src/components/Quiz.tsx
+target_path: src/components/Quiz.tsx
 timestamp: 2026-10-04T01-39-59Z
 slug: src-components-quiz-tsx
 ---

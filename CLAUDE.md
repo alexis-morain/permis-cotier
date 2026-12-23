@@ -9,9 +9,7 @@ que ce dépôt ; ce qui n'est pas écrit ici, elle ne le sait pas.
 Site open source de révision au permis plaisance option côtière, en ligne sur
 https://lepermiscotier.fr, et sa coquille iOS (Capacitor 8). Examens blancs au
 format 2022 (40 questions, 5 erreurs admises), entraînement par thème, chaque
-question citant sa source. Le fichier `.claude/skills/permis-cotier/SKILL.md`
-est un résumé généré automatiquement le 4 septembre ; en cas d'écart, ce
-fichier-ci prévaut.
+question citant sa source.
 
 ## Le gate
 

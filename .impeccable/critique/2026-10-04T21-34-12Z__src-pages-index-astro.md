@@ -5,9 +5,9 @@ max_score: 36
 na_heuristics: 7
 p0_count: 0
 p1_count: 2
-target_identity: "file:/Users/alex-pack/Developer/permis-cotier-accueil/src/pages/index.astro"
+target_identity: "file:src/pages/index.astro"
 target_fingerprint: "sha256:fc025a494feb08e3a896eef464df45feb64c30ae6a718f34488511f04af8f3de"
-target_path: /Users/alex-pack/Developer/permis-cotier-accueil/src/pages/index.astro
+target_path: src/pages/index.astro
 timestamp: 2026-10-04T21-34-12Z
 slug: src-pages-index-astro
 ---
