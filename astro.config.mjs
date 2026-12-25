@@ -129,13 +129,17 @@ export default defineConfig({
   build: { format: pourApp ? 'directory' : 'file' },
   integrations: [
     react(),
-    // La page de soutien n'existe que sur le site : dans la coquille, la route
-    // n'est pas injectée, donc la page n'est pas construite (App Store 3.1.1).
+    // Les pages qui n'existent que sur le site : dans la coquille, la route
+    // n'est pas injectée, donc la page n'est pas construite. Le soutien à cause
+    // de la règle App Store 3.1.1, l'export Anki parce qu'il s'importe sur un
+    // ordinateur.
     ...(pourApp ? [] : [{
-      name: 'permis-cotier:soutenir',
+      name: 'permis-cotier:pages-web',
       hooks: {
         'astro:config:setup': ({ injectRoute }) => {
           injectRoute({ pattern: '/soutenir', entrypoint: './src/pages-web/soutenir.astro' });
+          injectRoute({ pattern: '/anki', entrypoint: './src/pages-web/anki.astro' });
+          injectRoute({ pattern: '/permis-cotier-anki.txt', entrypoint: './src/pages-web/permis-cotier-anki.txt.ts' });
         },
       },
     }]),

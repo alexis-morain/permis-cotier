@@ -56,6 +56,12 @@ const aVenir = themes.filter((t) => t.publiees === 0);
         Pas encore écrits : {aVenir.map((t) => t.nom).join(', ')}.
       </p>
     )}
+
+    {!POUR_APP && (
+      <p class="discret" style="margin-top:2rem">
+        Tu révises avec Anki ? <a href="/anki">Télécharge les questions en cartes</a>.
+      </p>
+    )}
   </div>
 </Base>
 
