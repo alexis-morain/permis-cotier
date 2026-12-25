@@ -173,7 +173,8 @@ describe('ce qui existe selon la date', () => {
   it('ne montre pas un article futur : ni page, ni maillage, ni notion', () => {
     const veille = pagesPubliees('2027-01-03');
     expect(veille.map((p) => p.slug)).not.toContain('permis-hauturier');
-    expect(veille).toHaveLength(GUIDE_TOUS.length - ARTICLES.length);
+    const aVenir = ARTICLES.filter((a) => a.publieLe > '2027-01-03');
+    expect(veille).toHaveLength(GUIDE_TOUS.length - aVenir.length);
     expect(autresPages('x', [present]).map((p) => p.slug)).toEqual(['present']);
   });
 
