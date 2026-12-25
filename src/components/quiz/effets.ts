@@ -165,8 +165,9 @@ export function useFinEtMesureDeLaSerie({ session, mode, nomSerie, theme, notion
       // épreuve passée.
       if (!session.interrompu) {
         // Avec son détail par thème, que `sur` relit aux examens suivants, et
-        // ses réponses, que la Fiche rouvre.
-        sauvegarder(enregistrerExamen(charger(), { ...examenPasse(r, aujourdhui()), detail: detailDeLExamen(session) }));
+        // ses réponses, que la Fiche rouvre, et sa graine : le même examen
+        // fini dans un second onglet ne compte pas.
+        sauvegarder(enregistrerExamen(charger(), { ...examenPasse(r, aujourdhui(), session.graine), detail: detailDeLExamen(session) }));
         attribuer(badges);
         // Le verdict d'examen se sent, comme celui de chaque question en
         // entraînement. Un examen interrompu n'a pas de verdict à faire sentir.

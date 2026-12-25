@@ -458,7 +458,7 @@ describe('la remesure du 4 octobre', () => {
     const bloc = document.querySelector('.indice')!;
     expect(bloc.className).toContain('indice--examens');
     expect(document.querySelector('.indice__palier')!.textContent).toBe('En route');
-    expect(document.querySelector('.indice__texte')!.textContent).toContain('Ton dernier examen blanc est recalé de peu, 9 erreurs pour cinq admises.');
+    expect(document.querySelector('.indice__texte')!.textContent).toContain('Ton dernier examen blanc est recalé, 9 erreurs pour cinq admises.');
     // L'indice reste lisible, nommé, après le palier.
     expect(bloc.firstElementChild!.className).toBe('indice__texte');
     expect(document.querySelector('.indice__nombre')!.textContent).toBe('Indice 35 / 100');

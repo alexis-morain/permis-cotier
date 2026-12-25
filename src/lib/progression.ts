@@ -1,6 +1,6 @@
 import type { EtatQuestion, Progression, Resultat } from './quiz';
 import { estDue, intervalle } from './quiz';
-import { aujourdhui as jourCourant, jourPlus } from './jour';
+import { aujourdhui as jourCourant, enDate, jourPlus } from './jour';
 // Le jour se lit dans `jour.ts`. Réexporté ici parce que la moitié du site
 // l'appelle en même temps que `charger` : une seule origine, deux portes.
 export { aujourdhui } from './jour';
@@ -35,6 +35,11 @@ export interface ExamenPasse {
    * compte pas pour ce palier ; un détail illisible non plus (`badges.ts`).
    */
   parTheme?: Record<string, ScoreTheme>;
+  /**
+   * La graine de la session, tirée une fois au départ et gardée à la reprise :
+   * elle nomme ce tirage-là, à ce départ-là. Absente des examens d'avant.
+   */
+  graine?: number;
   /**
    * De quoi rouvrir l'examen, sur les dix derniers seulement. Même statut que
    * `parTheme` : facultatif, sans changement de version, relu tel quel et trié
@@ -291,14 +296,19 @@ export function rienRevise(etat: Etat): boolean {
  * L'examen terminé tel que l'historique le garde, avec son détail par thème :
  * `calculerResultat` le donne déjà, on le recopie.
  */
-export function examenPasse(resultat: Resultat, date: string): ExamenPasse {
+export function examenPasse(resultat: Resultat, date: string, graine?: number): ExamenPasse {
   const parTheme = Object.fromEntries(
     Object.entries(resultat.parTheme).map(([theme, s]) => [theme, { bonnes: s.bonnes, total: s.total }]),
   );
-  return { date, bonnes: resultat.bonnes, total: resultat.total, reussi: resultat.reussi, parTheme };
+  return { date, bonnes: resultat.bonnes, total: resultat.total, reussi: resultat.reussi, parTheme, ...(graine === undefined ? {} : { graine }) };
 }
 
+/**
+ * L'examen fini, en tête de l'historique. Le même examen repris dans deux
+ * onglets finit deux fois : la première fin compte, la seconde ne s'inscrit pas.
+ */
 export function enregistrerExamen(etat: Etat, examen: ExamenPasse): Etat {
+  if (examen.graine !== undefined && etat.examens.some((e) => e.graine === examen.graine)) return etat;
   const examens = [examen, ...etat.examens].slice(0, MAX_EXAMENS);
   return {
     ...etat,
@@ -393,6 +403,42 @@ export function migrerQuestions(brut: unknown): Progression {
   return propre;
 }
 
+/*
+ * La forme de ce qu'on relit. Un JSON valide peut mentir sur ses types : un
+ * examen `null`, une série sans `selections`. L'écran levait au premier rendu
+ * et restait blanc à chaque visite. On écarte l'entrée abîmée, jamais le reste.
+ * Écrit court : le script en ligne de l'accueil embarque `charger`.
+ */
+type Brut = Record<string, unknown>;
+const objet = (v: unknown): v is Brut => !!v && typeof v === 'object' && !Array.isArray(v);
+const nombre = (v: unknown): v is number => typeof v === 'number';
+const texte = (v: unknown): v is string => typeof v === 'string';
+const jour = (v: unknown): v is string => texte(v) && !!enDate(v);
+const listeDe = (v: unknown, garde: (x: unknown) => boolean): boolean => Array.isArray(v) && v.every(garde);
+
+const examenLisible = (e: unknown): e is ExamenPasse =>
+  objet(e) && jour(e.date) && nombre(e.bonnes) && nombre(e.total) && typeof e.reussi === 'boolean';
+
+/** Une série se reprend entière ou pas du tout : un seul champ faux la fait oublier. */
+function lireSerie(s: unknown): SessionSauvegardee | null {
+  return objet(s) &&
+    listeDe(s.ids, texte) &&
+    listeDe(s.selections, (choix) => listeDe(choix, texte)) &&
+    listeDe(s.journal, (ligne) => objet(ligne) && texte(ligne.id)) &&
+    nombre(s.index) &&
+    nombre(s.majLe) &&
+    (s.echeance === null || nombre(s.echeance))
+    ? (s as unknown as SessionSauvegardee)
+    : null;
+}
+
+function lireLecons(brut: unknown): Record<string, LeconSuivie> {
+  if (!objet(brut)) return {};
+  return Object.fromEntries(
+    Object.entries(brut).filter(([, l]) => objet(l) && texte(l.faiteLe)),
+  ) as unknown as Record<string, LeconSuivie>;
+}
+
 export function charger(stockage: Stockage | null = stockageParDefaut()): Etat {
   const brut = lire(CLE_STOCKAGE, stockage);
   if (!brut) return etatInitial();
@@ -402,16 +448,16 @@ export function charger(stockage: Stockage | null = stockageParDefaut()): Etat {
     return {
       version: VERSION_STOCKAGE,
       questions: migrerQuestions(lu.questions),
-      examens: Array.isArray(lu.examens) ? lu.examens : [],
-      dateExamen: lu.dateExamen ?? null,
-      enCours: lu.enCours ?? null,
-      enCoursSerie: lu.enCoursSerie ?? null,
-      lecons: lu.lecons && typeof lu.lecons === 'object' ? lu.lecons : {},
+      examens: Array.isArray(lu.examens) ? lu.examens.filter(examenLisible) : [],
+      dateExamen: jour(lu.dateExamen) ? lu.dateExamen : null,
+      enCours: lireSerie(lu.enCours),
+      enCoursSerie: lireSerie(lu.enCoursSerie),
+      lecons: lireLecons(lu.lecons),
       profil: lireProfil(lu.profil),
       activite: lireActivite(lu.activite),
       // Forme seule : le détail se trie dans `badges.ts`, qui seul le lit.
       // Le script en ligne de l'accueil embarque `charger`, il n'en paie rien.
-      badges: lu.badges && typeof lu.badges === 'object' && !Array.isArray(lu.badges) ? lu.badges : {},
+      badges: objet(lu.badges) ? lu.badges : {},
     };
   } catch {
     return etatInitial();
