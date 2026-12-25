@@ -530,3 +530,70 @@ describe('badges rangés', () => {
     expect(charger(memoire).badges).toEqual({});
   });
 });
+
+describe('un stockage lisible mais abîmé', () => {
+  // Le JSON se lit, sa forme ment : l'écran levait au premier rendu et restait
+  // blanc, sans autre issue que de vider le navigateur.
+  const examen = { date: '2026-12-01', bonnes: 36, total: 40, reussi: true };
+  const session = {
+    mode: 'examen' as const, theme: null, ids: ['vhf-0001'], index: 0, selections: [['a']],
+    echeance: null, journal: [], majLe: 1_800_000_000_000,
+  };
+  const lire = (champs: Record<string, unknown>) => {
+    memoire.setItem(CLE_STOCKAGE, JSON.stringify({ version: VERSION_STOCKAGE, ...champs }));
+    return charger(memoire);
+  };
+
+  it('écarte les examens illisibles et garde les autres', () => {
+    const lu = lire({ examens: [null, examen, 'x', { ...examen, bonnes: 'trente' }, { ...examen, date: 'hier' }, { ...examen, reussi: 1 }] });
+    expect(lu.examens).toEqual([examen]);
+  });
+
+  it.each([
+    ['sans selections', { selections: undefined }],
+    ['aux selections mal formées', { selections: ['a', null] }],
+    ['sans journal', { journal: undefined }],
+    ['au journal troué', { journal: [null] }],
+    ['aux ids mal formés', { ids: [3] }],
+    ['à l’index en texte', { index: '0' }],
+    ['sans date', { majLe: null }],
+    ['à l’échéance en texte', { echeance: 'midi' }],
+  ])('oublie une série %s, dans les deux fentes, sans toucher au reste', (_, defaut) => {
+    const abimee = { ...session, ...defaut };
+    const lu = lire({ enCours: abimee, enCoursSerie: abimee, examens: [examen] });
+    expect(lu.enCours).toBeNull();
+    expect(lu.enCoursSerie).toBeNull();
+    expect(lu.examens).toEqual([examen]);
+  });
+
+  it('écarte une leçon illisible, garde les autres', () => {
+    const bonne = { faiteLe: '2026-12-01', bonnes: 2, total: 3 };
+    expect(lire({ lecons: { a: null, b: bonne, c: { faiteLe: 3 } } }).lecons).toEqual({ b: bonne });
+    expect(lire({ lecons: [bonne] }).lecons).toEqual({});
+  });
+
+  it('oublie une date d’examen qui n’en est pas une', () => {
+    expect(lire({ dateExamen: { jour: 3 } }).dateExamen).toBeNull();
+    expect(lire({ dateExamen: '2026-99-99' }).dateExamen).toBeNull();
+    expect(lire({ dateExamen: '2027-01-15' }).dateExamen).toBe('2027-01-15');
+  });
+});
+
+describe('un examen ouvert dans deux onglets', () => {
+  const examen = { date: '2026-12-25', bonnes: 36, total: 40, reussi: true, graine: 42 };
+
+  it('ne s’inscrit qu’une fois', () => {
+    const e = enregistrerExamen(enregistrerExamen(etatInitial(), examen), { ...examen, bonnes: 20, reussi: false });
+    expect(e.examens).toEqual([examen]);
+  });
+
+  it('deux tirages différents s’inscrivent tous les deux, même au même score', () => {
+    const e = enregistrerExamen(enregistrerExamen(etatInitial(), examen), { ...examen, graine: 43 });
+    expect(e.examens).toHaveLength(2);
+  });
+
+  it('les examens d’avant la graine s’ajoutent comme toujours', () => {
+    const { graine: _, ...ancien } = examen;
+    expect(enregistrerExamen(enregistrerExamen(etatInitial(), ancien), ancien).examens).toHaveLength(2);
+  });
+});

@@ -300,7 +300,7 @@ export default function ProfilCandidat({ banque, totalLecons }: Props) {
         )}
         {rien && (
           <p>
-            Elle se remplit en jouant : un examen blanc dit en dix minutes où sont tes trous, une leçon
+            Elle se remplit en jouant : un examen blanc dit en un quart d’heure où sont tes trous, une leçon
             ce que tu tiens.
           </p>
         )}

@@ -138,9 +138,14 @@ describe('indice de préparation', () => {
     expect(indice(examen(examen(etatInitial(), 37, '2026-09-01'), 25, '2026-09-02'), banque).palier).toBe('demarre');
   });
 
+  it('ne dit pas « de peu » au double des erreurs admises', () => {
+    expect(phraseDuPalier(indice(examen(etatInitial(), 30), banque))).not.toContain('de peu');
+    expect(phraseDuPalier(indice(examen(etatInitial(), 32), banque))).not.toContain('de peu');
+  });
+
   it('dit le dernier examen dans la phrase du palier', () => {
-    expect(phraseDuPalier(indice(examen(etatInitial(), 31), banque))).toBe(
-      'Ton dernier examen blanc est recalé de peu, 9 erreurs pour cinq admises. Les notions à reprendre en premier sont plus bas.',
+    expect(phraseDuPalier(indice(examen(etatInitial(), 33), banque))).toBe(
+      'Ton dernier examen blanc est recalé de peu, 7 erreurs pour cinq admises. Les notions à reprendre en premier sont plus bas.',
     );
     expect(phraseDuPalier(indice(examen(etatInitial(), 20), banque))).toBe(
       'Ton dernier examen blanc est recalé, 20 erreurs pour cinq admises. Commence par les notions à reprendre en premier, plus bas.',

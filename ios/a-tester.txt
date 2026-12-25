@@ -6,6 +6,10 @@ Ce tour
 • Entraînement, question à deux bonnes réponses : n’en cocher qu’une, valider. La bonne réponse non cochée porte le mot « oubliée ».
 • Poser une date d’épreuve, accepter les notifications, puis Réglages > Effacer ma progression : aucun rappel de l’épreuve n’arrive ensuite (J-7, J-3, veille, matin).
 • Fiche, examen daté du 1er d’un mois : « 1er janvier », pas « 1 janvier ».
+• Question à deux bonnes réponses : une bonne cochée, l’autre oubliée. Le titre dit « Faux, il en manquait une ». Avec une mauvaise cochée, il dit seulement « Faux ».
+• Taille de texte maximale, départ de l’examen : « Commencer l’examen » reste entier et se touche ; avec un examen à reprendre, les deux boutons sont au bout de la page.
+• Recherche : « 300m », « gilet de sauvetage », « mayday », « cardianle » trouvent leur leçon.
+• Réglages sans date posée, taille normale : « Choisir une date » tient sur une ligne.
 
 Pourboire (TestFlight : achats en bac à sable)
 • Fiche > Soutenir le projet : si les trois achats sont en vente chez Apple, « Un pourboire » apparaît avec trois cellules et leur prix ; sinon la section n’a pas de bloc pourboire, et aucun message d’erreur.

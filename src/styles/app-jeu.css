@@ -52,6 +52,19 @@ html[data-app] .depart > .jeu__actions--collant .bouton {
   min-height: 3.25rem;
 }
 
+/* Aux plus grandes tailles de texte, la barre et le bouton gardent leurs marges
+   en points, comme `.page` : en `rem`, elles prenaient les deux tiers de la
+   largeur et « Commencer l'examen » sortait de l'écran. */
+html[data-app] .depart > .jeu__actions--collant { padding-inline: 16px; }
+html[data-app] .depart > .jeu__actions--collant .bouton { padding-inline: 16px; }
+
+/* Les deux boutons d'une reprise y couvraient presque tout l'écran. Au-delà de
+   la moitié de la hauteur, la barre ne colle plus et vient au bout de la page
+   (même calcul que `--exces-ligne`, app.css). Un seul bouton reste collé. */
+html[data-app] .depart > .jeu__actions--collant:has(.bouton + .bouton) {
+  bottom: calc(-1000 * max(0px, 9rem - 50svh));
+}
+
 /* ------------------------------------------------ La barre du haut
 
    La croix à gauche, le rail d'avancement qui prend la largeur, le compte

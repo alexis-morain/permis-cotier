@@ -85,8 +85,10 @@ export const PALIERS: Record<Palier, { titre: string; phrase: string }> = {
   pret: { titre: 'Prêt', phrase: 'Deux des trois derniers examens blancs sont reçus. Garde le rythme jusqu’au jour J.' },
 };
 
-/** Au-delà de ce nombre d'erreurs, un recalé n'est plus « de peu ». */
-const RECALE_DE_PEU = 10;
+/** Au-delà de ce nombre d'erreurs, deux de trop, un recalé n'est plus « de peu ». */
+const RECALE_DE_PEU = 7;
+/** Jusqu'à ce nombre d'erreurs, un recalé reste au palier « En route ». */
+const ERREURS_EN_ROUTE = 10;
 
 /**
  * La phrase sous le palier. Sans examen, celle du palier. Avec un examen,
@@ -136,7 +138,7 @@ export function indice(etat: Etat, banque: readonly QuestionConnue[]): Indice {
   if (dernier) {
     if (recus >= 2) palier = 'pret';
     else if (dernier.reussi) palier = 'presque';
-    else if (dernier.total - dernier.bonnes <= RECALE_DE_PEU) palier = 'en-route';
+    else if (dernier.total - dernier.bonnes <= ERREURS_EN_ROUTE) palier = 'en-route';
   } else if (score >= 70) palier = 'presque';
   else if (score >= 40) palier = 'en-route';
 

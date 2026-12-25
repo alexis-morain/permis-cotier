@@ -35,6 +35,8 @@ export interface Entree {
   readonly url: string;
   /** Ce qui se cherche sans s'afficher : corps de la leçon, synonymes. */
   readonly mots?: string;
+  /** Les requêtes que cette page doit gagner (`recherche-cles.ts`). */
+  readonly cles?: readonly string[];
 }
 
 /** Une entrée avec ses champs mis à plat, prête à être comparée. */
@@ -42,6 +44,7 @@ export interface EntreePreparee {
   readonly entree: Entree;
   readonly titre: string;
   readonly texte: string;
+  readonly cles: readonly string[];
 }
 
 export interface Resultat {
@@ -123,9 +126,12 @@ function applatir(texte: string): string {
  * La forme sur laquelle on compare : minuscules, sans accent, sans ponctuation,
  * un espace entre chaque mot. « L'écluse » et « l ecluse » se rejoignent, et
  * « manœuvre » se tape aussi « manoeuvre ».
+ *
+ * « 300m » et « 300 m » se lisent « 300 metres », dans la requête comme dans
+ * l'index. Avant la mise en minuscules : « 3 M », ce sont des milles.
  */
 export function normaliser(texte: string): string {
-  return applatir(texte)
+  return applatir(texte.replace(/(\d)\s?m(?![\p{L}\d])/gu, '$1 metres'))
     .replace(/œ/g, 'oe')
     .replace(/æ/g, 'ae')
     .replace(/[^a-z0-9]+/g, ' ')
@@ -189,8 +195,61 @@ export function preparer(index: readonly Entree[]): EntreePreparee[] {
   return index.map((entree) => ({
     entree,
     titre: SANS_TITRE.has(entree.genre) ? '' : normaliser(entree.titre),
-    texte: normaliser([entree.titre, entree.contexte, entree.resume, entree.mots].filter(Boolean).join(' ')),
+    texte: normaliser([entree.titre, entree.contexte, entree.resume, entree.mots, ...(entree.cles ?? [])].filter(Boolean).join(' ')),
+    cles: (entree.cles ?? []).map(normaliser),
   }));
+}
+
+/** En dessous, une lettre changée donne trop souvent un autre vrai mot. */
+const LONGUEUR_CORRIGEE = 5;
+
+/** Une seule faute sépare les deux mots : lettre en trop, oubliée, changée, ou deux voisines inversées. */
+function aUneFaute(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i += 1;
+  const [resteA, resteB] = [a.slice(i), b.slice(i)];
+  return (
+    resteA.slice(1) === resteB ||
+    resteA === resteB.slice(1) ||
+    resteA.slice(1) === resteB.slice(1) ||
+    (resteA[0] === resteB[1] && resteA[1] === resteB[0] && resteA.slice(2) === resteB.slice(2))
+  );
+}
+
+/**
+ * La requête, ses fautes de frappe défaites. Un mot n'est corrigé que si rien
+ * dans l'index ne le porte : la recherche ne rendrait rien. Il devient alors le
+ * mot de l'index le plus fréquent à une faute près. L'index n'est relu que dans
+ * ce cas, jamais pour une requête bien tapée.
+ */
+export function corrigerRequete(prepare: readonly EntreePreparee[], requete: string): string {
+  const inconnus = motsDeLaRequete(requete).filter(
+    (mot) =>
+      mot.length >= LONGUEUR_CORRIGEE &&
+      !/\d/.test(mot) &&
+      !prepare.some((p) => scoreDuMot(mot, p.titre, p.texte) > 0),
+  );
+  if (inconnus.length === 0) return requete;
+
+  const frequences = new Map<string, number>();
+  for (const p of prepare) {
+    for (const mot of p.texte.split(' ')) {
+      if (mot.length >= LONGUEUR_CORRIGEE) frequences.set(mot, (frequences.get(mot) ?? 0) + 1);
+    }
+  }
+  const correction = (mot: string): string => {
+    let meilleur = mot;
+    let frequence = 0;
+    for (const [candidat, fois] of frequences) {
+      if (fois > frequence && aUneFaute(mot, candidat)) [meilleur, frequence] = [candidat, fois];
+    }
+    return meilleur;
+  };
+  return normaliser(requete)
+    .split(' ')
+    .map((mot) => (inconnus.includes(mot) ? correction(mot) : mot))
+    .join(' ');
 }
 
 /** Les entrées qui répondent à la requête, la plus proche d'abord. */
@@ -199,9 +258,10 @@ export function chercher(
   requete: string,
   limite: number = LIMITE,
 ): Resultat[] {
-  const mots = motsDeLaRequete(requete);
+  const corrigee = corrigerRequete(prepare, requete);
+  const mots = motsDeLaRequete(corrigee);
   if (mots.length === 0) return [];
-  const entiere = normaliser(requete);
+  const entiere = normaliser(corrigee);
 
   const trouves: Resultat[] = [];
   for (const p of prepare) {
@@ -218,6 +278,8 @@ export function chercher(
     if (!complet) continue;
 
     score *= FACTEUR_GENRE[p.entree.genre];
+    // La clé tapée en entier vaut le titre tapé en entier.
+    if (p.cles.includes(entiere)) score += 30;
     // Le titre tapé en entier gagne, et de loin : c'est le cas où l'on sait
     // déjà ce qu'on cherche. La prime est hors genre, exprès — taper « examen »
     // doit mener à l'examen blanc, pas à la leçon qui en parle.
