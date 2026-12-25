@@ -53,7 +53,8 @@ describe('le script en ligne de la bande', () => {
   });
 
   it('reste petit : il est dans le HTML de chaque visite de l’accueil', () => {
-    expect(code.length).toBeLessThan(9000);
+    // 9 000 jusqu'à la reprise d'un examen laissé en route, qui ajoute un cas.
+    expect(code.length).toBeLessThan(9700);
     expect(code).not.toContain('Signaux et pavillons');
   });
 
@@ -70,7 +71,7 @@ describe('le script en ligne de la bande', () => {
     localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat));
     executer();
     expect(document.querySelector('.ouverture')?.getAttribute('data-panneau')).toBe('examens');
-    expect(document.querySelector('.ouverture__examens li')?.textContent).toBe('1 janvier29\u00a0sur\u00a040, recalé');
+    expect(document.querySelector('.ouverture__examens li')?.textContent).toBe('1er janvier29\u00a0sur\u00a040, recalé');
   });
 
   it('laisse le nouveau venu tel quel, et ne lève rien sur un stockage abîmé', () => {

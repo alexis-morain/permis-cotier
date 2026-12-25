@@ -106,6 +106,9 @@ export function useEcritureDeLaSerie(
   // écrit à chaque question et à chaque case cochée, pas à chaque seconde.
   useEffect(() => {
     if (mode !== 'examen') return;
+    // L'écran de départ n'écrit rien : il effaçait l'examen à reprendre dès
+    // qu'on l'affichait, et la reprise proposée ne l'était qu'une fois.
+    if (session.phase === 'depart') return;
     const sauvegarde = extraireSauvegarde(session, theme);
     const etat = charger();
     sauvegarder(sauvegarde ? enregistrerEnCours(etat, sauvegarde) : effacerEnCours(etat));

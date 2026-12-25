@@ -38,3 +38,15 @@ const pdf = (code: string) => (POUR_APP ? new URL(cheminPdf(code), SITE.domaine)
     </ul>
   </div>
 </Base>
+
+<style>
+  /* La cible fait 44 px : le mot « PDF » seul en faisait 21. La règle vit ici,
+     pas dans `revision.css`, dont le moindre octet périme les quatorze PDF. */
+  .fiches-revision__pdf {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+  }
+</style>

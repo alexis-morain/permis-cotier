@@ -8,6 +8,8 @@ interface Props {
   /** Après correction : juste, fausse (cochée à tort), ou rien. */
   etat: 'juste' | 'fausse' | null;
   corrigee: boolean;
+  /** Après correction : une bonne réponse laissée de côté alors qu'on en a coché une autre. */
+  oubliee?: boolean;
   desactivee: boolean;
   basculer: () => void;
 }
@@ -19,7 +21,7 @@ interface Props {
  * remplace la lettre (feuille de style), et par un mot pour le lecteur
  * d'écran.
  */
-export default function Proposition({ texte, rang, cochee, etat, corrigee, desactivee, basculer }: Props) {
+export default function Proposition({ texte, rang, cochee, etat, corrigee, oubliee, desactivee, basculer }: Props) {
   let classe = cochee ? ' proposition--cochee' : '';
   if (corrigee) classe = etat ? ` proposition--${etat}` : '';
   return (
@@ -37,6 +39,9 @@ export default function Proposition({ texte, rang, cochee, etat, corrigee, desac
         {corrigee && etat && (
           <span className="visuellement-cache">{etat === 'juste' ? ', bonne réponse' : ', réponse fausse'}</span>
         )}
+        {/* Deux bonnes réponses en vert se ressemblent : sans ce mot, qui n'en
+            a coché qu'une ne voit pas laquelle lui manquait. */}
+        {corrigee && etat === 'juste' && oubliee && <span className="proposition__marque">oubliée</span>}
       </button>
     </li>
   );

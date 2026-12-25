@@ -45,7 +45,8 @@ describe('une date rangée, relue comme une case de calendrier', () => {
 
   it('s’écrit en toutes lettres sans reculer d’un jour', () => {
     expect(dateLisible('2026-01-15')).toBe('15 janvier');
-    expect(dateLisible('2026-07-01')).toBe('1 juillet');
+    expect(dateLisible('2026-07-01')).toBe('1er juillet');
+    expect(dateLisible('2026-07-11')).toBe('11 juillet');
   });
 
   it('avance et recule d’un nombre de jours, changement d’heure compris', () => {

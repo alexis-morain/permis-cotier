@@ -537,7 +537,7 @@ describe('les derniers examens blancs', () => {
     const lus = barres.map((li) => li.querySelector('.visuellement-cache')!.textContent);
     expect(lus[0]).toBe('31 sur 40, recalé, 7 octobre');
     expect(lus[4]).toBe('37 sur 40, reçu, 3 octobre');
-    expect(lus[6]).toBe('28 sur 40, recalé, 1 octobre');
+    expect(lus[6]).toBe('28 sur 40, recalé, 1er octobre');
     // Recalé ou reçu ne tient pas à la couleur : l’étiquette écrit le score et le texte dit le verdict.
     expect(barres[0]!.className).toContain('barres__barre--recale');
     expect(barres[1]!.className).not.toContain('barres__barre--recale');

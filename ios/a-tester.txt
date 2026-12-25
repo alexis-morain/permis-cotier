@@ -1,4 +1,11 @@
-Soutenir le projet : un pourboire par achat intégré, et les quatre liens de don dans la Fiche. Puis l’ergonomie du tour précédent, jamais essayée sur iPhone.
+Reprise d’un examen, réponse oubliée, double toucher, rappels effacés. Puis le pourboire et l’ergonomie des tours précédents, jamais essayés sur iPhone.
+
+Ce tour
+• Lancer un examen, répondre à trois questions, tuer l’app. La rouvrir : l’Accueil dit « Laissé à la question 4 sur 40 » avec « Reprendre l’examen » en jaune. Ouvrir l’onglet Examen sans toucher « Reprendre », tuer l’app, revenir : la reprise est toujours proposée.
+• En examen, cocher une réponse puis toucher deux fois très vite « Valider et passer » : on arrive à la question suivante, pas à celle d’après. Sans rien cocher, « Passer » plusieurs fois de suite passe bien à chaque toucher.
+• Entraînement, question à deux bonnes réponses : n’en cocher qu’une, valider. La bonne réponse non cochée porte le mot « oubliée ».
+• Poser une date d’épreuve, accepter les notifications, puis Réglages > Effacer ma progression : aucun rappel de l’épreuve n’arrive ensuite (J-7, J-3, veille, matin).
+• Fiche, examen daté du 1er d’un mois : « 1er janvier », pas « 1 janvier ».
 
 Pourboire (TestFlight : achats en bac à sable)
 • Fiche > Soutenir le projet : si les trois achats sont en vente chez Apple, « Un pourboire » apparaît avec trois cellules et leur prix ; sinon la section n’a pas de bloc pourboire, et aucun message d’erreur.

@@ -28,7 +28,7 @@ export default function Reglages({ etat, rien, efface, ecrire, surEffacement }: 
   const partira = ceQuiPartira(etat);
 
   return (
-    <section className="fiche__reglages" aria-labelledby="reglages-titre">
+    <section aria-labelledby="reglages-titre">
       <h2 id="reglages-titre">Tes réglages</h2>
       <p className="discret">
         Tout reste dans ce navigateur. Changer d’appareil, ou effacer les données du site, efface la fiche.
@@ -139,6 +139,8 @@ export default function Reglages({ etat, rien, efface, ecrire, surEffacement }: 
                 type="button"
                 onClick={() => {
                   effacer();
+                  // Dans l'app, la coquille désarme sur cette annonce les rappels de l'épreuve.
+                  annoncerDateExamen(null);
                   setConfirme(false);
                   surEffacement();
                 }}
