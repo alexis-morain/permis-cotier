@@ -1342,6 +1342,18 @@ describe('le temps, au résultat de l’examen', () => {
   });
 });
 
+describe('l’examen gardé question par question', () => {
+  it('inscrit les questions dans l’ordre joué, avec ce qui était coché', () => {
+    render(<Quiz mode="examen" questions={[question('ecluses-0001')]} />);
+    fireEvent.click(screen.getByRole('button', { name: /Commencer l’examen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Deuxième proposition' }));
+    fireEvent.click(screen.getByRole('button', { name: /^(Passer|Valider et passer)$/ }));
+    const [examen] = JSON.parse(localStorage.getItem(CLE_STOCKAGE)!).examens;
+    expect(examen.detail.reponses).toEqual([['ecluses-0001', 'b']]);
+    expect(typeof examen.detail.graine).toBe('number');
+  });
+});
+
 describe('le geste suivant, au résultat de l’examen sur le site', () => {
   /** Trois questions : la première juste, les autres selon `reponses`. */
   function finir(reponses: (string | null)[]) {

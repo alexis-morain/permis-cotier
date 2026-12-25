@@ -8,12 +8,12 @@
  *
  * Le paramètre est lu au retour, donc il vient de l'extérieur : il ne devient
  * un lien que s'il est exactement l'une des adresses de jeu du site. Pas de
- * requête, pas de fragment, pas de domaine. Une adresse inconnue ne rend rien
+ * requête (sauf le rang d'un examen passé), pas de fragment, pas de domaine. Une adresse inconnue ne rend rien
  * plutôt qu'un bouton qui emmène ailleurs.
  */
 
 /** Les seules adresses vers lesquelles une leçon accepte de renvoyer. */
-const ADRESSES_DE_RETOUR = /^\/(?:revoir|parametres|profil\/erreurs|entrainement\/(?:notion\/)?[a-z0-9-]+)$/;
+const ADRESSES_DE_RETOUR = /^\/(?:revoir|parametres|profil\/erreurs|profil\/examen\?n=\d{1,2}|entrainement\/(?:notion\/)?[a-z0-9-]+)$/;
 
 export const PARAMETRE_RETOUR = 'retour';
 
@@ -32,6 +32,7 @@ export function cheminRetour(recherche: string): string | null {
 /** Ce que dit le bouton du retour : le nom de l'écran d'où l'on vient. */
 export function libelleRetour(chemin: string): string {
   if (chemin === '/profil/erreurs') return 'Revenir à mes erreurs';
+  if (chemin.startsWith('/profil/examen')) return 'Revenir à ton examen';
   if (chemin === '/parametres') return 'Revenir à tes réglages';
   if (chemin === '/revoir') return 'Revenir à ta série du jour';
   return 'Revenir à ta série';

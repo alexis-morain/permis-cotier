@@ -2,6 +2,7 @@ import type React from 'react';
 import { derniersExamens, resumeExamens } from '../../lib/profil';
 import { dateLisible } from '../../lib/jour';
 import { ERREURS_ADMISES, TAILLE_EXAMEN } from '../../lib/quiz';
+import { cheminExamen, lireDetail } from '../../lib/examen-passe';
 import type { Etat } from '../../lib/progression';
 
 const SEUIL = TAILLE_EXAMEN - ERREURS_ADMISES;
@@ -17,6 +18,9 @@ const nombre = (n: number) => String(n).replace('.', ',');
  * l'indice. Reçu ou recalé ne tient pas à la couleur : l'étiquette dit
  * « 37 sur 40 » sur vert ou rouge pâle, et chaque rangée a son texte
  * (« 37 sur 40, reçu, 12 octobre »).
+ *
+ * Un examen gardé question par question s'ouvre : la date devient un lien, que
+ * le CSS étend à toute la rangée. Les plus anciens restent une simple ligne.
  */
 export default function DerniersExamens({ etat }: { etat: Etat }) {
   // `derniersExamens` rend le plus ancien d'abord ; la liste se lit du récent à l'ancien.
@@ -34,16 +38,25 @@ export default function DerniersExamens({ etat }: { etat: Etat }) {
       ) : (
         <>
           <ol className="barres" aria-label="Les derniers examens blancs, le plus récent en haut">
-            {examens.map((x, i) => (
+            {examens.map((x, i) => {
+              const lu = `${x.bonnes} sur ${x.total}, ${x.reussi ? 'reçu' : 'recalé'}, ${dateLisible(x.date)}`;
+              return (
               <li
                 key={`${x.date}-${i}`}
                 className={`barres__barre${x.reussi ? '' : ' barres__barre--recale'}`}
                 style={{ '--part': x.bonnes / x.total } as React.CSSProperties}
               >
-                <span className="visuellement-cache">
-                  {`${x.bonnes} sur ${x.total}, ${x.reussi ? 'reçu' : 'recalé'}, ${dateLisible(x.date)}`}
-                </span>
-                <span className="barres__date" aria-hidden="true">{dateLisible(x.date)}</span>
+                {lireDetail(x) ? (
+                  <a className="barres__date" href={cheminExamen(etat.examens.indexOf(x) + 1)}>
+                    <span className="visuellement-cache">{`Revoir l’examen : ${lu}`}</span>
+                    <span aria-hidden="true">{dateLisible(x.date)}</span>
+                  </a>
+                ) : (
+                  <>
+                    <span className="visuellement-cache">{lu}</span>
+                    <span className="barres__date" aria-hidden="true">{dateLisible(x.date)}</span>
+                  </>
+                )}
                 <span className="barres__rail" aria-hidden="true"><i /></span>
                 <span
                   className={`etiquette ${x.reussi ? 'etiquette--juste' : 'etiquette--faux'}`}
@@ -52,7 +65,8 @@ export default function DerniersExamens({ etat }: { etat: Etat }) {
                   {x.bonnes} sur {x.total}
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ol>
           <p className="barres__seuil">Seuil {SEUIL}</p>
           <div className="examens-chiffres">
