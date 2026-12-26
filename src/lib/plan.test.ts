@@ -97,7 +97,7 @@ describe('le cours tient avant l’épreuve', () => {
     for (const l of LECONS.slice(3, 5)) e = terminerLecon(e, l.code, { bonnes: 1, total: 1 }, JOUR);
     expect(plan(e)!.leconsParJour).toBe(5);
     expect(plan(e)!.aujourdhui).toEqual([]);
-    expect(jourDit(e)).toBe('Aujourd’hui : c’est fait.');
+    expect(jourDit(e)).toBe('Aujourd’hui : c’est fait. Le reste est en plus.');
   });
 
   it('les questions dues viennent après les leçons', () => {
@@ -156,6 +156,27 @@ describe('les derniers jours', () => {
     const p = plan(candidat(1, 40))!;
     expect(p.phrase).toBeNull();
     expect(p.aujourdhui.map((a) => a.type)).toEqual(['examen']);
+  });
+
+  it('la veille, dernier examen recalé : les erreurs d’abord, puis un seul examen blanc', () => {
+    const recale = examen(enregistrerReponse(candidat(1, 40), BANQUE[0]!.id, false, JOUR), 0);
+    expect(plan(recale)!.phrase).toBe('Revois d’abord tes erreurs, puis fais un seul examen blanc, et dors.');
+    expect(types(recale)).toEqual(['erreurs', 'examen']);
+    expect(plan(recale)!.aujourdhui[0]).toMatchObject({ href: '/profil/erreurs', texte: 'Revoir mes erreurs' });
+    // Une question ratée au balisage : c'est son mémo qu'on relit.
+    expect(plan(recale)!.aRelire).toEqual({ nom: 'Balisage', href: '/cours/balisage/memo' });
+    // Les erreurs revues, il ne reste que l'examen.
+    const revues = examen(candidat(1, 40), 0);
+    expect(plan(revues)!.phrase).toBe('Tes erreurs sont revues. Un seul examen blanc ce soir, puis dors.');
+    expect(types(revues)).toEqual(['examen']);
+  });
+
+  it('la veille, dernier examen reçu : rien ne change, même avec des questions dues', () => {
+    const e = enregistrerReponse(candidat(1, 40), BANQUE[0]!.id, false, JOUR);
+    const recu = enregistrerExamen(examen(e, 1), { date: JOUR, bonnes: 37, total: 40, reussi: true });
+    expect(plan(recu)!.phrase).toBeNull();
+    expect(plan(recu)!.aRelire).toBeNull();
+    expect(types(recu)).toEqual(['examen']);
   });
 });
 

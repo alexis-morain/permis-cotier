@@ -12,7 +12,7 @@ import { nomDuTheme } from '../lib/themes-client';
 import { POUR_APP } from '../lib/cible';
 import { vibrer } from '../lib/natif';
 import { revenirOuAller } from '../lib/historique-onglet';
-import { defilerSec, remonterAuBloc } from '../lib/defilement';
+import { defilerSec, degagerLEnonce, remonterAuBloc } from '../lib/defilement';
 import { banqueGardee, chercherMiseAJour, plusRecente } from '../lib/banque-locale';
 import BoutonSignal from './BoutonSignal';
 import Depart from './quiz/Depart';
@@ -251,7 +251,10 @@ function Partie({
     if (!noeud || contexte.current.arretDemande) return;
     const jeu = noeud.closest('.jeu');
     if (POUR_APP) defilerSec(0);
-    else if (jeu) remonterAuBloc(jeu, 16);
+    else if (jeu) {
+      remonterAuBloc(jeu, 16);
+      degagerLEnonce(noeud, jeu, 16);
+    }
     noeud.focus({ preventScroll: true });
   }, []);
 

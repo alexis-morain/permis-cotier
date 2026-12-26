@@ -15,7 +15,7 @@ import Pourboire from './Pourboire';
 // est un achat intégré (`Pourboire.tsx`, StoreKit), caché tant que rien n'est
 // en vente. Les quatre liens de don externes sont aussi ceux du site
 // (`lib/soutien.ts`) : choix d'Alexis de décembre 2026, partout, dans l'app
-// comme sur le site. Ils s'ouvrent dehors, comme tout lien externe de l'app
+// comme sur le site. Ils s'ouvrent dans Safari intégré, comme tout lien externe de l'app
 // (`Coquille.astro`). Apple (3.1.1) peut s'y opposer en revue : voir
 // `docs/app-ios.md`, « Pourboires ».
 const gestes = [
@@ -43,7 +43,7 @@ const gestes = [
     </ul>
     <Pourboire client:only="react" />
     <h3 class="soutien__titre">Faire un don</h3>
-    <p class="discret">Sans contrepartie. Ça s’ouvre hors de l’app.</p>
+    <p class="discret">Sans contrepartie. La page de don s’ouvre par-dessus l’app.</p>
     <ul class="cellules">
       {LIENS_DE_SOUTIEN.map((l) => (
         <li>

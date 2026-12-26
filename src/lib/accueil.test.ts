@@ -1,3 +1,4 @@
+import { VEILLE_RECALE } from './regle-du-jour';
 import { describe, it, expect } from 'vitest';
 import {
   aRevoir,
@@ -8,7 +9,6 @@ import {
   echeanceDe,
   joursDeSuite,
   phraseDeLEcheance,
-  prochaineAction,
   dateDuJour,
   reprise,
   type LeconAccueil,
@@ -180,47 +180,13 @@ describe('phraseDeLEcheance, sous la date de l’accueil du site', () => {
   });
   it('nomme la veille, le jour même et la date passée', () => {
     expect(phraseDeLEcheance(echeanceDe('2026-10-13', jour), null)).toBe('Demain. Fais deux examens blancs ce soir.');
+    expect(phraseDeLEcheance(echeanceDe('2026-10-13', jour), VEILLE_RECALE)).toBe(
+      'Demain. Revois d’abord tes erreurs, puis fais un seul examen blanc, et dors.',
+    );
     expect(phraseDeLEcheance(echeanceDe('2026-10-12', jour), null)).toBe('Aujourd’hui. Bon vent.');
     expect(phraseDeLEcheance(echeanceDe('2026-10-01', jour), null)).toBe(
       'C’est passé. Efface la date au-dessus, ou pose la prochaine.',
     );
-  });
-});
-
-describe('la prochaine chose à faire', () => {
-  const ids = ['q1', 'q2'];
-  const du = enregistrerReponse(etatInitial(), 'q1', false, JOUR);
-  const avecDate = (e: typeof du, d: string) => ({ ...e, dateExamen: d });
-
-  it('rien de dû, pas de date : la leçon suivante', () => {
-    expect(prochaineAction(etatInitial(), ids, JOUR)).toBe('cours');
-  });
-
-  it('des questions dues : la série du jour', () => {
-    expect(prochaineAction(du, ids, JOUR)).toBe('serie');
-  });
-
-  it('jouées mais rien de dû : le cours', () => {
-    expect(prochaineAction(enregistrerReponse(etatInitial(), 'q1', true, JOUR), ids, JOUR)).toBe('cours');
-  });
-
-  it('épreuve à sept jours : l’examen blanc, même avec des questions dues', () => {
-    expect(prochaineAction(avecDate(du, '2026-10-02'), ids, JOUR)).toBe('examen');
-    expect(prochaineAction(avecDate(etatInitial(), '2026-10-02'), ids, JOUR)).toBe('examen');
-  });
-
-  it('épreuve à huit jours : pas encore', () => {
-    expect(prochaineAction(avecDate(du, '2026-10-03'), ids, JOUR)).toBe('serie');
-  });
-
-  it('épreuve aujourd’hui ou demain : l’examen blanc', () => {
-    expect(prochaineAction(avecDate(etatInitial(), JOUR), ids, JOUR)).toBe('examen');
-    expect(prochaineAction(avecDate(etatInitial(), '2026-09-26'), ids, JOUR)).toBe('examen');
-  });
-
-  it('épreuve passée : on n’y pense plus', () => {
-    expect(prochaineAction(avecDate(du, '2026-09-24'), ids, JOUR)).toBe('serie');
-    expect(prochaineAction(avecDate(etatInitial(), '2026-09-24'), ids, JOUR)).toBe('cours');
   });
 });
 

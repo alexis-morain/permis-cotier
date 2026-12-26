@@ -212,7 +212,7 @@ describe('le défilement d’une question à l’autre', () => {
   function poser(y: number, haut: number) {
     Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      return { top: this.classList.contains('jeu') ? haut - y : 0 } as DOMRect;
+      return { top: this.classList.contains('jeu') ? haut - y : 0, bottom: 0 } as DOMRect;
     });
   }
 

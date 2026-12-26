@@ -120,12 +120,12 @@ export function echeanceDe(date: string | null, jour: string): Echeance {
 
 /**
  * La phrase sous la date, sur l'accueil du site, ou `null` sans date.
- * `conseil` : celui du plan (`plan.ts`), qui se tait la veille.
+ * `conseil` : celui du plan (`plan.ts`), qui se tait la veille sauf après un examen recalé.
  */
 export function phraseDeLEcheance(e: Echeance, conseil: string | null): string | null {
   if (e.etat === 'sansDate') return null;
   if (e.etat === 'avenir' && e.jours > 1) return [`Dans ${e.jours} jours.`, conseil].filter(Boolean).join(' ');
-  if (e.etat === 'avenir') return 'Demain. Fais deux examens blancs ce soir.';
+  if (e.etat === 'avenir') return `Demain. ${conseil ?? 'Fais deux examens blancs ce soir.'}`;
   if (e.etat === 'aujourdhui') return 'Aujourd’hui. Bon vent.';
   return 'C’est passé. Efface la date au-dessus, ou pose la prochaine.';
 }
@@ -145,23 +145,6 @@ export function nombreDErreurs(etat: Etat, ids: readonly string[], jour: string)
     const e = etat.questions[id];
     return e !== undefined && (estDue(e, jour) || e.ratees > 0);
   }).length;
-}
-
-/** Les jours avant l'épreuve à partir desquels l'examen blanc passe devant le reste. */
-export const JOURS_AVANT_EXAMEN_BLANC = 7;
-
-export type ProchaineAction = 'examen' | 'serie' | 'cours';
-
-/**
- * Ce que la grande carte de l'accueil met en avant. Épreuve posée à sept jours
- * ou moins, et pas passée : l'examen blanc, même avec des questions dues, parce
- * qu'à ce stade se mesurer compte plus que réviser. Sinon des questions dues
- * (le compte borné de `aRevoir`) : la série du jour. Sinon le cours.
- */
-export function prochaineAction(etat: Etat, ids: readonly string[], jour: string): ProchaineAction {
-  const e = echeance(etat, jour);
-  if (e.etat === 'aujourdhui' || (e.etat === 'avenir' && e.jours <= JOURS_AVANT_EXAMEN_BLANC)) return 'examen';
-  return aRevoir(etat, ids, jour).etat === 'du' ? 'serie' : 'cours';
 }
 
 /** « vendredi 23 octobre », pour le haut de l'accueil. */

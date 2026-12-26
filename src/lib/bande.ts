@@ -17,8 +17,9 @@
  * 0. un examen blanc laissé en route, tant que `/examen` sait le reprendre :
  *    le finir passe avant tout, et l'accueil ne propose pas d'en ouvrir un
  *    autre par-dessus ;
- * 1. l'épreuve dans trois jours ou moins : rien d'autre ne compte, l'examen
- *    blanc passe devant (c'est ce que dit déjà le compte à rebours) ;
+ * 1. l'épreuve a une date : le jour J, le mois qui suit, ou les gestes du plan
+ *    (`regle-du-jour.ts`), les mêmes que sur la fiche. Sans autre trace que la
+ *    date, seulement à trois jours ou moins ;
  * 2. le dernier examen blanc, reçu ou recalé, sauf si une leçon a été finie
  *    après lui et que le cours n'est pas fini : alors c'est le cours qui
  *    continue, et l'examen est redit dans la phrase ;
@@ -30,6 +31,7 @@
 import type { Etat, ExamenPasse } from './progression';
 import { TAILLE_SERIE_PAR_DEFAUT, estDue } from './quiz';
 import { joursAvant } from './jour';
+import { horsPlan, momentDeLEpreuve, regleDuJour, type ActionDuJour } from './regle-du-jour';
 
 /** Une leçon dans l'ordre du parcours, telle que la page la passe. */
 export interface LeconBande {
@@ -49,7 +51,18 @@ export interface ExamenBande {
 export type Bande =
   | { cas: 'nouveau' }
   | { cas: 'enCours'; question: number; total: number }
-  | { cas: 'echeance'; jours: number; examen: (ExamenBande & { reussi: boolean }) | null; aRevoir: number }
+  | { cas: 'jourJ' | 'apres' }
+  | {
+      cas: 'echeance';
+      jours: number;
+      examen: (ExamenBande & { reussi: boolean }) | null;
+      /** Les gestes du plan ; vide, la part du jour est faite. */
+      aujourdhui: readonly ActionDuJour[];
+      /** Le bouton quand la part du jour est faite. */
+      enPlus: ActionDuJour;
+      /** Le conseil de la veille d'un recalé. */
+      veille: string | null;
+    }
   | { cas: 'recale' | 'recu'; examen: ExamenBande; aRevoir: number; prochaine: LeconBande | null; coursEntame: boolean }
   | { cas: 'cours'; faites: number; total: number; prochaine: LeconBande; examen: (ExamenBande & { reussi: boolean }) | null; aRevoir: number }
   | { cas: 'coursFini'; total: number; aRevoir: number }
@@ -62,8 +75,11 @@ export type Bande =
  */
 export const EXAMEN_REPRIS_MS = 24 * 60 * 60 * 1000;
 
-/** L'épreuve passe devant tout à ce nombre de jours ou moins. */
-export const JOURS_D_ECHEANCE = 3;
+/** Sans autre trace que la date, l'épreuve prend la bande à ce nombre de jours ou moins. */
+const JOURS_D_ECHEANCE = 3;
+
+/** La fiche nomme le thème le plus faible ; ce script n'a pas de quoi le trouver. */
+const THEME: ActionDuJour = { type: 'theme', href: '/entrainement', texte: 'S’entraîner par thème', dit: 'un thème à l’entraînement' };
 
 function examenBande(e: ExamenPasse, jour: string): ExamenBande & { reussi: boolean } {
   const avant = joursAvant(e.date, jour);
@@ -109,6 +125,8 @@ export function choisirBande(
   lecons: readonly LeconBande[],
   ids: readonly string[],
   jour: string,
+  /** Le poids de chaque thème à l'examen blanc, pour l'ordre des leçons quand le cours ne tient pas. */
+  poids: Readonly<Record<string, number>>,
   maintenant: number = Date.now(),
 ): Bande {
   const laisse = examenLaisse(etat, ids, maintenant);
@@ -128,9 +146,19 @@ export function choisirBande(
   const passe = etat.examens.find((x) => x.total > 0) ?? null;
   const examen = passe ? examenBande(passe, jour) : null;
 
-  const jours = etat.dateExamen ? joursAvant(etat.dateExamen, jour) : null;
-  if (jours !== null && jours >= 0 && jours <= JOURS_D_ECHEANCE) {
-    return { cas: 'echeance', jours, examen, aRevoir };
+  const moment = momentDeLEpreuve(etat.dateExamen, jour);
+  if (moment) return { cas: moment };
+  const regle = regleDuJour(etat, lecons, dues > 0, jour, (t) => poids[t] ?? 0);
+  if (regle && (regle.jours <= JOURS_D_ECHEANCE || passe || suivies.length > 0 || publiees.length > 0)) {
+    const { jours, veille, libre } = regle;
+    return {
+      cas: 'echeance',
+      jours,
+      examen,
+      aujourdhui: libre ? [THEME] : regle.aujourdhui,
+      enPlus: horsPlan(etat, lecons, dues > 0),
+      veille,
+    };
   }
 
   if (passe && examen) {

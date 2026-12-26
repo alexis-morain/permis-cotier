@@ -357,7 +357,8 @@ html[data-app] .lapp h2 { margin: 0 0 0.5rem; }
 html[data-app] .cellules {
   list-style: none;
   margin: 0;
-  padding: 0 1rem;
+  /* Bornée en pixels : en très grand texte, la marge mangeait la place des mots. */
+  padding: 0 min(1rem, 24px);
   border: 1px solid var(--filet);
   border-radius: var(--rayon);
   background: var(--fond-carte);
@@ -458,7 +459,7 @@ html[data-app] .reglagesApp__titre {
   color: var(--texte-doux);
 }
 /* Une ligne qui ne tient pas passe à la ligne : le libellé au-dessus, le champ dessous. */
-html[data-app] .reglagesApp label.cellules__ligne { flex-wrap: wrap; row-gap: 0; }
+html[data-app] .reglagesApp :is(label, li).cellules__ligne { flex-wrap: wrap; row-gap: 0; }
 html[data-app] .reglagesApp__champ {
   flex: 1 1 8em;
   min-width: 0;
@@ -550,7 +551,8 @@ html[data-app] .alerte__bouton:active { background: var(--fond-2); }
 /* « Tous les thèmes » en bas de la liste : une cellule, comme dans Réglages. */
 html[data-app] .fiche__tous { margin: 0.75rem 0 0; }
 html[data-app] .fiche__tous .cellules__ligne { padding-inline: 0; }
-html[data-app] .reglagesApp__champ[type="date"] { flex: 1 1 10.5em; }
+/* Une date ne se coupe pas : passé une taille, elle s'arrête à la largeur de l'écran. */
+html[data-app] .reglagesApp__champ[type="date"] { flex: 1 1 10.5em; font-size: max(16px, min(1em, 8.5vw)); }
 /* Vide, le champ est plus court que daté : il tient à côté de son libellé. */
 html[data-app] .reglagesApp__champ[type="date"][data-vide] { flex-basis: 8.5em; }
 /* Un champ de date vide ne montre rien sous WebKit : l'invite dit qu'on peut le toucher. */

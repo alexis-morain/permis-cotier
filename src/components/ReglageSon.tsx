@@ -58,11 +58,14 @@ export default function ReglageSon() {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 1rem;
+          /* En très grand texte, l'interrupteur passe sous son libellé au lieu de sortir de l'écran. */
+          flex-wrap: wrap;
+          gap: 0 1rem;
           min-height: 2.75rem;
           font-weight: 600;
           cursor: pointer;
         }
+        .interrupteur__libelle { flex: 1 1 5em; min-width: 0; overflow-wrap: anywhere; }
         .interrupteur__case {
           position: absolute;
           opacity: 0;

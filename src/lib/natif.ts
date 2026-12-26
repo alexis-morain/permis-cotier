@@ -106,7 +106,7 @@ export async function partager(titre: string, texte: string, url?: string, ancre
  */
 const RAPPELS = [
   { jours: 7, id: 1707, titre: 'Ton examen est dans une semaine', corps: 'Un examen blanc de quarante questions prend un petit quart d’heure.' },
-  { jours: 3, id: 1703, titre: 'Plus que trois jours', corps: 'C’est le moment de revoir tes erreurs, pas d’en découvrir.' },
+  { jours: 3, id: 1703, titre: 'Plus que trois jours', corps: 'Un examen blanc par jour d’ici là, et tes erreurs entre deux.' },
   { jours: 1, id: 1701, titre: 'C’est demain', corps: 'Un dernier examen blanc ce soir, et au lit.' },
   { jours: 0, id: 1700, titre: 'C’est aujourd’hui', corps: 'Bonne épreuve. Tu as révisé pour ça.' },
 ];

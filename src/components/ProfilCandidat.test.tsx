@@ -47,7 +47,9 @@ describe('la fiche', () => {
     expect(screen.getByText(/Elle se remplit en jouant/)).toBeTruthy();
     // Une page de zéros ne dit rien : ni indice, ni thèmes, ni examens.
     expect(document.querySelectorAll('.bouton--principal')).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Faire un examen blanc' }).className).toContain('bouton--principal');
+    const geste = screen.getByRole('link', { name: 'Commencer le cours' });
+    expect(geste.className).toContain('bouton--principal');
+    expect(geste.getAttribute('href')).toBe(lecons[0]!.chemin);
     expect(document.querySelector('.fiche__indice')).toBeNull();
     expect(document.querySelector('.fiche__jour')).toBeNull();
     expect(document.querySelector('.maitrise')).toBeNull();
@@ -510,18 +512,45 @@ describe('la remesure du 4 octobre', () => {
       render(<ProfilCandidat banque={banque} lecons={lecons} />);
     };
 
-    it('se tait sans date, le jour J et une fois la date passée', () => {
+    it('se tait sans date, et passé un mois', () => {
       render(<ProfilCandidat banque={banque} lecons={lecons} />);
       expect(bloc()).toBeNull();
       cleanup();
       const e = enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui());
-      fiche(e, 0);
-      expect(bloc()).toBeNull();
-      expect(document.querySelector('.jour__examen')!.textContent).toBe('Examen aujourd’hui. Bon vent.');
-      cleanup();
-      fiche(e, -2);
+      fiche(e, -40);
       expect(bloc()).toBeNull();
       expect(document.querySelector('.jour__examen')!.textContent).toContain('La date d’examen est passée.');
+    });
+
+    it('le jour J, même sur une fiche vide : quoi vérifier, et les fiches', () => {
+      fiche(etatInitial(), 0);
+      expect(screen.getByRole('heading', { name: 'C’est aujourd’hui' })).toBeTruthy();
+      expect(bloc()!.querySelectorAll('li')).toHaveLength(4);
+      expect(document.querySelectorAll('.bouton--principal')).toHaveLength(1);
+      expect(principal().getAttribute('href')).toBe('/fiches-revision');
+      expect(document.querySelector('a.bouton[href="/examen"]')).toBeNull();
+    });
+
+    it('après la date : « Alors, reçu ? », deux réponses qui ne se mesurent pas', () => {
+      fiche(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()), -2);
+      expect(screen.getByRole('heading', { name: 'Alors, reçu ?' })).toBeTruthy();
+      expect([...bloc()!.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([
+        '/guide/examen-du-permis-cotier',
+        '#reglage-date',
+      ]);
+      expect(document.getElementById('reglage-date')).toBeTruthy();
+      expect(bloc()!.querySelector('[data-mesure]')).toBeNull();
+      expect(document.querySelector('.jour__examen')).toBeNull();
+    });
+
+    it('la veille d’un recalé : les erreurs d’abord, le mémo et les fiches', () => {
+      const e = enregistrerReponse(etatInitial(), 'vhf-0', false, aujourdhui());
+      fiche(enregistrerExamen(e, { date: aujourdhui(), bonnes: 30, total: 40, reussi: false }), 1);
+      const lignes = [...bloc()!.querySelectorAll('p')].map((x) => x.textContent);
+      expect(lignes[0]).toBe('Examen demain. Revois d’abord tes erreurs, puis fais un seul examen blanc, et dors.');
+      expect(lignes[1]).toMatch(/^À relire aussi\u00a0: le mémo «.*» et les fiches de révision\.$/);
+      expect(bloc()!.querySelector('a')!.getAttribute('href')).toBe('/cours/vhf/memo');
+      expect(principal().getAttribute('href')).toBe('/profil/erreurs');
     });
 
     it('dit le plan même sur une fiche vide : trois lignes, et le bouton du jour juste après', () => {

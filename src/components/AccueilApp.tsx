@@ -6,7 +6,9 @@ import { phraseDuJour, planDeRevision } from '../lib/plan';
 import type { QuestionConnue } from '../lib/profil';
 import { surProgressionChangee } from '../lib/vivant';
 import { examenLaisse } from '../lib/bande';
-import { aRevoir, dateDuJour, depuisLe, dernierExamen, echeance, joursDeSuite, prochaineAction, reprise, type LeconAccueil } from '../lib/accueil';
+import { horsPlan, momentDeLEpreuve } from '../lib/regle-du-jour';
+import { aRevoir, dateDuJour, depuisLe, dernierExamen, echeance, joursDeSuite, reprise, type LeconAccueil } from '../lib/accueil';
+import JourEpreuve, { ARelire } from './profil/JourEpreuve';
 // Lue en texte et posée par le composant, pas importée comme feuille : Astro
 // attache la feuille d'un îlot `client:only` à toute page qui l'importe, et
 // l'accueil du site l'importe aussi, sans jamais le rendre. Le site ne doit
@@ -23,9 +25,10 @@ interface Props {
 /**
  * L'accueil de l'app : ce qu'on fait maintenant, puis ce qui attend. En haut,
  * un panneau pour la prochaine chose à faire (celle du plan quand l'épreuve a
- * une date, sinon `prochaineAction`), avec le seul bouton jaune de l'écran ;
- * dessous, « Ensuite », une liste de rangées pour le reste. La chose mise en avant ne reparaît pas dans la liste. Chaque libellé
- * dit un verbe et ce qu'il ouvre, avec les mots de la fiche pour les mêmes
+ * une date, sinon `horsPlan`), avec le seul bouton jaune de l'écran ;
+ * dessous, « Ensuite », une liste de rangées pour le reste. La chose mise en
+ * avant ne reparaît pas dans la liste. Le jour J et le mois qui suit, le panneau
+ * parle de l'épreuve. Chaque libellé dit un verbe et ce qu'il ouvre, avec les mots de la fiche pour les mêmes
  * destinations (audit du 14 octobre). Rendu côté client seulement
  * (`client:only`), la progression se lit donc au premier rendu, sans état
  * intermédiaire.
@@ -48,9 +51,13 @@ export default function AccueilApp({ lecons, banque }: Props) {
   // Un examen blanc laissé en route passe devant tout : le finir, pas en
   // ouvrir un autre par-dessus.
   const laisse = examenLaisse(etat, ids);
-  const duPlan = laisse ? undefined : plan?.aujourdhui[0];
-  const tete = laisse ? 'examen' : (duPlan?.type ?? prochaineAction(etat, ids, jour));
-  const ligneDuPlan = !laisse && plan?.phrase ? <p className="accueilApp__ligne">{phraseDuJour(plan)}</p> : null;
+  const moment = laisse ? null : momentDeLEpreuve(etat.dateExamen, jour);
+  const geste = plan?.aujourdhui[0] ?? horsPlan(etat, lecons, revoir.etat === 'du');
+  const tete = laisse ? 'examen' : (moment ?? geste.type);
+  const ligneDuPlan = !laisse && plan?.phrase ? (
+    <p className="accueilApp__ligne">{plan.jours === 1 ? plan.phrase : phraseDuJour(plan)}</p>
+  ) : null;
+  const aRelire = !laisse && plan?.aRelire ? <ARelire aRelire={plan.aRelire} classe="accueilApp__relire" /> : null;
 
   const verbeCours = cours.etat === 'vide' ? 'Commencer le cours' : 'Continuer le cours';
   const phraseExamen = examen
@@ -61,13 +68,7 @@ export default function AccueilApp({ lecons, banque }: Props) {
   const panneau = {
     cours: (
       <section key="cours" className="accueilApp__tete" aria-labelledby="accueil-tete">
-        {cours.etat === 'termine' ? (
-          <>
-            <h2 id="accueil-tete" className="accueilApp__titre">Cours terminé</h2>
-            <Rail part={part} faites={cours.faites} total={cours.total} />
-            <a className="accueilApp__lien" href="/cours">Revoir le plan du cours</a>
-          </>
-        ) : (
+        {cours.etat !== 'termine' && (
           <>
             <Chapitre lecon={cours.prochaine} rang={cours.rang} dansChapitre={cours.dansChapitre} />
             <h2 id="accueil-tete" className="accueilApp__titre">{cours.prochaine.nom}</h2>
@@ -96,15 +97,26 @@ export default function AccueilApp({ lecons, banque }: Props) {
         <p className="accueilApp__ligne">{laisse ? `Laissé à la question ${laisse.question} sur ${laisse.total}.` : phraseExamen}</p>
         {ligneDuPlan}
         <a className="bouton bouton--principal accueilApp__bouton" href="/examen">{laisse ? 'Reprendre l’examen' : 'Faire un examen blanc'}</a>
+        {aRelire}
       </section>
     ),
-    theme: duPlan && (
+    erreurs: (
+      <section key="erreurs" className="accueilApp__tete" aria-labelledby="accueil-tete">
+        <h2 id="accueil-tete" className="accueilApp__titre">Ton examen est demain</h2>
+        {ligneDuPlan}
+        <a className="bouton bouton--principal accueilApp__bouton" href={geste.href}>{geste.texte}</a>
+        {aRelire}
+      </section>
+    ),
+    theme: (
       <section key="theme" className="accueilApp__tete" aria-labelledby="accueil-tete">
         <h2 id="accueil-tete" className="accueilApp__titre">Ton thème le plus faible</h2>
         {ligneDuPlan}
-        <a className="bouton bouton--principal accueilApp__bouton" href={duPlan.href}>{duPlan.texte}</a>
+        <a className="bouton bouton--principal accueilApp__bouton" href={geste.href}>{geste.texte}</a>
       </section>
     ),
+    jourJ: <JourEpreuve key="jourJ" moment="jourJ" accueil />,
+    apres: <JourEpreuve key="apres" moment="apres" accueil />,
   }[tete];
 
   // Les rangées d'« Ensuite » : dans l'ordre d'avant, sans celle du panneau.
