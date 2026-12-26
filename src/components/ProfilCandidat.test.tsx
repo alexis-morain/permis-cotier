@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import ProfilCandidat from './ProfilCandidat';
+import { leconsDuParcours } from '../lib/parcours';
 import { jourPlus } from '../lib/jour';
 import {
   aujourdhui,
@@ -13,6 +14,9 @@ import {
   sauvegarder,
   charger,
 } from '../lib/progression';
+
+// Le vrai cours, tel que la page le donne.
+const lecons = leconsDuParcours().map((l) => ({ code: l.notion.code, nom: l.notion.nom, chemin: l.chemin }));
 
 // La banque telle que la page la donne : l'identifiant, le thème, et la
 // notion — sans elle, la maîtrise par notion n'a rien à compter.
@@ -38,7 +42,7 @@ afterEach(() => cleanup());
 
 describe('la fiche', () => {
   it('dit qu’elle est vide, propose un seul geste, et invite à répondre en lien de texte', () => {
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Rien encore sur ta fiche.');
     expect(screen.getByText(/Elle se remplit en jouant/)).toBeTruthy();
     // Une page de zéros ne dit rien : ni indice, ni thèmes, ni examens.
@@ -62,13 +66,13 @@ describe('la fiche', () => {
 
   it('appelle le candidat par son prénom, même vide', () => {
     sauvegarder(enregistrerProfil(etatInitial(), { ...profilVide(), prenom: 'Léa' }));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Léa, rien encore sur ta fiche.');
   });
 
   it('met le geste du jour juste sous le titre, seul, avant les examens et l’indice', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', false, '2026-09-20'));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const tete = document.querySelector('.fiche__tete')!;
     const actions = tete.nextElementSibling!;
     expect(actions.className).toContain('jeu__actions');
@@ -88,7 +92,7 @@ describe('la fiche', () => {
     e = enregistrerReponse(e, 'vhf-1', true, aujourdhui());
     e = enregistrerExamen(e, { date: '2026-09-04', bonnes: 36, total: 40, reussi: true });
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Léa, voilà où tu en es.');
     // Le dernier examen est reçu : la raison reste dans les réglages, pas en tête.
@@ -112,7 +116,7 @@ describe('la fiche', () => {
     let e = enregistrerReponse(etatInitial(), 'vhf-0', true, jourPlus(hier, -1));
     e = enregistrerReponse(e, 'vhf-1', true, hier);
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelector('.jour__serie .jour__chiffre')?.textContent).toBe('2 jours de suite');
     const serie = document.querySelector('.jour__serie')!.textContent!;
     expect(serie).not.toMatch(/tient|démarre|avant ce soir|perdre|manque/);
@@ -120,7 +124,7 @@ describe('la fiche', () => {
 
   it('mène à la relecture des erreurs, sans les rejouer', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', false, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.getByRole('link', { name: /Relire ce que j’ai raté/ }).getAttribute('href')).toBe(
       '/profil/erreurs',
     );
@@ -129,7 +133,7 @@ describe('la fiche', () => {
   it('ne mène pas à la relecture quand rien n’a été raté', () => {
     // La page des erreurs serait vide : le lien n'y mène pas.
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.queryByRole('link', { name: /Relire ce que j’ai raté/ })).toBeNull();
   });
 
@@ -138,7 +142,7 @@ describe('la fiche', () => {
     e = enregistrerReponse(e, 'vhf-0', false, aujourdhui());
     e = enregistrerExamen(e, { date: '2026-09-04', bonnes: 30, total: 40, reussi: false });
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const r = document.querySelector('.rappel')!;
     expect(r.textContent).toBe('Tu passes ce permis pour louer un bateau cet été, sans demander à personne.');
     expect(r.querySelector('q')!.textContent).toBe('louer un bateau cet été, sans demander à personne');
@@ -152,7 +156,7 @@ describe('la fiche', () => {
     let e = enregistrerProfil(etatInitial(), { ...profilVide(), phrase: 'Emmener mon père pêcher.', rempliLe: '2026-09-01' });
     e = enregistrerExamen(e, { date: '2026-09-04', bonnes: 30, total: 40, reussi: false });
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelector('.rappel')!.textContent).toBe('Tu passes ce permis pour Emmener mon père pêcher.');
   });
 
@@ -160,7 +164,7 @@ describe('la fiche', () => {
     // Une réponse, sinon la fiche est vide et le bloc « Aujourd’hui », qui
     // compte les jours avant l'examen, n'est pas affiché.
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     fireEvent.click(screen.getByRole('button', { name: /^40/ }));
     expect(charger().profil.rythme).toBe(40);
     fireEvent.change(screen.getByLabelText('Date de l’examen'), { target: { value: '2027-02-01' } });
@@ -171,14 +175,14 @@ describe('la fiche', () => {
   it('ne propose rien à effacer tant que rien n’est enregistré', () => {
     // Un bouton désactivé à demi-opacité se devine plus qu'il ne se lit :
     // quand il n'y a rien à effacer, la fiche le dit en toutes lettres.
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.queryByRole('button', { name: /Effacer ma progression/ })).toBeNull();
     expect(screen.getByText('Rien à effacer pour l’instant.')).toBeTruthy();
   });
 
   it('efface tout après confirmation, fiche comprise', () => {
     sauvegarder(enregistrerProfil(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()), { ...profilVide(), prenom: 'Léa', rempliLe: '2026-09-01' }));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     fireEvent.click(screen.getByRole('button', { name: /Effacer ma progression/ }));
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 500 });
     fireEvent.click(screen.getByRole('button', { name: 'Oui, tout effacer' }));
@@ -197,7 +201,7 @@ describe('la fiche', () => {
     e = enregistrerExamen(e, { date: '2026-09-04', bonnes: 30, total: 40, reussi: false });
     e = enregistrerProfil(e, { ...profilVide(), motivations: ['peche'], rempliLe: '2026-09-01' });
     sauvegarder({ ...e, dateExamen: '2027-02-01' });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     fireEvent.click(screen.getByRole('button', { name: /Effacer ma progression/ }));
 
     const zone = document.querySelector('.reglage--danger')!;
@@ -215,7 +219,7 @@ describe('la fiche', () => {
 
   it('omet ce qui vaut zéro dans ce qui part', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     fireEvent.click(screen.getByRole('button', { name: /Effacer ma progression/ }));
     expect(document.querySelector('.reglage--danger')!.textContent).toContain('1 question.');
     expect(document.querySelector('.reglage--danger')!.textContent).not.toContain('examen');
@@ -227,7 +231,7 @@ describe('les lignes de thème', () => {
     let e = enregistrerReponse(etatInitial(), 'vhf-0', false, aujourdhui());
     e = enregistrerReponse(e, 'feux-0', true, aujourdhui());
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const vhf = screen.getByRole('link', { name: /VHF/ });
     expect(vhf.querySelector('.maitrise__lu')!.textContent).toBe('0 retenue, 1 ratée sur 1 vue, 10 en banque');
     expect(vhf.querySelector('.maitrise__pourcent')!.textContent).toBe('0\u00a0%');
@@ -240,7 +244,7 @@ describe('les lignes de thème', () => {
     for (const id of ['vhf-0', 'vhf-1']) e = enregistrerReponse(enregistrerReponse(e, id, true, '2026-09-01'), id, true, '2026-09-02');
     e = enregistrerReponse(e, 'vhf-2', false, '2026-09-02');
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const vhf = screen.getByRole('link', { name: /VHF/ });
     expect(vhf.querySelector('.maitrise__lu')!.textContent).toBe('2 retenues, 1 ratée sur 3 vues, 10 en banque');
     expect(vhf.querySelector('.maitrise__pourcent')!.textContent).toBe('20\u00a0%');
@@ -248,7 +252,7 @@ describe('les lignes de thème', () => {
 
   it('dit l’ordre en une phrase, et le rappel espacé sous « Comment c’est compté »', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', false, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const themes = document.querySelector('.fiche__themes > .discret')!;
     expect(themes.textContent).toBe('Part des questions retenues, les plus fragiles d’abord.');
     expect(document.querySelector('.fiche__details')!.textContent).toMatch(/un jour plus tard,\s+puis trois, puis sept, puis vingt et un/);
@@ -263,7 +267,7 @@ describe('les paliers de chaque thème', () => {
 
   it('montre les paliers gagnés avec leur fait daté, puis le prochain comme un fait', () => {
     sauvegarder({ ...retenir(etatInitial(), 'vhf-0'), badges: { vhf: { parcouru: '2026-10-12' } } });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const vhf = ligne(/VHF/);
     // Une ligne courte : les noms des paliers gagnés, le fait daté replié dessous.
     expect(vhf.querySelector('.paliers summary')!.textContent).toBe('Parcouru');
@@ -274,7 +278,7 @@ describe('les paliers de chaque thème', () => {
 
   it('garde un palier gagné même quand le compte du jour est retombé', () => {
     sauvegarder({ ...enregistrerReponse(etatInitial(), 'feux-0', false, aujourdhui()), badges: { 'feux-marques': { retenu: '2026-10-01' } } });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(ligne(/Feux/).querySelector('.paliers li')!.textContent).toBe(
       'Retenu Au moins quatre questions sur cinq retenues, le 1er octobre.',
     );
@@ -282,7 +286,7 @@ describe('les paliers de chaque thème', () => {
 
   it('ne dit rien d’un thème jamais ouvert, et le range en bas', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(ligne(/Feux/).querySelector('.paliers')).toBeNull();
     const neufs = document.querySelector('.maitrise--neufs')!;
     expect(neufs.previousElementSibling!.textContent).toBe('Pas encore ouverts');
@@ -292,7 +296,7 @@ describe('les paliers de chaque thème', () => {
 
   it('ne compte jamais les badges ni ne fait de compte à rebours', () => {
     sauvegarder({ ...retenir(etatInitial(), 'vhf-0'), badges: { vhf: { parcouru: '2026-10-12', retenu: '2026-10-13' } } });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const texte = document.body.textContent!;
     expect(texte).not.toMatch(/\d+ (badges?|paliers?)\b/i);
     expect(texte).not.toMatch(/badge/i);
@@ -303,7 +307,7 @@ describe('les paliers de chaque thème', () => {
 describe('ce que lit un lecteur d’écran', () => {
   it('dit les maxima de chaque part de l’indice', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelector('.indice__jauge')!.getAttribute('aria-label')).toBe(
       '1 point sur 20 pour ce qui est vu, 0 sur 35 pour ce qui est retenu, 0 sur 45 pour les examens blancs',
     );
@@ -311,7 +315,7 @@ describe('ce que lit un lecteur d’écran', () => {
 
   it('écrit chaque jour en texte caché, pas en aria-label sur un li sans rôle', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const cases = [...document.querySelectorAll('ol.jours > li')];
     expect(cases).toHaveLength(14);
     for (const c of cases) expect(c.hasAttribute('aria-label')).toBe(false);
@@ -324,7 +328,7 @@ describe('ce que lit un lecteur d’écran', () => {
 describe('les réglages', () => {
   it('dit ce qui efface vraiment la fiche, et nomme le lien de la date avec une majuscule', () => {
     sauvegarder({ ...enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()), dateExamen: '2027-02-01' });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.getByText('Tout reste dans ce navigateur. Changer d’appareil, ou effacer les données du site, efface la fiche.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Effacer la date' }));
     expect(charger().dateExamen).toBeNull();
@@ -336,7 +340,7 @@ describe('la jauge de l’indice', () => {
     let e = enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui());
     e = enregistrerReponse(e, 'vhf-1', true, aujourdhui());
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
 
     const parts = [...document.querySelectorAll('.indice__part')] as HTMLElement[];
     expect(parts.length).toBe(3);
@@ -356,7 +360,7 @@ describe('les notions faibles', () => {
     e = enregistrerReponse(e, 'feux-5', true, '2026-09-01');
     e = enregistrerReponse(e, 'feux-5', true, '2026-09-08');
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
 
     const faibles = [...document.querySelectorAll('.faible')];
     expect(faibles.length).toBe(3);
@@ -375,7 +379,7 @@ describe('les notions faibles', () => {
     let e = enregistrerReponse(etatInitial(), 'vhf-0', false, aujourdhui());
     e = enregistrerReponse(e, 'vhf-1', false, aujourdhui());
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const premiere = document.querySelector('.faible')!;
     expect(premiere.querySelector('.faible__note')!.textContent).toBe('2 ratées sur 2 vues, 5 en banque');
     expect(premiere.querySelector('.maitrise__faible')!.textContent).toBe('2');
@@ -386,7 +390,7 @@ describe('les notions faibles', () => {
 
   it('ne montre rien tant que la banque n’a pas de notion', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', false, aujourdhui()));
-    render(<ProfilCandidat banque={banque.map(({ id, theme }) => ({ id, theme }))} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque.map(({ id, theme }) => ({ id, theme }))} lecons={lecons} />);
     expect(document.querySelector('.faible')).toBeNull();
   });
 });
@@ -400,7 +404,7 @@ describe('le changement de comptage', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-01T10:00:00Z'));
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, '2026-09-05'));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.getByText(/on compte autrement/)).toBeTruthy();
   });
 
@@ -408,13 +412,13 @@ describe('le changement de comptage', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-10-09T22:30:00Z'));
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, '2026-09-05'));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.queryByText(/on compte autrement/)).toBeNull();
   });
 
   it('ne dit rien à qui commence aujourd’hui', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.queryByText(/on compte autrement/)).toBeNull();
   });
 });
@@ -430,23 +434,23 @@ describe('la remesure du 4 octobre', () => {
 
   it('dit le score du recalé sous le titre, avec la barre, raison ou pas', () => {
     sauvegarder(recaleHier());
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelector('.fiche__tete .fiche__dernier')!.textContent).toBe('Hier, 31 sur 40, recalé : il en fallait 35.');
     cleanup();
     sauvegarder({ ...recaleHier(), profil: profilVide() });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelector('.fiche__tete .fiche__dernier')).not.toBeNull();
   });
 
   it('ne dit rien de tel après un reçu', () => {
     sauvegarder(enregistrerExamen(etatInitial(), { date: aujourdhui(), bonnes: 37, total: 40, reussi: true }));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelector('.fiche__dernier')).toBeNull();
   });
 
   it('range les examens blancs avant les thèmes', () => {
     sauvegarder(enregistrerReponse(recaleHier(), 'vhf-0', false, '2026-09-20'));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const sections = [...document.querySelectorAll('section')].map((s) => s.classList[0]);
     expect(sections.indexOf('fiche__examens')).toBeGreaterThan(-1);
     expect(sections.indexOf('fiche__examens')).toBeLessThan(sections.indexOf('fiche__themes'));
@@ -454,7 +458,7 @@ describe('la remesure du 4 octobre', () => {
 
   it('avec un examen, nomme le palier d’après lui, et met l’indice en second', () => {
     sauvegarder(recaleHier());
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const bloc = document.querySelector('.indice')!;
     expect(bloc.className).toContain('indice--examens');
     expect(document.querySelector('.indice__palier')!.textContent).toBe('En route');
@@ -466,7 +470,7 @@ describe('la remesure du 4 octobre', () => {
 
   it('sans examen, garde l’indice en tête', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', false, '2026-09-20'));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const bloc = document.querySelector('.indice')!;
     expect(bloc.className).not.toContain('indice--examens');
     expect(bloc.firstElementChild!.className).toBe('indice__nombre');
@@ -474,7 +478,7 @@ describe('la remesure du 4 octobre', () => {
 
   it('écrit les parts de l’indice en points', () => {
     sauvegarder(recaleHier());
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const legende = [...document.querySelectorAll('.indice__legende li')].map((li) => li.textContent);
     expect(legende).toEqual(['Vu : 0 point sur 20', 'Retenu : 0 point sur 35', 'Examens : 35 points sur 45']);
   });
@@ -483,7 +487,7 @@ describe('la remesure du 4 octobre', () => {
     let e = banque.reduce((etat, q) => enregistrerReponse(etat, q.id, false, '2026-09-20'), etatInitial());
     e = { ...e, profil: { ...profilVide(), rythme: 10 } };
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelector('.jeu__actions a')!.textContent).toBe('Faire ma série du jour');
     expect(screen.getByText(/20 questions à revoir en tout/).textContent).toBe(
       '20 questions à revoir en tout : la série du jour en prend 10, les plus anciennes d’abord.',
@@ -493,29 +497,59 @@ describe('la remesure du 4 octobre', () => {
   it('montre ce qui est fait au-delà de l’objectif, plutôt qu’un plafond', () => {
     const e = banque.slice(0, 12).reduce((etat, q) => enregistrerReponse(etat, q.id, true, aujourdhui()), etatInitial());
     sauvegarder({ ...e, profil: { ...profilVide(), rythme: 10 } });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelector('.jour__objectif .jour__chiffre')!.textContent).toBe('12 questions');
     expect(document.querySelector('.jour__objectif .jour__note')!.textContent).toBe('Objectif du jour fait, et 2 de plus.');
   });
 
-  it('compare le rythme qu’exige la date à l’objectif, au lieu d’en poser un second', () => {
-    const dans = (n: number) => {
-      const d = new Date(`${aujourdhui()}T00:00:00Z`);
-      d.setUTCDate(d.getUTCDate() + n);
-      return d.toISOString().slice(0, 10);
+  describe('d’ici ton épreuve', () => {
+    const bloc = () => document.querySelector('.fiche__plan');
+    const principal = () => document.querySelector('.bouton--principal')!;
+    const fiche = (etat: ReturnType<typeof etatInitial>, dans: number) => {
+      sauvegarder({ ...etat, dateExamen: jourPlus(aujourdhui(), dans) });
+      render(<ProfilCandidat banque={banque} lecons={lecons} />);
     };
-    const e = enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui());
-    sauvegarder({ ...e, dateExamen: dans(2), profil: { ...profilVide(), rythme: 5 } });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
-    expect(document.querySelector('.jour__examen')!.textContent).toContain(
-      'Il te reste 19 questions jamais vues : environ 10 par jour pour toutes les voir, plus que ton objectif de 5. Il se règle plus bas.',
-    );
-    cleanup();
-    sauvegarder({ ...e, dateExamen: dans(10), profil: { ...profilVide(), rythme: 5 } });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
-    expect(document.querySelector('.jour__examen')!.textContent).toContain(
-      'Il te reste 19 questions jamais vues : ton objectif de 5 par jour suffit pour toutes les voir.',
-    );
+
+    it('se tait sans date, le jour J et une fois la date passée', () => {
+      render(<ProfilCandidat banque={banque} lecons={lecons} />);
+      expect(bloc()).toBeNull();
+      cleanup();
+      const e = enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui());
+      fiche(e, 0);
+      expect(bloc()).toBeNull();
+      expect(document.querySelector('.jour__examen')!.textContent).toBe('Examen aujourd’hui. Bon vent.');
+      cleanup();
+      fiche(e, -2);
+      expect(bloc()).toBeNull();
+      expect(document.querySelector('.jour__examen')!.textContent).toContain('La date d’examen est passée.');
+    });
+
+    it('dit le plan même sur une fiche vide : trois lignes, et le bouton du jour juste après', () => {
+      fiche(etatInitial(), 30);
+      expect(screen.getByRole('heading', { name: 'D’ici ton épreuve' })).toBeTruthy();
+      const lignes = [...bloc()!.querySelectorAll('p')].map((x) => x.textContent!);
+      expect(lignes).toHaveLength(3);
+      expect(lignes[0]).toMatch(/^Examen dans 30 jours, le /);
+      expect(lignes[1]).toMatch(/^5 leçons par jour pour finir le cours avant le /);
+      expect(lignes[2]).toBe('Aujourd’hui : 5 leçons.');
+      expect(bloc()!.nextElementSibling!.contains(principal())).toBe(true);
+      expect(principal().textContent).toBe('Commencer le cours');
+      expect(principal().getAttribute('href')).toBe(lecons[0]!.chemin);
+      expect(document.querySelectorAll('.bouton--principal')).toHaveLength(1);
+    });
+
+    it('ne parle plus d’un nombre de questions par jour pour voir toute la banque', () => {
+      fiche(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()), 10);
+      expect(document.body.textContent).not.toContain('jamais vues');
+      expect(document.querySelector('.jour__examen')).toBeNull();
+    });
+
+    it('garde le conseil de la veille, avec l’examen blanc en bouton', () => {
+      fiche(etatInitial(), 1);
+      expect(bloc()!.querySelector('p')!.textContent).toBe('Examen demain. Deux examens blancs ce soir, puis dors.');
+      expect(bloc()!.querySelectorAll('p')).toHaveLength(1);
+      expect(principal().getAttribute('href')).toBe('/examen');
+    });
   });
 });
 
@@ -531,7 +565,7 @@ describe('les derniers examens blancs', () => {
 
   it('dessine une rangée par examen, le plus récent en haut, avec un texte pour chacune', () => {
     sauvegarder(septExamens());
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const barres = [...document.querySelectorAll('.barres > li')];
     expect(barres).toHaveLength(7);
     const lus = barres.map((li) => li.querySelector('.visuellement-cache')!.textContent);
@@ -545,13 +579,13 @@ describe('les derniers examens blancs', () => {
 
   it('marque le seuil à 35 sur 40 et le nomme', () => {
     sauvegarder(septExamens());
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelector('.barres__seuil')!.textContent).toBe('Seuil 35');
   });
 
   it('donne trois chiffres : passés, moyenne et reçus des cinq derniers', () => {
     sauvegarder(septExamens());
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const chiffres = [...document.querySelectorAll('.examens-chiffres > div')].map((d) => d.textContent);
     // Les cinq derniers : 37, 33, 39, 35, 31 (moyenne 35 ; 37, 39 et 35 sont reçus).
     expect(chiffres).toEqual(['7examens passés', '35 / 40moyenne des 5 derniers', '3 sur 5reçus parmi les 5 derniers']);
@@ -561,7 +595,7 @@ describe('les derniers examens blancs', () => {
     let e = etatInitial();
     for (let k = 1; k <= 12; k++) e = enregistrerExamen(e, { date: `2026-10-${String(k).padStart(2, '0')}`, bonnes: 36, total: 40, reussi: true });
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(document.querySelectorAll('.barres > li')).toHaveLength(10);
     expect(document.querySelector('.examens-chiffres')!.textContent).toContain('12examens passés');
   });
@@ -575,7 +609,7 @@ describe('les derniers examens blancs', () => {
     // Un examen vide, que la liste écarte, ne décale pas le rang du lien.
     e = enregistrerExamen(e, { date: '2026-10-13', bonnes: 0, total: 0, reussi: false });
     sauvegarder(e);
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const rangees = [...document.querySelectorAll('.barres > li')];
     expect(rangees).toHaveLength(2);
     const lien = screen.getByRole('link', { name: 'Revoir l’examen : 37 sur 40, reçu, 12 octobre' });
@@ -585,7 +619,7 @@ describe('les derniers examens blancs', () => {
 
   it('sans examen passé, tient en une ligne et mène à l’examen blanc', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const section = document.querySelector('.fiche__examens')!;
     expect(section.querySelector('.barres')).toBeNull();
     expect(section.querySelector('p')!.textContent).toBe('Aucun examen blanc passé pour l’instant. Faire un examen blanc');
@@ -595,7 +629,7 @@ describe('les derniers examens blancs', () => {
 
   it('passe avant l’indice, qui le suit', () => {
     sauvegarder(septExamens());
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     const sections = [...document.querySelectorAll('section')].map((s) => s.classList[0]);
     expect(sections.indexOf('fiche__examens')).toBeLessThan(sections.indexOf('fiche__indice'));
   });

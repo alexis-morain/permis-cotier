@@ -120,15 +120,11 @@ export function echeanceDe(date: string | null, jour: string): Echeance {
 
 /**
  * La phrase sous la date, sur l'accueil du site, ou `null` sans date.
- * `restantes` : les questions publiées jamais rencontrées.
+ * `conseil` : celui du plan (`plan.ts`), qui se tait la veille.
  */
-export function phraseDeLEcheance(e: Echeance, restantes: number): string | null {
+export function phraseDeLEcheance(e: Echeance, conseil: string | null): string | null {
   if (e.etat === 'sansDate') return null;
-  if (e.etat === 'avenir' && e.jours > 1) {
-    return restantes > 0
-      ? `Dans ${e.jours} jours. Environ ${Math.max(1, Math.ceil(restantes / e.jours))} questions par jour pour voir les ${restantes} qui restent.`
-      : `Dans ${e.jours} jours. Tu as tout vu une fois : place aux examens blancs.`;
-  }
+  if (e.etat === 'avenir' && e.jours > 1) return [`Dans ${e.jours} jours.`, conseil].filter(Boolean).join(' ');
   if (e.etat === 'avenir') return 'Demain. Fais deux examens blancs ce soir.';
   if (e.etat === 'aujourdhui') return 'Aujourd’hui. Bon vent.';
   return 'C’est passé. Efface la date au-dessus, ou pose la prochaine.';

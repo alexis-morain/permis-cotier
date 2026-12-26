@@ -47,6 +47,6 @@ const lecons = leconsDuParcours().map((l) => ({
 ) : (
   <Base titre="Accueil" description="Où tu en es, et quoi faire maintenant." indexable={false}>
     <Bienvenue client:only="react" question={essai} lecons={lecons} nbQuestions={questions.length} />
-    <AccueilApp client:only="react" lecons={lecons} ids={questions.map((q) => q.id)} />
+    <AccueilApp client:only="react" lecons={lecons} banque={questions.map((q) => ({ id: q.id, theme: q.theme }))} />
   </Base>
 )}

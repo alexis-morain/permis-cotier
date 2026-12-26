@@ -172,20 +172,16 @@ describe('le nombre d’erreurs de /profil/erreurs', () => {
 describe('phraseDeLEcheance, sous la date de l’accueil du site', () => {
   const jour = '2026-10-12';
   it('se tait sans date', () => {
-    expect(phraseDeLEcheance(echeanceDe(null, jour), 10)).toBeNull();
+    expect(phraseDeLEcheance(echeanceDe(null, jour), null)).toBeNull();
   });
-  it('dit le rythme qui reste, et passe aux examens blancs quand tout est vu', () => {
-    expect(phraseDeLEcheance(echeanceDe('2026-10-22', jour), 95)).toBe(
-      'Dans 10 jours. Environ 10 questions par jour pour voir les 95 qui restent.',
-    );
-    expect(phraseDeLEcheance(echeanceDe('2026-10-22', jour), 0)).toBe(
-      'Dans 10 jours. Tu as tout vu une fois : place aux examens blancs.',
-    );
+  it('compte les jours et ajoute le conseil du plan', () => {
+    expect(phraseDeLEcheance(echeanceDe('2026-10-22', jour), 'Une leçon par jour.')).toBe('Dans 10 jours. Une leçon par jour.');
+    expect(phraseDeLEcheance(echeanceDe('2026-10-22', jour), null)).toBe('Dans 10 jours.');
   });
   it('nomme la veille, le jour même et la date passée', () => {
-    expect(phraseDeLEcheance(echeanceDe('2026-10-13', jour), 5)).toBe('Demain. Fais deux examens blancs ce soir.');
-    expect(phraseDeLEcheance(echeanceDe('2026-10-12', jour), 5)).toBe('Aujourd’hui. Bon vent.');
-    expect(phraseDeLEcheance(echeanceDe('2026-10-01', jour), 5)).toBe(
+    expect(phraseDeLEcheance(echeanceDe('2026-10-13', jour), null)).toBe('Demain. Fais deux examens blancs ce soir.');
+    expect(phraseDeLEcheance(echeanceDe('2026-10-12', jour), null)).toBe('Aujourd’hui. Bon vent.');
+    expect(phraseDeLEcheance(echeanceDe('2026-10-01', jour), null)).toBe(
       'C’est passé. Efface la date au-dessus, ou pose la prochaine.',
     );
   });

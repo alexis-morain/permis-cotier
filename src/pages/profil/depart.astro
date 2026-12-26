@@ -1,10 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Questionnaire from '../../components/Questionnaire.tsx';
-import { questionsPubliees } from '../../lib/banque';
+import { leconsDuParcours } from '../../lib/parcours';
 import { POUR_APP } from '../../lib/cible';
 
-const total = (await questionsPubliees()).length;
+const lecons = leconsDuParcours().map((l) => ({ code: l.notion.code, nom: l.notion.nom, chemin: l.chemin }));
 ---
 
 <Base
@@ -14,6 +14,6 @@ const total = (await questionsPubliees()).length;
   miettes={POUR_APP ? [{ nom: 'Ta fiche', chemin: '/profil' }, { nom: 'Ton départ', chemin: '/profil/depart' }] : []}
 >
   <div class="page page--etroite">
-    <Questionnaire client:only="react" totalQuestions={total} />
+    <Questionnaire client:only="react" lecons={lecons} />
   </div>
 </Base>

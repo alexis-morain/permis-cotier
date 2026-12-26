@@ -18,6 +18,7 @@ import {
   etatInitial,
   profilVide,
   sauvegarder,
+  terminerLecon,
   CLE_STOCKAGE,
   VERSION_STOCKAGE,
 } from '../lib/progression';
@@ -194,18 +195,18 @@ describe('la date d’examen, la nuit du 15 janvier à Paris', () => {
     expect(compte()).toBeNull();
   });
 
-  it('compte les jours qui restent et le rythme à tenir', () => {
+  it('compte les jours qui restent et dit le plan', () => {
     afficher('2026-01-17');
     expect((document.getElementById('date-examen') as HTMLInputElement).value).toBe('2026-01-17');
-    expect(compte()).toBe('Dans 2 jours. Environ 5 questions par jour pour voir les 10 qui restent.');
+    expect(compte()).toBe('Dans 2 jours. Un examen blanc par jour d’ici là. Entre deux, les 4 leçons qui restent.');
   });
 
-  it('renvoie aux examens blancs quand tout a déjà été vu une fois', () => {
-    const vu = ids.reduce((etat, id) => enregistrerReponse(etat, id, true, aujourdhui()), etatInitial());
-    sauvegarder({ ...vu, dateExamen: '2026-01-17' });
+  it('renvoie aux examens blancs quand le cours est fini', () => {
+    const fini = lecons.reduce((etat, l) => terminerLecon(etat, l.code, { bonnes: 1, total: 1 }, '2026-01-02'), etatInitial());
+    sauvegarder({ ...fini, dateExamen: '2026-01-17' });
     page();
     monterAccueil(document);
-    expect(compte()).toBe('Dans 2 jours. Tu as tout vu une fois : place aux examens blancs.');
+    expect(compte()).toBe('Dans 2 jours. Un examen blanc par jour d’ici là, et tes erreurs entre deux.');
   });
 
   it('dit « demain » la veille', () => {

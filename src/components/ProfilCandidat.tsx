@@ -17,6 +17,7 @@ import {
   serieDeJours,
 } from '../lib/profil';
 import type { QuestionConnue } from '../lib/profil';
+import { planDeRevision, type LeconDuPlan } from '../lib/plan';
 import { dateLisible, jourDeLaSemaine } from '../lib/jour';
 import { nomDuTheme } from '../lib/themes-client';
 import { POUR_APP } from '../lib/cible';
@@ -25,6 +26,7 @@ import { defilerSec } from '../lib/defilement';
 import Reglages from './profil/Reglages';
 import ListeThemes from './profil/ListeThemes';
 import DerniersExamens from './profil/DerniersExamens';
+import PlanEpreuve from './profil/PlanEpreuve';
 import EtiquetteGroupe from './profil/EtiquetteGroupe';
 import { accorde } from './profil/accorde';
 import './profil.css';
@@ -32,7 +34,8 @@ import './profil.css';
 interface Props {
   /** La banque publiée, réduite à l'identifiant et au thème. */
   banque: QuestionConnue[];
-  totalLecons: number;
+  /** Les leçons dans l'ordre du cours : le plan y compte ce qu'il reste. */
+  lecons: LeconDuPlan[];
 }
 
 /** Dans la coquille iOS, la Fiche ne garde que le bilan : les réglages sont dans Réglages. */
@@ -80,7 +83,7 @@ function Compte({ vues, retenues, ratees, total }: { vues: number; retenues: num
  * examens blancs, et enfin ses réglages. Tout vient du
  * navigateur, rien n'est envoyé.
  */
-export default function ProfilCandidat({ banque, totalLecons }: Props) {
+export default function ProfilCandidat({ banque, lecons }: Props) {
   const [etat, setEtat] = useState<Etat | null>(null);
   const [efface, setEfface] = useState(false);
   const [jour] = useState(() => aujourdhui());
@@ -136,13 +139,15 @@ export default function ProfilCandidat({ banque, totalLecons }: Props) {
   // la série ; la phrase sous « Aujourd'hui » dit combien de dues elle prend.
   const serieRevue = Math.min(aRevoir, objectif.cible);
 
-  // La prochaine chose à faire, une seule : ce qui est dû aujourd'hui d'abord,
-  // sinon ce que le point de départ conseille.
-  const suite = aRevoir > 0
+  // La prochaine chose à faire, une seule : celle du plan quand l'épreuve a une
+  // date, sinon ce qui est dû aujourd'hui, sinon ce que le point de départ conseille.
+  const plan = planDeRevision(etat, banque, lecons, jour);
+  const duPlan = plan?.aujourdhui[0];
+  const suite = duPlan ?? (aRevoir > 0
     ? { href: '/revoir', texte: 'Faire ma série du jour' }
-    : p.depart === 'zero' && Object.keys(etat.lecons).length < totalLecons
+    : p.depart === 'zero' && Object.keys(etat.lecons).length < lecons.length
       ? { href: '/cours', texte: 'Continuer le cours' }
-      : { href: '/examen', texte: 'Faire un examen blanc' };
+      : { href: '/examen', texte: 'Faire un examen blanc' });
 
   // Un point final de trop si la phrase du candidat en porte déjà un.
   const finRappel = raison ? pointFinal(raison) : '';
@@ -307,6 +312,7 @@ export default function ProfilCandidat({ banque, totalLecons }: Props) {
         {blocRappel}
         {blocDernier}
       </header>
+      {plan && <PlanEpreuve plan={plan} date={etat.dateExamen!} />}
       {blocSuite}
       {!rien && <DerniersExamens etat={etat} />}
       {!rien && blocIndice}
@@ -356,26 +362,10 @@ export default function ProfilCandidat({ banque, totalLecons }: Props) {
               </div>
             </div>
 
-            {jours !== null && (
+            {jours !== null && jours < 1 && (
               <p className="jour__examen">
-                {jours > 1 && <><b>Examen dans {jours} jours</b>, le {dateLisible(etat.dateExamen!)}.</>}
-                {jours === 1 && <><b>Examen demain.</b> Deux examens blancs ce soir, puis dors.</>}
                 {jours === 0 && <><b>Examen aujourd’hui.</b> Bon vent.</>}
                 {jours < 0 && <>La date d’examen est passée. Tu peux la changer {enApp ? <a href="/parametres">dans les Réglages</a> : 'plus bas'}.</>}
-                {/* Un seul objectif par jour : le rythme qu'exige la date se compare
-                    à celui du candidat, au lieu de poser un second nombre à côté. */}
-                {jours > 1 && banque.length > vues.length && (() => {
-                  const restantes = banque.length - vues.length;
-                  const parJour = Math.max(1, Math.ceil(restantes / jours));
-                  return (
-                    <span className="discret">
-                      {' '}Il te reste {restantes} questions jamais vues{'\u00a0'}:{' '}
-                      {parJour > objectif.cible
-                        ? <>environ {parJour} par jour pour toutes les voir, plus que ton objectif de {objectif.cible}. Il se règle {enApp ? <a href="/parametres">dans les Réglages</a> : 'plus bas'}.</>
-                        : `ton objectif de ${objectif.cible} par jour suffit pour toutes les voir.`}
-                    </span>
-                  );
-                })()}
               </p>
             )}
 

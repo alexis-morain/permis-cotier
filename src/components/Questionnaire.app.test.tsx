@@ -20,11 +20,11 @@ afterEach(() => {
 describe('le retour du questionnaire dans l’app', () => {
   it('ramène à Réglages quand la requête le dit', () => {
     history.replaceState(null, '', '/profil/depart?retour=%2Fparametres');
-    render(<Questionnaire totalQuestions={10} />, { container: document.getElementById('racine')! });
+    render(<Questionnaire lecons={[]} />, { container: document.getElementById('racine')! });
     expect(document.querySelector('.retour__lien')!.getAttribute('href')).toBe('/parametres');
   });
   it('garde la Fiche sans requête', () => {
-    render(<Questionnaire totalQuestions={10} />, { container: document.getElementById('racine')! });
+    render(<Questionnaire lecons={[]} />, { container: document.getElementById('racine')! });
     expect(document.querySelector('.retour__lien')!.getAttribute('href')).toBe('/profil');
   });
 });

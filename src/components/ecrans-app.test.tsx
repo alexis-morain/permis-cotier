@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import ProfilCandidat from './ProfilCandidat';
+import { leconsDuParcours } from '../lib/parcours';
 import Erreurs from './Erreurs';
 import { aujourdhui, enregistrerReponse, etatInitial, sauvegarder } from '../lib/progression';
 
@@ -11,6 +12,9 @@ import { aujourdhui, enregistrerReponse, etatInitial, sauvegarder } from '../lib
  * les siens, `lecon-site.app.test.ts`.
  */
 vi.mock('../lib/cible', () => ({ POUR_APP: true }));
+
+// Le vrai cours, tel que la page le donne.
+const lecons = leconsDuParcours().map((l) => ({ code: l.notion.code, nom: l.notion.nom, chemin: l.chemin }));
 
 beforeEach(() => {
   localStorage.clear();
@@ -25,7 +29,7 @@ describe('la fiche dans l’app', () => {
     // Une réponse jouée : la fiche vide ne montre plus l'indice, dans l'app
     // comme sur le site, elle dit quoi faire pour le remplir.
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ta fiche');
     const titres = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(titres.slice(0, 2)).toEqual(['Derniers examens blancs', 'Indice de préparation']);
@@ -33,7 +37,7 @@ describe('la fiche dans l’app', () => {
   });
 
   it('laisse la version et les licences à la section « L’app » de la page', () => {
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.queryByText('Vie privée et licences')).toBeNull();
   });
 });
