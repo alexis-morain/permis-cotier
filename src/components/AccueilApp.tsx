@@ -3,6 +3,7 @@ import { aujourdhui, charger } from '../lib/progression';
 import { dateLisible } from '../lib/jour';
 import { groupeDuTheme } from '../lib/groupes';
 import { surProgressionChangee } from '../lib/vivant';
+import { examenLaisse } from '../lib/bande';
 import { aRevoir, dateDuJour, depuisLe, dernierExamen, echeance, joursDeSuite, prochaineAction, reprise, type LeconAccueil } from '../lib/accueil';
 // Lue en texte et posée par le composant, pas importée comme feuille : Astro
 // attache la feuille d'un îlot `client:only` à toute page qui l'importe, et
@@ -39,7 +40,10 @@ export default function AccueilApp({ lecons, ids }: Props) {
   const date = echeance(etat, jour);
   const serie = joursDeSuite(etat, jour);
   const part = cours.total > 0 ? cours.faites / cours.total : 0;
-  const tete = prochaineAction(etat, ids, jour);
+  // Un examen blanc laissé en route passe devant tout : le finir, pas en
+  // ouvrir un autre par-dessus.
+  const laisse = examenLaisse(etat, ids);
+  const tete = laisse ? 'examen' : prochaineAction(etat, ids, jour);
 
   const verbeCours = cours.etat === 'vide' ? 'Commencer le cours' : 'Continuer le cours';
   const phraseExamen = examen
@@ -80,8 +84,8 @@ export default function AccueilApp({ lecons, ids }: Props) {
     examen: (
       <section key="examen" className="accueilApp__tete" aria-labelledby="accueil-tete">
         <h2 id="accueil-tete" className="accueilApp__titre">Examen blanc</h2>
-        <p className="accueilApp__ligne">{phraseExamen}</p>
-        <a className="bouton bouton--principal accueilApp__bouton" href="/examen">Faire un examen blanc</a>
+        <p className="accueilApp__ligne">{laisse ? `Laissé à la question ${laisse.question} sur ${laisse.total}.` : phraseExamen}</p>
+        <a className="bouton bouton--principal accueilApp__bouton" href="/examen">{laisse ? 'Reprendre l’examen' : 'Faire un examen blanc'}</a>
       </section>
     ),
   }[tete];

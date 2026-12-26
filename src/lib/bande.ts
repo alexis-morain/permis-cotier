@@ -14,6 +14,9 @@
  *
  * L'ordre, du plus pressant au plus général :
  *
+ * 0. un examen blanc laissé en route, tant que `/examen` sait le reprendre :
+ *    le finir passe avant tout, et l'accueil ne propose pas d'en ouvrir un
+ *    autre par-dessus ;
  * 1. l'épreuve dans trois jours ou moins : rien d'autre ne compte, l'examen
  *    blanc passe devant (c'est ce que dit déjà le compte à rebours) ;
  * 2. le dernier examen blanc, reçu ou recalé, sauf si une leçon a été finie
@@ -45,11 +48,19 @@ export interface ExamenBande {
 
 export type Bande =
   | { cas: 'nouveau' }
+  | { cas: 'enCours'; question: number; total: number }
   | { cas: 'echeance'; jours: number; examen: (ExamenBande & { reussi: boolean }) | null; aRevoir: number }
   | { cas: 'recale' | 'recu'; examen: ExamenBande; aRevoir: number; prochaine: LeconBande | null; coursEntame: boolean }
   | { cas: 'cours'; faites: number; total: number; prochaine: LeconBande; examen: (ExamenBande & { reussi: boolean }) | null; aRevoir: number }
   | { cas: 'coursFini'; total: number; aRevoir: number }
   | { cas: 'entrainement'; vues: number; aRevoir: number; premiere: LeconBande | null };
+
+/**
+ * La durée de vie d'une sauvegarde d'examen, celle de `session.ts`. Recopiée :
+ * importer `session.ts` ferait porter la correction et le mélange au script en
+ * ligne de l'accueil. `bande.test.ts` tient les deux valeurs égales.
+ */
+export const EXAMEN_REPRIS_MS = 24 * 60 * 60 * 1000;
 
 /** L'épreuve passe devant tout à ce nombre de jours ou moins. */
 export const JOURS_D_ECHEANCE = 3;
@@ -74,12 +85,35 @@ export function derniersExamens(etat: Etat, n = 3): ExamenPasse[] {
   return etat.examens.filter((x) => x.total > 0).slice(0, n);
 }
 
+/**
+ * L'examen blanc laissé en route, s'il se reprend encore. Les mêmes refus que
+ * `restaurerSession` : proposer de reprendre un examen que `/examen`
+ * écarterait mènerait à un écran de départ tout neuf.
+ */
+export function examenLaisse(
+  etat: Etat,
+  ids: readonly string[],
+  maintenant: number = Date.now(),
+): { question: number; total: number } | null {
+  const s = etat.enCours;
+  if (!s || s.mode !== 'examen' || (s.theme ?? null) !== null) return null;
+  if (maintenant - s.majLe > EXAMEN_REPRIS_MS) return null;
+  if (!Array.isArray(s.ids) || !Number.isInteger(s.index) || s.index < 0 || s.index >= s.ids.length) return null;
+  const publiees = new Set(ids);
+  if (!s.ids.every((id) => publiees.has(id))) return null;
+  return { question: s.index + 1, total: s.ids.length };
+}
+
 export function choisirBande(
   etat: Etat,
   lecons: readonly LeconBande[],
   ids: readonly string[],
   jour: string,
+  maintenant: number = Date.now(),
 ): Bande {
+  const laisse = examenLaisse(etat, ids, maintenant);
+  if (laisse) return { cas: 'enCours', ...laisse };
+
   // Les dues que la série du jour de `/revoir` prendra : bornées à la banque
   // publiée, plafonnées au rythme, qui est la taille de série de
   // `serieDuJour`. Le reste de la série, s'il y en a, est fait de neuves.

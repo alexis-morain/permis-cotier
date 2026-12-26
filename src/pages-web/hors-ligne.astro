@@ -1,0 +1,58 @@
+---
+/**
+ * Ce que le service worker rend hors ligne pour une page jamais ouverte
+ * (`PAGE_DE_REPLI`, `src/lib/hors-ligne.ts`). Elle s'affiche sous l'adresse
+ * demandée : « Réessayer » recharge donc la bonne page.
+ *
+ * Pour le site seulement, comme `/soutenir` : l'app a tout sur place.
+ */
+import Base from '../layouts/Base.astro';
+---
+
+<Base titre="Hors ligne" description="Cette page n’a pas encore été ouverte sur cet appareil." indexable={false}>
+  <div class="page page--etroite" style="padding-block:3rem 2rem">
+    <h1>Tu es hors ligne</h1>
+    <p>Cette page n’a pas encore été ouverte sur cet appareil. Elle s’affichera au retour du réseau.</p>
+    <p class="jeu__actions" style="margin-top:2rem">
+      <a class="bouton bouton--principal" href="/examen">Commencer un examen blanc</a>
+      <a class="bouton" href="/entrainement">S’entraîner</a>
+      <a class="bouton bouton--discret" href="">Réessayer</a>
+    </p>
+    <section id="deja-lues" hidden>
+      <h2>Déjà ouvertes, lisibles sans réseau</h2>
+      <ul></ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { CACHE_DES_PAGES } from '../lib/hors-ligne';
+
+  /** Assez pour reprendre une révision, sans dérouler un mois de lecture. */
+  const MONTREES = 12;
+
+  async function montrer(): Promise<void> {
+    const bloc = document.getElementById('deja-lues');
+    const liste = bloc?.querySelector('ul');
+    if (!bloc || !liste || !('caches' in window)) return;
+    for (const nom of await caches.keys()) {
+      if (!nom.startsWith(CACHE_DES_PAGES)) continue;
+      const cache = await caches.open(nom);
+      // Le cache range par ordre d'écriture : les dernières lues sont à la fin.
+      for (const requete of [...(await cache.keys())].reverse()) {
+        if (liste.childElementCount >= MONTREES) break;
+        const reponse = await cache.match(requete);
+        if (!reponse?.headers.get('content-type')?.includes('text/html')) continue;
+        const page = new DOMParser().parseFromString(await reponse.text(), 'text/html');
+        const lien = document.createElement('a');
+        lien.href = new URL(requete.url).pathname;
+        lien.textContent = page.querySelector('h1')?.textContent?.trim() || page.title;
+        const li = document.createElement('li');
+        li.appendChild(lien);
+        liste.appendChild(li);
+      }
+    }
+    bloc.hidden = liste.childElementCount === 0;
+  }
+  void montrer();
+</script>

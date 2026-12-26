@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef } from 'react';
 import type { MutableRefObject } from 'react';
-import { extraireSauvegarde, type Action, type Mode, type Session } from '../../lib/session';
+import { detailDeLExamen, extraireSauvegarde, type Action, type Mode, type Session } from '../../lib/session';
 import {
   charger,
   sauvegarder,
@@ -106,6 +106,9 @@ export function useEcritureDeLaSerie(
   // écrit à chaque question et à chaque case cochée, pas à chaque seconde.
   useEffect(() => {
     if (mode !== 'examen') return;
+    // L'écran de départ n'écrit rien : il effaçait l'examen à reprendre dès
+    // qu'on l'affichait, et la reprise proposée ne l'était qu'une fois.
+    if (session.phase === 'depart') return;
     const sauvegarde = extraireSauvegarde(session, theme);
     const etat = charger();
     sauvegarder(sauvegarde ? enregistrerEnCours(etat, sauvegarde) : effacerEnCours(etat));
@@ -161,8 +164,10 @@ export function useFinEtMesureDeLaSerie({ session, mode, nomSerie, theme, notion
       // serait faux. Il compte dans la progression par question, pas comme
       // épreuve passée.
       if (!session.interrompu) {
-        // Avec son détail par thème, que `sur` relit aux examens suivants.
-        sauvegarder(enregistrerExamen(charger(), examenPasse(r, aujourdhui())));
+        // Avec son détail par thème, que `sur` relit aux examens suivants, et
+        // ses réponses, que la Fiche rouvre, et sa graine : le même examen
+        // fini dans un second onglet ne compte pas.
+        sauvegarder(enregistrerExamen(charger(), { ...examenPasse(r, aujourdhui(), session.graine), detail: detailDeLExamen(session) }));
         attribuer(badges);
         // Le verdict d'examen se sent, comme celui de chaque question en
         // entraînement. Un examen interrompu n'a pas de verdict à faire sentir.

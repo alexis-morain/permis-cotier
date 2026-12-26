@@ -239,6 +239,8 @@ export default function ReglagesApp({ version, total }: Props) {
           }}
           surConfirmer={() => {
             effacer();
+            // Dans l'app, la coquille désarme sur cette annonce les rappels de l'épreuve.
+            annoncerDateExamen(null);
             setAlerte(false);
             setEtat(charger());
             setEfface(true);

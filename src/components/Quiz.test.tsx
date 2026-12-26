@@ -497,6 +497,27 @@ describe('arrêt d’un examen en cours', () => {
     expect(etat.enCours).toBeNull();
   });
 
+  it('n’inscrit qu’une fois un examen repris dans deux onglets', () => {
+    const jouer = () => {
+      for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: /^(Passer|Valider et passer)$/ }));
+    };
+    render(<Quiz mode="examen" questions={trois} />);
+    fireEvent.click(screen.getByRole('button', { name: /Commencer l’examen/ }));
+    // Le second onglet s'ouvre pendant l'examen : il part de la même sauvegarde.
+    const pendant = localStorage.getItem(CLE_STOCKAGE)!;
+    jouer();
+    const examens = JSON.parse(localStorage.getItem(CLE_STOCKAGE)!).examens;
+    expect(examens).toHaveLength(1);
+    cleanup();
+
+    localStorage.setItem(CLE_STOCKAGE, pendant);
+    render(<Quiz mode="examen" questions={trois} />);
+    fireEvent.click(screen.getByRole('button', { name: /Reprendre/ }));
+    localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ ...JSON.parse(localStorage.getItem(CLE_STOCKAGE)!), examens }));
+    jouer();
+    expect(JSON.parse(localStorage.getItem(CLE_STOCKAGE)!).examens).toHaveLength(1);
+  });
+
   it('inscrit un examen mené au bout', () => {
     render(<Quiz mode="examen" questions={trois} />);
     fireEvent.click(screen.getByRole('button', { name: /Commencer l’examen/ }));
@@ -1339,6 +1360,18 @@ describe('le temps, au résultat de l’examen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     fireEvent.click(screen.getByRole('button', { name: 'Question suivante' }));
     expect(screen.queryByText(/les vingt secondes sont passées/)).toBeNull();
+  });
+});
+
+describe('l’examen gardé question par question', () => {
+  it('inscrit les questions dans l’ordre joué, avec ce qui était coché', () => {
+    render(<Quiz mode="examen" questions={[question('ecluses-0001')]} />);
+    fireEvent.click(screen.getByRole('button', { name: /Commencer l’examen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Deuxième proposition' }));
+    fireEvent.click(screen.getByRole('button', { name: /^(Passer|Valider et passer)$/ }));
+    const [examen] = JSON.parse(localStorage.getItem(CLE_STOCKAGE)!).examens;
+    expect(examen.detail.reponses).toEqual([['ecluses-0001', 'b']]);
+    expect(typeof examen.detail.graine).toBe('number');
   });
 });
 
@@ -2199,5 +2232,31 @@ describe('Échap, flèches et barre de menus', () => {
     commande('valider');
     commande('quitter');
     expect(screen.getByRole('button', { name: /Commencer l’examen/ })).toBeTruthy();
+  });
+});
+
+describe('ce que l’écran de l’examen fait de la sauvegarde', () => {
+  const enCours = () => ({
+    mode: 'examen', theme: null, ids: trois.map((q) => q.id), index: 1, selections: [['a'], [], []],
+    echeance: Date.now() + 12_000, journal: [{ id: trois[0]!.id, juste: true, ms: 3_000 }], majLe: Date.now(),
+  });
+
+  it('afficher l’écran de départ garde l’examen à reprendre', () => {
+    localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ version: VERSION_STOCKAGE, questions: {}, examens: [], dateExamen: null, enCours: enCours() }));
+    render(<Quiz mode="examen" questions={trois} />);
+    screen.getByRole('button', { name: /Reprendre à la question 2/ });
+    expect(JSON.parse(localStorage.getItem(CLE_STOCKAGE)!).enCours?.index).toBe(1);
+  });
+
+  it('un double toucher sur « Valider et passer » ne saute pas la question suivante', () => {
+    render(<Quiz mode="examen" questions={trois} />);
+    fireEvent.click(screen.getByRole('button', { name: /Commencer/ }));
+    fireEvent.click(document.querySelector('.proposition')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Valider et passer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' }), { detail: 2 });
+    expect(document.querySelector('.jeu__compteur')?.textContent).toContain('Question 2');
+    // Le toucher d'après, voulu, passe.
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' }), { detail: 3 });
+    expect(document.querySelector('.jeu__compteur')?.textContent).toContain('Question 3');
   });
 });

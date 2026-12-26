@@ -332,6 +332,10 @@
 }
 .barres__barre:first-child { border-top: 0; }
 .barres__date { color: var(--texte-doux); }
+/* Un examen qui se rouvre : la date est un lien, étendu à toute la rangée. */
+.barres__barre:has(a) { position: relative; min-height: 2.75rem; }
+a.barres__date { color: var(--texte); font-weight: 600; }
+a.barres__date::after { content: ''; position: absolute; inset: 0; }
 .barres__rail {
   position: relative;
   height: 6px;

@@ -31,6 +31,15 @@ describe('le texte, cas par cas', () => {
     expect(rendreBande(document, { cas: 'nouveau' })).toBeNull();
   });
 
+  it('un examen laissé en route : on le reprend, à sa question', () => {
+    const c = colonne({ cas: 'enCours', question: 9, total: 40 });
+    expect(titre(c)).toBe('Ton examen blanc t’attend à la question 9.');
+    expect(phrase(c)).toBe('Il en reste 32 sur 40. Tes réponses sont gardées.');
+    expect(boutons(c)).toEqual([
+      { texte: 'Reprendre l’examen', href: '/examen', principal: true },
+    ]);
+  });
+
   it('recalé avec des questions dues : revoir d’abord, l’examen ensuite', () => {
     const c = colonne({ cas: 'recale', examen, aRevoir: 12, prochaine: lecon, coursEntame: true });
     expect(titre(c)).toBe('Dernier examen blanc : 29\u00a0sur\u00a040, recalé.');

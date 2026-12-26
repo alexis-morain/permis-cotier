@@ -58,7 +58,7 @@ export default function MesureReglage() {
           font-weight: 600;
           cursor: pointer;
         }
-        .mesureReglage input { width: 1.15rem; height: 1.15rem; accent-color: var(--action); }
+        .mesureReglage input { flex: none; width: 1.5rem; height: 1.5rem; accent-color: var(--action); }
       `}</style>
     </p>
   );

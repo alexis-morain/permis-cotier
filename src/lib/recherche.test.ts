@@ -4,12 +4,16 @@ import {
   motsDeLaRequete,
   preparer,
   chercher,
+  corrigerRequete,
   passages,
   termeMesurable,
   MAX_QUESTIONS,
   LONGUEUR_TERME_MAX,
   type Entree,
 } from './recherche';
+import { GUIDE } from './guide';
+import { leconsDuParcours } from './parcours';
+import { CLES } from './recherche-cles';
 
 const INDEX: Entree[] = [
   {
@@ -258,5 +262,67 @@ describe('termeMesurable', () => {
     expect(termeMesurable('canal 16')).toBe('canal 16');
     expect(termeMesurable('arrêté du 28 septembre 2007')).toBe('arrete du 28 septembre 2007');
     expect(termeMesurable('règle 13')).toBe('regle 13');
+  });
+});
+
+describe('ce que les gens tapent vraiment', () => {
+  const index = preparer([
+    ...INDEX,
+    { genre: 'lecon', titre: 'L’homme à la mer', url: '/homme', mots: 'mayday' },
+    { genre: 'lecon', titre: 'Message de détresse', url: '/detresse', mots: 'mayday', cles: ['mayday'] },
+    { genre: 'page', titre: 'L’app iPhone', url: '/app', cles: ['app', 'application'] },
+    { genre: 'cours', titre: 'Appeler, appareiller', url: '/appeler' },
+  ]);
+  const urls = (requete: string) => chercher(index, requete).map((r) => r.entree.url);
+
+  it.each(['300m', '300 m', '300 mètres', '300 metre'])('lit « %s » comme trois cents mètres', (requete) => {
+    expect(urls(requete)[0]).toBe('/notion/balisage-plages');
+  });
+
+  it('ne prend pas les milles pour des mètres', () => {
+    expect(normaliser('à 3 M du port')).toBe('a 3 m du port');
+    expect(normaliser('2 mn')).toBe('2 mn');
+  });
+
+  it('met devant l’entrée dont le mot est la clé', () => {
+    expect(urls('mayday')).toEqual(['/detresse', '/homme']);
+    expect(urls('App')[0]).toBe('/app');
+    expect(urls('application')[0]).toBe('/app');
+  });
+
+  it.each([
+    ['cardianle', 'deux lettres inversées'],
+    ['cardinnale', 'une lettre en trop'],
+    ['cardnale', 'une lettre oubliée'],
+    ['cardimale', 'une lettre pour une autre'],
+  ])('trouve malgré une faute : %s, %s', (requete) => {
+    expect(urls(requete)).toEqual(urls('cardinale'));
+    expect(corrigerRequete(index, requete)).toBe('cardinale');
+  });
+
+  it('ne corrige ni un mot connu, ni un mot court, ni un nombre, ni deux fautes', () => {
+    for (const requete of ['cardinal', 'fex', '30000', 'cradianle']) {
+      expect(corrigerRequete(index, requete), requete).toBe(requete);
+    }
+  });
+});
+
+describe('CLES', () => {
+  it('ne nomme que des pages qui existent', () => {
+    const connues = new Set([...leconsDuParcours().map((l) => l.chemin), ...GUIDE.map((p) => `/guide/${p.slug}`), '/app']);
+    expect(Object.keys(CLES).filter((url) => !connues.has(url))).toEqual([]);
+  });
+
+  it.each([
+    ['gilet de sauvetage', '/cours/securite/securite-equipement-individuel'],
+    ['alcool', '/cours/titre-conduite/titre-sanctions'],
+    ['jumelles', '/cours/securite/securite-armement-cotier'],
+    ['drome', '/cours/securite/securite-armement-cotier'],
+    ['iphone', '/app'],
+    ['timbre', '/guide/prix-du-permis-cotier'],
+    ['mayday', '/cours/vhf/vhf-detresse'],
+  ])('mène de « %s » à %s', (requete, url) => {
+    const index = preparer(Object.entries(CLES).map(([u, cles]) => ({ genre: 'page', titre: u, url: u, cles })));
+    expect(chercher(index, requete)[0]?.entree.url).toBe(url);
   });
 });

@@ -232,6 +232,24 @@ describe('l’étape 3, la question à essayer', () => {
     expect(verdict.className).toContain('verdict--fausse');
   });
 
+  it('dit qu’il en manquait une quand une seule des deux bonnes est cochée', () => {
+    jusquAEssai();
+    cocher(/Tu viens sur tribord/);
+    fireEvent.click(principal());
+    const verdict = screen.getByRole('status');
+    expect(within(verdict).getByText('Faux, il en manquait une')).toBeTruthy();
+    expect(document.querySelectorAll('.proposition__marque')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /L’autre vient sur tribord/ }).textContent).toContain('oubliée');
+  });
+
+  it('ne parle pas d’oubli à qui a coché une case fausse avec la bonne', () => {
+    jusquAEssai();
+    cocher(/Tu viens sur tribord/);
+    cocher(/Vous vous croisez/);
+    fireEvent.click(principal());
+    expect(within(screen.getByRole('status')).getByText('Faux')).toBeTruthy();
+  });
+
   it('ne compte rien dans la progression', () => {
     jusquAEssai();
     cocher(/Tu viens sur tribord/);

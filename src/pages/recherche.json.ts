@@ -5,7 +5,9 @@ import { GUIDE } from '../lib/guide';
 import { leconsEcrites } from '../lib/lecons';
 import { NOTIONS } from '../lib/notions';
 import { COURS, cheminCours, leconsDuParcours } from '../lib/parcours';
+import { POUR_APP } from '../lib/cible';
 import type { Entree } from '../lib/recherche';
+import { CLES } from '../lib/recherche-cles';
 import { THEMES } from '../lib/themes';
 
 /**
@@ -94,6 +96,18 @@ const PAGES: readonly Entree[] = [
     url: '/credits',
     mots: 'licences wikimedia commons attribution',
   },
+  // Dans l'app, on y est déjà.
+  ...(POUR_APP
+    ? []
+    : [
+        {
+          genre: 'page' as const,
+          titre: 'L’app iPhone, iPad et Mac',
+          resume: 'Le même contenu que le site, gratuit, qui marche hors ligne.',
+          url: '/app',
+          mots: 'telecharger app store installer',
+        },
+      ]),
 ];
 
 /** Les intertitres d'une fiche : de quoi la trouver sans indexer tout son corps. */
@@ -190,7 +204,9 @@ export const GET: APIRoute = async () => {
     url: `/question/${q.id}`,
   }));
 
-  const index: Entree[] = [...cours, ...lecons, ...notions, ...themes, ...sources, ...guide, ...PAGES, ...banque];
+  const index: Entree[] = [...cours, ...lecons, ...notions, ...themes, ...sources, ...guide, ...PAGES, ...banque].map(
+    (e) => (CLES[e.url] ? { ...e, cles: CLES[e.url] } : e),
+  );
 
   return new Response(JSON.stringify(index), {
     headers: {
