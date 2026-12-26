@@ -151,3 +151,25 @@ describe('le signalement hors du laboratoire', () => {
     expect((document.getElementById('lien-issue') as HTMLAnchorElement).href).toBe('https://github.com/x/y/issues/1');
   });
 });
+
+describe('la page de signalement sans avertissement de contenu mixte', () => {
+  // Chrome signale en « Mixed Content » tout formulaire dont l'action est un
+  // `mailto:` sur une page en https. Hors du <noscript>, que le navigateur ne
+  // lit pas quand le script tourne, il ne doit rien en rester.
+  const [formulaire] = /<form [\s\S]*?<\/form>/.exec(page)!;
+  const sansScript = [...formulaire.matchAll(/<noscript>[\s\S]*?<\/noscript>/g)].map((m) => m[0]).join('');
+  const avecScript = formulaire.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+
+  it('n’a pas de formulaire vers un mailto: quand le script tourne', () => {
+    expect(avecScript).not.toMatch(/\s(form)?action=/);
+    expect(avecScript).toContain('data-adresse={ADRESSE}');
+  });
+
+  it('garde le courrier sans JavaScript, avant l’autre bouton d’envoi', () => {
+    expect(sansScript).toContain('formaction={`mailto:${ADRESSE}`}');
+    expect(sansScript).toContain('formenctype="text/plain"');
+    expect(sansScript).toContain('<a href={`mailto:${ADRESSE}`}>');
+    // La touche Entrée prend le premier bouton d'envoi du formulaire.
+    expect(formulaire.indexOf('formaction=')).toBeLessThan(formulaire.indexOf('id="envoyer"'));
+  });
+});

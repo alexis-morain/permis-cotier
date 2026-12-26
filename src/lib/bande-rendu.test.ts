@@ -355,3 +355,23 @@ describe('le panneau posé dans la page', () => {
     expect(document.querySelector('.ouverture')?.hasAttribute('data-panneau')).toBe(false);
   });
 });
+
+describe('une série quittée en route', () => {
+  const serie = { cas: 'serie', question: 4, total: 20, prochaine: lecon, coursEntame: true } as const;
+
+  it('la série du jour se reprend, le cours à côté', () => {
+    const c = colonne({ ...serie, href: '/revoir' });
+    expect(titre(c)).toBe('Ta série du jour t’attend.');
+    expect(phrase(c)).toBe('Tu l’as laissée à la question 4 sur 20. Tes réponses sont gardées.');
+    expect(boutons(c)).toEqual([
+      { texte: 'Reprendre la série', href: '/revoir', principal: true },
+      { texte: 'Reprendre le cours', href: lecon.chemin, principal: false },
+    ]);
+  });
+
+  it('une série d’entraînement, le cours fini : l’examen blanc à côté', () => {
+    const c = colonne({ ...serie, href: '/entrainement/feux', prochaine: null });
+    expect(titre(c)).toBe('Ta série d’entraînement t’attend.');
+    expect(boutons(c).map((b) => b.href)).toEqual(['/entrainement/feux', '/examen']);
+  });
+});

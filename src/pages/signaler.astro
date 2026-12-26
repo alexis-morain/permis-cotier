@@ -63,8 +63,8 @@ const RAISONS = JSON.stringify({
       Les erreurs signalées sont traitées dans la semaine.
     </p>
 
-    <form class="signalement" id="signalement" method="post" enctype="text/plain"
-      action={`mailto:${ADRESSE}`} data-adresse={ADRESSE} data-turnstile={CLE_TURNSTILE} data-envoi={ENVOI} data-origine={ORIGINE_APP} data-raisons={RAISONS}>
+    <form class="signalement" id="signalement" method="post"
+      data-adresse={ADRESSE} data-turnstile={CLE_TURNSTILE} data-envoi={ENVOI} data-origine={ORIGINE_APP} data-raisons={RAISONS}>
       <p>
         <label for="question">Identifiant de la question</label>
         <input id="question" name="question" class="champ" required readonly />
@@ -112,6 +112,17 @@ const RAISONS = JSON.stringify({
         <div class="cf-turnstile" data-sitekey={CLE_TURNSTILE} data-language="fr"
           data-action="signalement" data-appearance="interaction-only"></div>
       )}
+      {/* Sans JavaScript, le formulaire part par le courrier. L'adresse
+          `mailto:` est sur ce bouton-là et non sur le formulaire, où Chrome la
+          signale en « Mixed Content » à chaque visite ; il vient en premier,
+          la touche Entrée prend donc le bon. */}
+      <noscript>
+        <style is:inline>#envoyer { display: none; }</style>
+        <p>
+          <button class="bouton bouton--principal" type="submit"
+            formaction={`mailto:${ADRESSE}`} formenctype="text/plain">Préparer le signalement</button>
+        </p>
+      </noscript>
       <p>
         <button class="bouton bouton--principal" id="envoyer" type="submit">
           {ENVOI_EN_LIGNE ? 'Envoyer le signalement' : 'Préparer le signalement'}

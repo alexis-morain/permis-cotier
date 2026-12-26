@@ -12,6 +12,7 @@ import { ecransDe, libelleSuite, monterLecon, ID_LECON, type Suite } from './lec
 import type { LeconAffichable } from '../lib/cours';
 import type { QuestionAffichable } from '../lib/affichable';
 import { aujourdhui, charger, etatInitial, sauvegarder, terminerLecon } from '../lib/progression';
+import { estDue } from '../lib/quiz';
 import { notionsDuTheme } from '../lib/notions';
 import { proposerLaNote, vibrer } from '../lib/natif';
 import { evenement } from '../lib/mesure';
@@ -272,7 +273,6 @@ describe('l’écran de leçon', () => {
     expect(screen.getByText('Raté')).toBeTruthy();
     cliquer('Terminer la leçon');
 
-    expect(screen.getByText('Leçon faite')).toBeTruthy();
     expect(screen.getByText(/à la vérification/).textContent).toContain('1 sur 2');
     expect(screen.getByRole('link', { name: /Leçon suivante/ }).getAttribute('href')).toBe('/cours/balisage/balisage-chenal-prefere');
 
@@ -409,7 +409,7 @@ describe('l’écran de leçon', () => {
     expect(racine.classList.contains('lecon--pas-a-pas')).toBe(true);
   });
 
-  it('se refait du début avec « Revoir la leçon », la vérification remise à zéro', () => {
+  it('se refait du début avec « Refaire la leçon », la vérification remise à zéro', () => {
     monter(ecrite);
     allerALaVerification();
     for (let i = 0; i < 2; i += 1) {
@@ -417,8 +417,8 @@ describe('l’écran de leçon', () => {
       cliquer('Valider');
       cliquer(/Question suivante|Terminer la leçon/);
     }
-    cliquer('Revoir la leçon');
-    expect(screen.queryByText('Leçon faite')).toBeNull();
+    cliquer('Refaire la leçon');
+    expect(document.querySelector('.ecran--fin')).toBeNull();
     expect(courant()?.classList.contains('ecran--accroche')).toBe(true);
     expect(document.querySelector('.verification__enonce')?.textContent).toBe('Énoncé de balisage-0001');
     allerALaVerification();
@@ -429,6 +429,62 @@ describe('l’écran de leçon', () => {
     }
     expect(screen.getByText(/à la vérification/).textContent).toContain('1 sur 2');
     expect(vi.mocked(vibrer).mock.calls.filter(([g]) => g === 'lecon')).toHaveLength(2);
+  });
+
+  describe('la fin dit le score comme il est', () => {
+    const trois = { ...ecrite, questions: [question('balisage-0001'), question('balisage-0002'), question('balisage-0003')] };
+    /** Va au bout de la vérification avec `bonnes` réponses justes sur trois. */
+    function finirAvec(bonnes: number) {
+      monter(trois);
+      allerALaVerification();
+      for (let i = 0; i < 3; i += 1) {
+        cliquer(i < bonnes ? /Première/ : /Deuxième/);
+        cliquer('Valider');
+        cliquer(/Question suivante|Terminer la leçon/);
+      }
+    }
+    const titre = () => document.querySelector('.fin__titre')?.textContent;
+    const premier = () => document.querySelector('.fin__actions')!.firstElementChild!;
+
+    it('à 1 sur 3, propose d’abord de refaire la leçon, et la compte quand même faite', () => {
+      finirAvec(1);
+      expect(titre()).toBe('Pas encore acquis');
+      expect(document.querySelector('.fin__score')?.textContent).toBe(
+        '1 sur 3 à la vérification. La leçon compte comme faite, mais refais-la avant de passer à la suite. Les questions ratées t’attendent dans ta révision.',
+      );
+      expect(premier().textContent).toBe('Refaire la leçon');
+      expect(document.querySelectorAll('.ecran--fin .bouton--principal')).toHaveLength(1);
+      expect(premier().className).toBe('bouton bouton--principal');
+      expect(screen.getByRole('link', { name: /Leçon suivante/ }).className).toBe('bouton');
+      expect(screen.queryByRole('button', { name: 'Revoir la leçon' })).toBeNull();
+
+      const etat = charger();
+      expect(etat.lecons['balisage-lateral']).toMatchObject({ bonnes: 1, total: 3 });
+      // Les ratées sont dues le jour même, donc déjà dans « À revoir ».
+      expect(estDue(etat.questions['balisage-0002'], aujourdhui())).toBe(true);
+      expect(estDue(etat.questions['balisage-0003'], aujourdhui())).toBe(true);
+      expect(estDue(etat.questions['balisage-0001'], aujourdhui())).toBe(false);
+
+      cliquer('Refaire la leçon');
+      expect(courant()?.classList.contains('ecran--accroche')).toBe(true);
+    });
+
+    it('à 2 sur 3, la leçon est faite et la suite reste le premier bouton', () => {
+      finirAvec(2);
+      expect(titre()).toBe('Leçon faite');
+      expect(premier().textContent).toBe('Leçon suivante : Chenal préféré');
+      expect(premier().className).toBe('bouton bouton--principal');
+      expect(screen.getByRole('button', { name: 'Revoir la leçon' })).toBeTruthy();
+    });
+
+    it('venu d’une série, refaire passe aussi devant le retour', () => {
+      window.history.replaceState(null, '', '/cours/balisage/balisage-lateral?retour=%2Frevoir');
+      finirAvec(0);
+      window.history.replaceState(null, '', '/');
+      expect(premier().textContent).toBe('Refaire la leçon');
+      expect(document.querySelectorAll('.ecran--fin .bouton--principal')).toHaveLength(1);
+      expect(document.querySelector('.ecran--fin [data-mesure="lecon-retour-serie"]')).toBeTruthy();
+    });
   });
 
   it('ne monte rien deux fois sur la même page', () => {

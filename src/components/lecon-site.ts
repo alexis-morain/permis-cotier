@@ -451,19 +451,19 @@ export function monterLecon(doc: Document = document): void {
     : null;
 
   const recommencer = () => {
-    terminee = false;
+    [score, terminee] = [null, false];
     oublierLaFin();
-    score = null;
     verification?.reprendre();
     aller(0);
   };
 
   // La fin de leçon : revenir à la série d'où l'on vient, s'il y en a une,
-  // puis la suite du parcours. Le premier des deux est le geste principal.
+  // puis la suite. Le premier est le principal ; ratée, la refaire passe devant.
+  const ratee = () => score !== null && score.bonnes * 3 < score.total * 2;
   const lienRetour = () =>
-    retour && el('a', { class: 'bouton bouton--principal', href: retour, 'data-mesure': 'lecon-retour-serie' }, libelleRetour(retour));
+    retour && el('a', { class: `bouton${ratee() ? '' : ' bouton--principal'}`, href: retour, 'data-mesure': 'lecon-retour-serie' }, libelleRetour(retour));
   const lienSuite = () => {
-    const classe = `bouton${retour ? '' : ' bouton--principal'}`;
+    const classe = `bouton${retour || ratee() ? '' : ' bouton--principal'}`;
     if (suite?.type === 'lecon') {
       return el('a', { class: classe, href: suite.chemin, 'data-mesure': 'lecon-suivante', 'data-mesure-notion': suite.chemin },
         `Leçon suivante : ${suite.nom}`);
@@ -477,24 +477,24 @@ export function monterLecon(doc: Document = document): void {
 
   const ecranDeFin = (): HTMLElement => {
     const s = score;
+    const refaire = ratee() && bouton('bouton bouton--principal', 'Refaire la leçon', recommencer);
+    const gestes = [refaire, lienRetour(), lienSuite()].filter(Boolean);
+    const enBas = POUR_APP && gestes.shift(); // collé au-dessus des onglets
     const section = el('section', { class: 'ecran ecran--fin ecran--courant', tabindex: '-1' },
       el('div', { class: 'fin' },
-        el('p', { class: 'fin__titre display' }, 'Leçon faite'),
+        el('p', { class: 'fin__titre display' }, refaire ? 'Pas encore acquis' : 'Leçon faite'),
         suite?.type !== 'lecon' && el('p', { class: 'fin__cours' }, `C’était la dernière leçon de « ${cours.titre} ».`),
         s && s.total > 0
           ? el('p', { class: 'fin__score' },
               el('b', {}, String(s.bonnes)), ' sur ', el('b', {}, String(s.total)), ' à la vérification',
-              s.bonnes === s.total
-                ? '. Tout est juste, tu peux passer à la suite.'
-                : '. Les questions ratées repasseront dans ta révision.')
+              s.bonnes === s.total ? '. Tout est juste, tu peux passer à la suite.'
+                : refaire ? '. La leçon compte comme faite, mais refais-la avant de passer à la suite. Les questions ratées t’attendent dans ta révision.'
+                  : '. Les questions ratées repasseront dans ta révision.')
           : el('p', { class: 'fin__score' }, 'Cette notion n’a pas encore de question dans la banque. Elle est marquée faite.'),
         el('div', { class: 'badges-gagnes', role: 'status' }),
-        // Dans l'app, le geste suivant sort de la liste et colle en bas de
-        // l'écran, au-dessus de la barre d'onglets.
-        POUR_APP && el('div', { class: 'lecon__suite' }, retour ? lienRetour() : lienSuite()),
+        enBas && el('div', { class: 'lecon__suite' }, enBas),
         el('div', { class: 'fin__actions' },
-          !POUR_APP && lienRetour(),
-          (!POUR_APP || retour) && lienSuite(),
+          ...gestes,
           // La dernière leçon d'un cours ouvre sa fiche-mémo.
           suite?.type !== 'lecon' && el('a', {
             class: 'bouton',
@@ -519,7 +519,7 @@ export function monterLecon(doc: Document = document): void {
             'data-mesure': 'lecon-entrainement',
             'data-mesure-notion': code,
           }, 'S’entraîner sur cette notion'),
-          bouton('bouton bouton--discret', 'Revoir la leçon', recommencer),
+          !refaire && bouton('bouton bouton--discret', 'Revoir la leçon', recommencer),
         ),
         // Un cours fini : le moment de dire qu'il existe une app. Une ligne
         // sous les boutons, aux appareils Apple, sur le site seulement.

@@ -16,7 +16,8 @@
  *
  * 0. un examen blanc laissé en route, tant que `/examen` sait le reprendre :
  *    le finir passe avant tout, et l'accueil ne propose pas d'en ouvrir un
- *    autre par-dessus ;
+ *    autre par-dessus. Puis, sauf le jour J et après l'épreuve, la série
+ *    d'entraînement quittée en route, tant que son écran sait la reprendre ;
  * 1. l'épreuve a une date : le jour J, le mois qui suit, ou les gestes du plan
  *    (`regle-du-jour.ts`), les mêmes que sur la fiche. Sans autre trace que la
  *    date, seulement à trois jours ou moins ;
@@ -51,6 +52,7 @@ export interface ExamenBande {
 export type Bande =
   | { cas: 'nouveau' }
   | { cas: 'enCours'; question: number; total: number }
+  | { cas: 'serie'; question: number; total: number; href: string; prochaine: LeconBande | null; coursEntame: boolean }
   | { cas: 'jourJ' | 'apres' }
   | {
       cas: 'echeance';
@@ -102,10 +104,23 @@ export function derniersExamens(etat: Etat, n = 3): ExamenPasse[] {
 }
 
 /**
- * L'examen blanc laissé en route, s'il se reprend encore. Les mêmes refus que
- * `restaurerSession` : proposer de reprendre un examen que `/examen`
- * écarterait mènerait à un écran de départ tout neuf.
+ * Où en est une sauvegarde qui se reprend encore. Les mêmes refus que
+ * `restaurerSession` : proposer de reprendre ce que l'écran de jeu écarterait
+ * mènerait à un écran de départ tout neuf.
  */
+function reprenable(
+  s: NonNullable<Etat['enCours']>,
+  ids: readonly string[],
+  maintenant: number,
+): { question: number; total: number } | null {
+  if (maintenant - s.majLe > EXAMEN_REPRIS_MS) return null;
+  if (!Array.isArray(s.ids) || !Number.isInteger(s.index) || s.index < 0 || s.index >= s.ids.length) return null;
+  const publiees = new Set(ids);
+  if (!s.ids.every((id) => publiees.has(id))) return null;
+  return { question: s.index + 1, total: s.ids.length };
+}
+
+/** L'examen blanc laissé en route, s'il se reprend encore. */
 export function examenLaisse(
   etat: Etat,
   ids: readonly string[],
@@ -113,11 +128,27 @@ export function examenLaisse(
 ): { question: number; total: number } | null {
   const s = etat.enCours;
   if (!s || s.mode !== 'examen' || (s.theme ?? null) !== null) return null;
-  if (maintenant - s.majLe > EXAMEN_REPRIS_MS) return null;
-  if (!Array.isArray(s.ids) || !Number.isInteger(s.index) || s.index < 0 || s.index >= s.ids.length) return null;
-  const publiees = new Set(ids);
-  if (!s.ids.every((id) => publiees.has(id))) return null;
-  return { question: s.index + 1, total: s.ids.length };
+  return reprenable(s, ids, maintenant);
+}
+
+/** Les adresses des séries : la sauvegarde ne devient un lien que si elle en porte une. */
+const ADRESSE_DE_SERIE = /^\/(?:revoir|entrainement\/(?:notion\/)?[a-z0-9-]+)$/;
+
+/**
+ * La série d'entraînement quittée en route, et l'adresse qui la reprend. Pas
+ * avant la première réponse : l'écran de jeu (`offreReprise` de `Quiz.tsx`)
+ * ne la proposerait pas non plus.
+ */
+export function serieLaissee(
+  etat: Etat,
+  ids: readonly string[],
+  maintenant: number = Date.now(),
+): { question: number; total: number; href: string } | null {
+  const s = etat.enCoursSerie;
+  if (!s || s.mode !== 'entrainement' || !s.theme || !ADRESSE_DE_SERIE.test(s.theme)) return null;
+  if (s.index === 0 && !(s.corrigee && s.selections[0]?.length)) return null;
+  const ou = reprenable(s, ids, maintenant);
+  return ou && { ...ou, href: s.theme };
 }
 
 export function choisirBande(
@@ -148,6 +179,8 @@ export function choisirBande(
 
   const moment = momentDeLEpreuve(etat.dateExamen, jour);
   if (moment) return { cas: moment };
+  const serie = serieLaissee(etat, ids, maintenant);
+  if (serie) return { cas: 'serie', ...serie, prochaine, coursEntame: suivies.length > 0 };
   const regle = regleDuJour(etat, lecons, dues > 0, jour, (t) => poids[t] ?? 0);
   if (regle && (regle.jours <= JOURS_D_ECHEANCE || passe || suivies.length > 0 || publiees.length > 0)) {
     const { jours, veille, libre } = regle;

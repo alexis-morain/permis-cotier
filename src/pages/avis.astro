@@ -38,8 +38,8 @@ const RAISONS = JSON.stringify({
       une question qui te paraît fausse, le bouton de signalement est sous la question.
     </p>
 
-    <form class="avis" id="avis" method="post" enctype="text/plain"
-      action={`mailto:${ADRESSE}`} data-adresse={ADRESSE} data-site={SITE.domaine} data-page-max={LONGUEUR_PAGE_MAX} data-turnstile={CLE_TURNSTILE} data-envoi={ENVOI} data-raisons={RAISONS}>
+    <form class="avis" id="avis" method="post"
+      data-adresse={ADRESSE} data-site={SITE.domaine} data-page-max={LONGUEUR_PAGE_MAX} data-turnstile={CLE_TURNSTILE} data-envoi={ENVOI} data-raisons={RAISONS}>
       {/* Le pied de page du site renvoie ici avec `?page=<chemin>` : la page d'où
           part la remarque, affichée pour que le visiteur sache ce qui est joint. */}
       <p class="discret page-origine" id="page-origine" hidden>
@@ -85,6 +85,14 @@ const RAISONS = JSON.stringify({
         <div class="cf-turnstile" data-sitekey={CLE_TURNSTILE} data-language="fr"
           data-action="avis" data-appearance="interaction-only"></div>
       )}
+      {/* Le courrier sans JavaScript : voir `signaler.astro`. */}
+      <noscript>
+        <style is:inline>#envoyer { display: none; }</style>
+        <p>
+          <button class="bouton bouton--principal" type="submit"
+            formaction={`mailto:${ADRESSE}`} formenctype="text/plain">Préparer mon avis</button>
+        </p>
+      </noscript>
       <p>
         <button class="bouton bouton--principal" id="envoyer" type="submit">
           {ENVOI_EN_LIGNE ? 'Envoyer mon avis' : 'Préparer mon avis'}
