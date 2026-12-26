@@ -1,0 +1,33 @@
+id: titre-conduite-0034
+option: cotier
+theme: titre-conduite
+notion: titre-sanctions
+famille: alcool-stupefiants-peines
+statut: publie
+difficulte: 3
+enonce: >-
+  Un conducteur de bateau à moteur soumis au permis est contrôlé en mer. Il dépasse la
+  limite d'alcool, et l'analyse établit aussi un usage de stupéfiants. Quel effet sur les
+  peines encourues ?
+propositions:
+  - id: a
+    texte: "Aucun, seule l'infraction d'alcool est retenue"
+  - id: b
+    texte: "Elles passent à cinq ans d'emprisonnement et 15 000 euros d'amende"
+  - id: c
+    texte: "Seule l'amende augmente, la peine de prison reste la même"
+reponses:
+  - b
+explication: >-
+  L'alcool seul, à partir de la limite, expose à trois ans d'emprisonnement et 9 000 euros
+  d'amende. Les stupéfiants seuls exposent aux mêmes peines. Les deux ensemble portent les
+  peines à cinq ans d'emprisonnement et 15 000 euros d'amende.
+sources:
+  - texte: Code des transports, article L. 5242-25, I et II
+    ref: code-transports
+  - texte: Code des transports, article L. 5242-26
+    ref: code-transports
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude
