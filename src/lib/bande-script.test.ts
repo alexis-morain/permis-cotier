@@ -55,8 +55,9 @@ describe('le script en ligne de la bande', () => {
   it('reste petit : il est dans le HTML de chaque visite de l’accueil', () => {
     // 9 000 jusqu'à la reprise d'un examen laissé en route, qui ajoute un cas ;
     // 9 700 jusqu'au tri d'un stockage abîmé, que `charger` fait pour tous ;
-    // 10 200 jusqu'à la règle du plan, pour que la bande et la fiche disent la même chose.
-    expect(code.length).toBeLessThan(13200);
+    // 10 200 jusqu'à la règle du plan, pour que la bande et la fiche disent la même chose ;
+    // 13 200 jusqu'à la série d'entraînement quittée en route, un cas de plus.
+    expect(code.length).toBeLessThan(13900);
     expect(code).not.toContain('Signaux et pavillons');
   });
 

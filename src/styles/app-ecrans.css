@@ -590,7 +590,10 @@ html[data-app] .reglagesApp a.cellules__ligne .reglagesApp__valeur {
 }
 /* Les thèmes ouverts et les chiffres des examens à gros corps : la colonne du
    nom peut rétrécir, les chiffres passent à la ligne plutôt que sortir de la carte. */
-html[data-app] .maitrise a { grid-template-columns: minmax(0, 1fr) auto; }
+html[data-app] .maitrise a { display: flex; flex-wrap: wrap; }
+html[data-app] .maitrise__nom { flex: 1 1 8em; }
+html[data-app] .maitrise__pourcent { margin-left: auto; }
+html[data-app] .maitrise__jauge { flex: 0 0 100%; }
 html[data-app] .maitrise a b { hyphens: auto; overflow-wrap: break-word; }
 html[data-app] .examens-chiffres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); }
 html[data-app] .reglagesApp a.cellules__ligne .cellules__chevron { margin-left: auto; }
@@ -598,5 +601,33 @@ html[data-app] .reglagesApp a.cellules__ligne .cellules__chevron { margin-left: 
 /* Les derniers examens de la fiche : au grand texte, la date, le rail et le
    score ne tiennent plus sur une ligne de 390 pt. Le rail passe dessous,
    comme les jauges par thème du résultat. */
-html[data-app] .barres__barre { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.5rem; }
-html[data-app] .barres__rail { grid-column: 1 / -1; grid-row: 2; }
+html[data-app] .barres__barre { display: flex; flex-wrap: wrap; row-gap: 0.5rem; }
+html[data-app] .barres__barre .etiquette { margin-left: auto; }
+html[data-app] .barres__rail { order: 1; flex: 0 0 100%; }
+
+/* La Fiche au plus grand texte d'iOS (53 px de corps) sur 375 px de large :
+   chaque bloc garde la largeur de l'écran et passe à la ligne. Les bornes en
+   vw et en pixels ne jouent qu'aux tailles d'accessibilité. */
+html[data-app] .fiche .bouton {
+  max-width: 100%;
+  padding-inline: min(1.25rem, 24px);
+  white-space: normal;
+  text-align: center;
+}
+html[data-app] .fiche .encadre { padding-inline: min(1.25rem, 24px); }
+html[data-app] :is(.fiche, .maitrise) .etiquette { max-width: 100%; white-space: normal; }
+html[data-app] .indice__nombre .display { font-size: min(clamp(5rem, 28vw, 7.5rem), 40vw); }
+html[data-app] .indice__puce { flex: none; }
+html[data-app] .fiche__details summary::after { margin-inline-end: 0.15rem; }
+html[data-app] .jour > * { min-width: 0; }
+html[data-app] .jour__chiffre { flex-wrap: wrap; }
+/* Quatorze cases sur une ligne, ou deux semaines de sept dès 28 px de corps :
+   la lettre du jour ne tenait plus dans sa case. */
+html[data-app] .jours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp((100% - 53px) / 14, (1rem - 28px) * 999, (100% - 25px) / 7), 1fr));
+}
+/* La section « L'app » : le mot long se coupe, le chevron reste à droite. */
+html[data-app] .lapp .cellules__ligne { flex-wrap: wrap; row-gap: 0; }
+html[data-app] .lapp a.cellules__ligne { flex-wrap: nowrap; }
+html[data-app] .lapp a.cellules__ligne > :first-child { flex: 1 1 0; min-width: 0; hyphens: auto; overflow-wrap: break-word; }

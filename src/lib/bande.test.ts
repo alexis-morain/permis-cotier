@@ -3,7 +3,7 @@
  * part d'un `Etat` écrit à la main et d'un jour posé : ni horloge ni stockage.
  */
 import { describe, it, expect } from 'vitest';
-import { EXAMEN_REPRIS_MS, choisirBande, derniersExamens, type LeconBande } from './bande';
+import { EXAMEN_REPRIS_MS, choisirBande, derniersExamens, type LeconBande, serieLaissee } from './bande';
 import { SAUVEGARDE_PERIMEE_MS } from './session';
 import { enregistrerExamen, enregistrerReponse, etatInitial, terminerLecon, type Etat } from './progression';
 import { joursAvant as joursAvantProfil } from './profil';
@@ -270,5 +270,49 @@ describe('un examen laissé en route, sauvegarde abîmée', () => {
   it('un index hors de la série ne propose rien', () => {
     const etat = { ...etatInitial(), enCours: { mode: 'examen' as const, theme: null, ids, index: 9, selections: [], echeance: null, journal: [], majLe: 1000 } };
     expect(choisirBande(etat, lecons, ids, JOUR, {}, 2000)).toEqual({ cas: 'nouveau' });
+  });
+});
+
+describe('une série d’entraînement quittée en route', () => {
+  const MAINTENANT = Date.parse('2026-10-04T10:00:00Z');
+  const serie = (autres: object = {}) => ({
+    mode: 'entrainement' as const, theme: '/entrainement/vhf', ids, index: 2, selections: [], echeance: null, journal: [],
+    majLe: MAINTENANT - 60_000, ...autres,
+  });
+  const choisirA = (etat: Etat) => choisirBande(etat, lecons, ids, JOUR, {}, MAINTENANT);
+  const avec = (autres: object = {}): Etat => ({ ...etatInitial(), enCoursSerie: serie(autres) });
+
+  it('se signale, avec l’adresse où la reprendre', () => {
+    expect(choisirA(avec())).toEqual({
+      cas: 'serie', question: 3, total: 4, href: '/entrainement/vhf', prochaine: lecons[0], coursEntame: false,
+    });
+  });
+
+  it('laisse passer l’examen blanc en route, et le jour de l’épreuve', () => {
+    const examen = { ...serie(), mode: 'examen' as const, theme: null };
+    expect(choisirA({ ...avec(), enCours: examen }).cas).toBe('enCours');
+    expect(choisirA({ ...avec(), dateExamen: JOUR }).cas).toBe('jourJ');
+  });
+
+  it('s’oublie après un jour', () => {
+    expect(choisirA(avec({ majLe: MAINTENANT - 25 * 3600 * 1000 })).cas).toBe('nouveau');
+  });
+
+  it('à peine ouverte, ne se signale pas : l’écran de jeu ne la proposerait pas', () => {
+    expect(choisirA(avec({ index: 0 })).cas).toBe('nouveau');
+    expect(choisirA(avec({ index: 0, corrigee: true, selections: [['a']] })).cas).toBe('serie');
+  });
+
+  it.each([
+    ['une question retirée', { ids: ['vhf-0', 'retiree'], index: 1 }],
+    ['un index hors de la série', { index: 9 }],
+    ['une adresse d’ailleurs', { theme: 'https://ailleurs.fr/entrainement/vhf' }],
+    ['pas d’adresse', { theme: null }],
+  ])('%s : rien', (_, autres) => {
+    expect(choisirA(avec(autres)).cas).toBe('nouveau');
+  });
+
+  it.each(['/revoir', '/entrainement/melange', '/entrainement/notion/feux-cotier'])('reconnaît %s', (theme) => {
+    expect(serieLaissee(avec({ theme }), ids, MAINTENANT)?.href).toBe(theme);
   });
 });

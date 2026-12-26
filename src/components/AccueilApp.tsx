@@ -5,7 +5,7 @@ import { groupeDuTheme } from '../lib/groupes';
 import { phraseDuJour, planDeRevision } from '../lib/plan';
 import type { QuestionConnue } from '../lib/profil';
 import { surProgressionChangee } from '../lib/vivant';
-import { examenLaisse } from '../lib/bande';
+import { examenLaisse, serieLaissee } from '../lib/bande';
 import { horsPlan, momentDeLEpreuve } from '../lib/regle-du-jour';
 import { aRevoir, dateDuJour, depuisLe, dernierExamen, echeance, joursDeSuite, reprise, type LeconAccueil } from '../lib/accueil';
 import JourEpreuve, { ARelire } from './profil/JourEpreuve';
@@ -52,8 +52,10 @@ export default function AccueilApp({ lecons, banque }: Props) {
   // ouvrir un autre par-dessus.
   const laisse = examenLaisse(etat, ids);
   const moment = laisse ? null : momentDeLEpreuve(etat.dateExamen, jour);
+  // Puis la série d'entraînement quittée en route, sauf quand l'épreuve est là.
+  const serieEnRoute = laisse || moment ? null : serieLaissee(etat, ids);
   const geste = plan?.aujourdhui[0] ?? horsPlan(etat, lecons, revoir.etat === 'du');
-  const tete = laisse ? 'examen' : (moment ?? geste.type);
+  const tete = laisse ? 'examen' : (moment ?? (serieEnRoute ? 'reprise' : geste.type));
   const ligneDuPlan = !laisse && plan?.phrase ? (
     <p className="accueilApp__ligne">{plan.jours === 1 ? plan.phrase : phraseDuJour(plan)}</p>
   ) : null;
@@ -97,6 +99,15 @@ export default function AccueilApp({ lecons, banque }: Props) {
         <p className="accueilApp__ligne">{laisse ? `Laissé à la question ${laisse.question} sur ${laisse.total}.` : phraseExamen}</p>
         {ligneDuPlan}
         <a className="bouton bouton--principal accueilApp__bouton" href="/examen">{laisse ? 'Reprendre l’examen' : 'Faire un examen blanc'}</a>
+        {aRelire}
+      </section>
+    ),
+    reprise: serieEnRoute && (
+      <section key="reprise" className="accueilApp__tete" aria-labelledby="accueil-tete">
+        <h2 id="accueil-tete" className="accueilApp__titre">{serieEnRoute.href === '/revoir' ? 'Ta série du jour' : 'Ta série d’entraînement'}</h2>
+        <p className="accueilApp__ligne">Laissée à la question {serieEnRoute.question} sur {serieEnRoute.total}.</p>
+        {ligneDuPlan}
+        <a className="bouton bouton--principal accueilApp__bouton" href={serieEnRoute.href}>Reprendre la série</a>
         {aRelire}
       </section>
     ),
