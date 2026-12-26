@@ -317,3 +317,37 @@ describe('un examen blanc laissé en route', () => {
     expect(screen.queryByText(/^Aujourd’hui :/)).toBeNull();
   });
 });
+
+describe('une série quittée en route', () => {
+  const serie = (theme: string, majLe = Date.now()) => ({
+    mode: 'entrainement' as const, theme, ids, index: 1, selections: [[], []], echeance: null, journal: [], majLe,
+  });
+
+  it('prend le bouton jaune, et laisse le reste dans « Ensuite »', () => {
+    afficher({ ...etatInitial(), enCoursSerie: serie('/entrainement/balisage') });
+    expect(screen.getByRole('heading', { name: 'Ta série d’entraînement' })).toBeTruthy();
+    expect(screen.getByText('Laissée à la question 2 sur 2.')).toBeTruthy();
+    expect(lien('Reprendre la série')).toBe('/entrainement/balisage');
+    expect(document.querySelectorAll('.bouton--principal')).toHaveLength(1);
+    expect(lien(/Commencer le cours/)).toBe('/cours/balisage/a');
+    expect(lien(/Examen blanc/)).toBe('/examen');
+  });
+
+  it('garde la ligne du plan quand l’épreuve a une date', () => {
+    afficher({ ...etatInitial(), dateExamen: '2026-10-20', enCoursSerie: serie('/revoir') });
+    expect(screen.getByRole('heading', { name: 'Ta série du jour' })).toBeTruthy();
+    expect(lien('Reprendre la série')).toBe('/revoir');
+    expect(screen.getByText(/^Aujourd’hui :/)).toBeTruthy();
+  });
+
+  it('s’oublie après un jour', () => {
+    afficher({ ...etatInitial(), enCoursSerie: serie('/revoir', Date.now() - 25 * 3600 * 1000) });
+    expect(screen.queryByText('Reprendre la série')).toBeNull();
+  });
+
+  it('attend derrière l’examen blanc en route', () => {
+    afficher({ ...etatInitial(), enCours: { ...serie(''), mode: 'examen', theme: null }, enCoursSerie: serie('/revoir') });
+    expect(lien('Reprendre l’examen')).toBe('/examen');
+    expect(screen.queryByText('Reprendre la série')).toBeNull();
+  });
+});

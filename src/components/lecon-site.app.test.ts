@@ -7,6 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/dom';
 import { monterLecon, ID_LECON } from './lecon-site';
 import { evenement } from '../lib/mesure';
+import { noterLaFin } from '../lib/lecon-pas';
 import { vibrer } from '../lib/natif';
 
 vi.mock('../lib/cible', () => ({ POUR_APP: true }));
@@ -74,6 +75,17 @@ describe('la leçon dans l’app', () => {
     expect(bas.querySelector('a.bouton--principal')?.textContent).toBe('Leçon suivante : Chenal préféré');
     expect(document.querySelector('.fin__actions')?.textContent).not.toContain('Leçon suivante');
     expect(screen.getAllByRole('link', { name: 'Leçon suivante : Chenal préféré' })).toHaveLength(1);
+  });
+
+  it('après une vérification ratée, colle « Refaire la leçon » en bas et rend la suite à la liste', () => {
+    window.history.replaceState({ index: 7 }, '', '/cours/balisage/signaux-portuaires');
+    noterLaFin('signaux-portuaires', { bonnes: 1, total: 3 });
+    monter();
+    const principaux = document.querySelectorAll('.ecran--fin .bouton--principal');
+    expect(principaux).toHaveLength(1);
+    expect(principaux[0]!.textContent).toBe('Refaire la leçon');
+    expect(principaux[0]!.closest('.lecon__suite')).toBeTruthy();
+    expect(document.querySelector('.fin__actions')?.textContent).toContain('Leçon suivante : Chenal préféré');
   });
 
   it('garde la série d’où l’on vient comme geste principal, la suite dans la liste', () => {

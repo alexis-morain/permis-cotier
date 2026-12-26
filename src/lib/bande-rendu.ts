@@ -108,6 +108,17 @@ function contenu(bande: Exclude<Bande, { cas: 'nouveau' }>): Contenu {
         suite: null,
       };
     }
+    case 'serie': {
+      const { question, total, href, prochaine, coursEntame } = bande;
+      const duJour = href === '/revoir';
+      return {
+        titre: duJour ? 'Ta série du jour t’attend.' : 'Ta série d’entraînement t’attend.',
+        phrase: `Tu l’as laissée à la question ${question} sur ${total}. Tes réponses sont gardées.`,
+        principal: { texte: 'Reprendre la série', href, geste: duJour ? 'revoir' : 'entrainement' },
+        second: prochaine ? cours(prochaine, coursEntame) : EXAMEN,
+        suite: null,
+      };
+    }
     case 'jourJ':
       return {
         titre: 'Ton examen, c’est aujourd’hui.',

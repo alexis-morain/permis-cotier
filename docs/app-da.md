@@ -221,6 +221,11 @@ n / m » compte l'écran où l'on est : un neuvième dès le premier, pleine à 
   jamais ouvert garde « 78 questions », sans jauge vide. « Retenue » est celle de
   la Fiche (`maitriseParTheme`). La liste se relit sur `app:progression`.
 
+- **Une série laissée en route** se reprend depuis l'Accueil, comme un examen :
+  « Laissée à la question 4 sur 20. », bouton « Reprendre la série ». Elle passe après
+  l'examen en route, le jour J et l'après-épreuve, et s'oublie au bout de 24 h
+  (`serieLaissee`, `src/lib/bande.ts`).
+
 - **Plein écran pendant l'épreuve** : dès qu'une série commence, l'app cache la
   barre d'onglets (plugin natif `Ecran.pleinEcran({ actif })`, voir
   `natif.ts` → `modeConcentration`). Elle revient au résultat ou à l'arrêt.
@@ -272,6 +277,12 @@ traînent pas dans l'écran de contenu). Les jalons n'existent plus, ni dans l'a
 ni sur le site. En bas, une section « L'app » : version de banque, « À propos »,
 « Crédits et licences », « Réglages », « Signaler une erreur ». C'est le seul
 écran qui porte ce que le pied de page web disait partout.
+
+**En très grand texte** (AX3 à AX5), la Fiche reste sur ses lignes par
+`flex-wrap` : l'étiquette du score, le pourcentage d'un thème ou une jauge passe à la
+ligne quand la place manque, et les quatorze jours se lisent en deux rangées de
+sept. Rien n'est coupé ni posé sur un autre texte.
+`scripts/verifier-petit-ecran.mjs` le contrôle à 40, 47 et 53 pt.
 
 **Pas de réglage d'apparence** (`dark-mode.md`) : l'app suit le système partout.
 Un « Clair » ou « Sombre » enregistré avant ne s'applique plus ; le site garde

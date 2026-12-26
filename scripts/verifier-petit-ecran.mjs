@@ -10,8 +10,9 @@
  *
  * La zone sûre du haut (20 pt sur SE) n'existe pas dans Chromium : elle est
  * posée en `padding-top` sur `html`, ce qui décale tout de la même façon. Le
- * Dynamic Type ne se mesure que sur l'écran de départ de l'examen : la taille
- * de base y est posée à la main, aux trois plus grands réglages d'iOS.
+ * Dynamic Type ne se mesure que sur l'écran de départ de l'examen et sur la
+ * Fiche : la taille de base y est posée à la main, aux trois plus grands
+ * réglages d'iOS.
  *
  *   node scripts/verifier-petit-ecran.mjs [dossier]   # dist-app par défaut
  *
@@ -200,6 +201,49 @@ async function departAgrandi(navigateur, origine, corps) {
   }
 }
 
+/** Une Fiche remplie : cinq examens blancs, une épreuve dans vingt jours, des questions vues, dont des ratées. */
+function progression(ids) {
+  const jour = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const questions = Object.fromEntries(ids.map((id, i) => [id, {
+    vues: 2, ratees: i % 3 ? 0 : 2, derniereReussie: i % 3 > 0, succes: i % 3, revoirLe: jour(0), vueLe: jour(-1 - (i % 9)),
+  }]));
+  const examens = [39, 38, 36, 30, 28].map((bonnes, i) => ({ date: jour(-1 - i), bonnes, total: 40, reussi: bonnes >= 35 }));
+  return { version: 1, questions, examens, dateExamen: jour(20), activite: { [jour(-1)]: 12, [jour(-2)]: 20 } };
+}
+
+/** La Fiche à un très grand corps : ce qui sort de l'écran, et les étiquettes posées sur un texte. */
+async function ficheAgrandie(navigateur, origine, corps) {
+  const contexte = await navigateur.newContext({ viewport: { width: LARGEUR, height: HAUTEUR }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  try {
+    const page = await contexte.newPage();
+    page.setDefaultTimeout(15_000);
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+    const ids = ['balisage', 'feux-marques', 'meteo', 'vhf'].flatMap((t) => [1, 2, 3, 4].map((n) => `${t}-000${n}`));
+    await page.addInitScript(([c, etat]) => {
+      localStorage.setItem('permis-cotier:progression', etat);
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('font-size', `${c}px`, 'important'); });
+    }, [corps, JSON.stringify(progression(ids))]);
+    await page.goto(`${origine}/profil`, { waitUntil: 'load', timeout: 30_000 });
+    await page.waitForSelector('.barres__barre');
+    return await page.evaluate(([c, largeur]) => {
+      for (const d of document.querySelectorAll('main details')) d.open = true;
+      const visibles = [...document.querySelectorAll('main *')].filter((e) => !e.closest('.visuellement-cache') && e.getBoundingClientRect().width);
+      const mot = (e) => `« ${e.textContent.trim().slice(0, 40)} »`;
+      const sortis = visibles
+        .filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > largeur + 0.5; })
+        .map((e) => `Fiche à ${c} pt : ${mot(e)} sort de l’écran`);
+      const couverts = [...document.querySelectorAll('.barres__barre')].filter((b) => {
+        const d = b.querySelector('.barres__date').getBoundingClientRect();
+        const s = b.querySelector('.etiquette').getBoundingClientRect();
+        return s.left < d.right && s.top < d.bottom && d.top < s.bottom;
+      }).map((b) => `Fiche à ${c} pt : le score couvre la date, ${mot(b)}`);
+      return [...sortis, ...couverts];
+    }, [corps, LARGEUR]);
+  } finally {
+    await contexte.close();
+  }
+}
+
 async function principal() {
   const dist = resolve(RACINE, process.argv[2] ?? 'dist-app');
   if (!existsSync(join(dist, 'examen.html')) && !existsSync(join(dist, 'examen/index.html'))) {
@@ -214,6 +258,7 @@ async function principal() {
   const navigateur = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
   const toutes = [];
   const departs = [];
+  const fiches = [];
   try {
     for (const p of PARCOURS) {
       const m = await parcourir(navigateur, origine, p);
@@ -226,11 +271,13 @@ async function principal() {
     toutes.push({ parcours: '/bienvenue (étape 3)', rang: 1, ...etape3 });
     for (const corps of GRANDS_CORPS) departs.push(...(await departAgrandi(navigateur, origine, corps)));
     console.log(`${'/examen (départ, AX3 à AX5)'.padEnd(30)} ${departs.length} boutons mesurés`);
+    for (const corps of GRANDS_CORPS) fiches.push(...(await ficheAgrandie(navigateur, origine, corps)));
+    console.log(`${'/profil (AX3 à AX5)'.padEnd(30)} ${fiches.length} débordement(s)`);
   } finally {
     await navigateur.close();
     serveur.close();
   }
-  const fautes = [...defauts(toutes), ...debordements(departs)];
+  const fautes = [...defauts(toutes), ...debordements(departs), ...fiches];
   for (const f of fautes) console.log(`  DÉFAUT : ${f}`);
   if (toutes.length < VUES_AU_MOINS) {
     console.log(`  DÉFAUT : ${toutes.length} questions illustrées vues, il en faut ${VUES_AU_MOINS} pour que la mesure vaille`);
