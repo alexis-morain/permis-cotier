@@ -17,10 +17,10 @@ Pourboire (TestFlight : achats en bac à sable)
 • Fiche > Soutenir le projet : si les trois achats sont en vente chez Apple, « Un pourboire » apparaît avec trois cellules et leur prix ; sinon, ni bloc ni erreur.
 • Toucher « Un café » : la feuille d’Apple ; annuler ne dit rien, acheter affiche « Merci ».
 • VoiceOver : chaque cellule se lit « Un café, 1,99 € » ; le merci est annoncé.
-• « Faire un don » : GitHub Sponsors, Ko-fi, Buy Me a Coffee, PayPal s’ouvrent dans Safari intégré.
+• « Faire un don » : les quatre liens s’ouvrent dans Safari intégré.
 
 Ce qui reste en haut, ce qui colle en bas
-• Série corrigée avec une longue explication, défiler : la croix, le rail et le compteur restent visibles. Leçon en vérification, Réglages, Tes erreurs : « Retour » reste en haut ; dans une leçon, la ligne « Leçon n / m » colle dessous.
+• Série corrigée avec une longue explication, défiler : la croix, le rail et le compteur restent visibles. Leçon, Réglages, Tes erreurs : « Retour » reste en haut ; dans une leçon, la ligne « Leçon n / m » colle dessous.
 • Vérification de fin de leçon, question avec image : une fois une réponse cochée, « Valider » est visible au-dessus de la barre d’onglets, sans défiler.
 • Taille de texte maximale, clair et sombre : rien ne chevauche.
 
@@ -34,5 +34,4 @@ Examen
 • La croix > attendre : le compte baisse, la question ne change pas sous la feuille ; passé 20 s, « Continuer l’examen » passe à la suivante.
 
 Divers
-• Réglages en texte maximal : « Questions par jour » empilé sans chevauchement.
 • Temps entre le toucher de l’icône et l’Accueil affiché, app fermée puis rouverte.
