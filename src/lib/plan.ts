@@ -24,8 +24,8 @@
  * 7. Aujourd'hui, deux choses au plus, dans cet ordre : l'examen blanc s'il est
  *    dû, les leçons du jour, les questions dues. Cours fini et rien de tout ça à
  *    faire, le thème le plus faible, tant que l'objectif du jour n'est pas
- *    atteint. Ce qui est fait sort de la liste. Une leçon refaite aujourd'hui compte comme une leçon du jour : la
- *    progression ne garde que la dernière date.
+ *    atteint. Ce qui est fait sort de la liste. Une leçon refaite aujourd'hui
+ *    compte comme une leçon du jour : la progression ne garde que la dernière date.
  */
 import { aRevoir } from './accueil';
 import { dateLisible, jourPlus, joursAvant } from './jour';
