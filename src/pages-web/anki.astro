@@ -1,0 +1,67 @@
+---
+/**
+ * L'export de la banque pour Anki, sur le site seulement : la page et son
+ * fichier sont branchés par `injectRoute` dans `astro.config.mjs`, hors de la
+ * cible « app ». Le format est décrit dans `lib/anki.ts`.
+ */
+import Base from '../layouts/Base.astro';
+import { questionsPubliees, versionBanque } from '../lib/banque';
+import { DEPOT } from '../lib/seo';
+
+const total = (await questionsPubliees()).length;
+const version = versionBanque();
+---
+
+<Base
+  titre="Les questions du permis côtier dans Anki"
+  description={`Les ${total} questions du site en cartes Anki, un paquet par thème, avec l’explication et la source au verso. Fichier gratuit, sous licence libre.`}
+  miettes={[{ nom: 'Entraînement', chemin: '/entrainement' }, { nom: 'Anki', chemin: '/anki' }]}
+>
+  <div class="page page--etroite" style="padding-block:2.5rem 0">
+    <h1>Les questions dans Anki</h1>
+    <p>
+      Anki est un logiciel libre de cartes à réviser. Il te remontre chaque carte au moment où tu
+      risques de l’oublier. Si tu l’utilises déjà, voici toute la banque du site dans un fichier.
+    </p>
+    <p>
+      Au recto, la question, son schéma s’il y en a un, et les propositions. Au verso, la réponse,
+      l’explication et les textes cités. Les cartes sont rangées par thème.
+    </p>
+    <p>
+      <a class="bouton bouton--principal" href="/permis-cotier-anki.txt" download={`permis-cotier-anki-${version}.txt`}>Télécharger le fichier</a>
+    </p>
+    <p class="discret">{total} questions, banque version {version}.</p>
+
+    <h2>L’importer en trois étapes</h2>
+    <ol>
+      <li>Télécharge le fichier sur ton ordinateur. Il faut Anki 2.1.54 ou plus récent.</li>
+      <li>Dans Anki, ouvre le menu Fichier, puis Importer, et choisis le fichier.</li>
+      <li>
+        Vérifie que le type de note est « Basique » (« Basic » en anglais) et que les notes
+        existantes sont mises à jour. Puis lance l’import.
+      </li>
+    </ol>
+
+    <h2>Quand la banque change</h2>
+    <p>
+      Reprends le fichier ici et importe-le de la même façon. Les cartes déjà là sont mises à jour
+      et gardent leur progression, les nouvelles s’ajoutent. Ce que tu as modifié toi-même sur une
+      carte, étiquettes comprises, est remplacé. Une question retirée du site reste dans ton Anki.
+    </p>
+
+    <h2>Ce qu’Anki ne fait pas</h2>
+    <p>
+      Une carte ne corrige pas ta réponse et n’a pas de chrono. Pour te mettre dans les conditions
+      de l’épreuve, passe un <a href="/examen">examen blanc</a>.
+    </p>
+
+    <h2>Licence</h2>
+    <p>
+      Les questions sont sous licence
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>. Tu peux les
+      partager et les modifier, si tu cites Alexis Morain et lepermiscotier.fr et si tu gardes la
+      même licence. Chaque carte porte déjà cette mention. Les fichiers d’origine sont sur
+      <a href={DEPOT}>GitHub</a>.
+    </p>
+  </div>
+</Base>
