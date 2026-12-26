@@ -458,7 +458,7 @@ describe('la remesure du 4 octobre', () => {
     const bloc = document.querySelector('.indice')!;
     expect(bloc.className).toContain('indice--examens');
     expect(document.querySelector('.indice__palier')!.textContent).toBe('En route');
-    expect(document.querySelector('.indice__texte')!.textContent).toContain('Ton dernier examen blanc est recalé de peu, 9 erreurs pour cinq admises.');
+    expect(document.querySelector('.indice__texte')!.textContent).toContain('Ton dernier examen blanc est recalé, 9 erreurs pour cinq admises.');
     // L'indice reste lisible, nommé, après le palier.
     expect(bloc.firstElementChild!.className).toBe('indice__texte');
     expect(document.querySelector('.indice__nombre')!.textContent).toBe('Indice 35 / 100');
@@ -564,6 +564,23 @@ describe('les derniers examens blancs', () => {
     render(<ProfilCandidat banque={banque} totalLecons={105} />);
     expect(document.querySelectorAll('.barres > li')).toHaveLength(10);
     expect(document.querySelector('.examens-chiffres')!.textContent).toContain('12examens passés');
+  });
+
+  it('ouvre les examens gardés question par question, et laisse les autres en simple ligne', () => {
+    let e = enregistrerExamen(etatInitial(), { date: '2026-10-01', bonnes: 28, total: 40, reussi: false });
+    e = enregistrerExamen(e, {
+      date: '2026-10-12', bonnes: 37, total: 40, reussi: true,
+      detail: { graine: 7, reponses: [['vhf-0', 'a']] },
+    });
+    // Un examen vide, que la liste écarte, ne décale pas le rang du lien.
+    e = enregistrerExamen(e, { date: '2026-10-13', bonnes: 0, total: 0, reussi: false });
+    sauvegarder(e);
+    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    const rangees = [...document.querySelectorAll('.barres > li')];
+    expect(rangees).toHaveLength(2);
+    const lien = screen.getByRole('link', { name: 'Revoir l’examen : 37 sur 40, reçu, 12 octobre' });
+    expect(lien.getAttribute('href')).toBe('/profil/examen?n=2');
+    expect(rangees[1]!.querySelector('a')).toBeNull();
   });
 
   it('sans examen passé, tient en une ligne et mène à l’examen blanc', () => {

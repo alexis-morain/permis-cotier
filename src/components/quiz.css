@@ -692,6 +692,15 @@ div.sources ul { margin: 0; }
   .jeu:has(> .resultat__titre, > div > .resultat__titre) { display: flex; align-items: stretch; }
 }
 
+/* Un téléphone zoomé à 200 % : aussi bas que couché, mais étroit. La question
+   reste en colonne, et l'énoncé commençait sous la barre d'action. Les mêmes
+   marges serrées le font remonter au-dessus. */
+@media (max-height: 31.25rem) and (max-width: 43.999rem) {
+  .jeu { gap: 0.5rem; padding-block-start: 0.5rem; }
+  .jeu__actions--collant { padding-block: 0.5rem; }
+  .jeu__actions--collant .bouton { min-height: 2.75rem; padding-block: 0.5rem; }
+}
+
 /* Le carnet de l'examen, à droite de la question : où on en est, le temps qui
    reste, ce qu'il faut pour être reçu, et quarante cases. Rendu toujours,
    caché sous 60 rem où l'en-tête dit déjà le compte ; l'app le cache dans sa

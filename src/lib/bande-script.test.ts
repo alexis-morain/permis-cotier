@@ -53,8 +53,9 @@ describe('le script en ligne de la bande', () => {
   });
 
   it('reste petit : il est dans le HTML de chaque visite de l’accueil', () => {
-    // 9 000 jusqu'à la reprise d'un examen laissé en route, qui ajoute un cas.
-    expect(code.length).toBeLessThan(9700);
+    // 9 000 jusqu'à la reprise d'un examen laissé en route, qui ajoute un cas ;
+    // 9 700 jusqu'au tri d'un stockage abîmé, que `charger` fait pour tous.
+    expect(code.length).toBeLessThan(10200);
     expect(code).not.toContain('Signaux et pavillons');
   });
 
@@ -80,5 +81,12 @@ describe('le script en ligne de la bande', () => {
     localStorage.setItem(CLE_STOCKAGE, '{abîmé');
     expect(executer).not.toThrow();
     expect(document.body.innerHTML).toBe(avant);
+  });
+
+  it('pose la bande depuis les examens lisibles quand un autre est abîmé', () => {
+    const etat = enregistrerExamen(etatInitial(), { date: '2020-01-01', bonnes: 37, total: 40, reussi: true });
+    localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ ...etat, examens: [null, ...etat.examens], enCours: { mode: 'examen' } }));
+    expect(executer).not.toThrow();
+    expect(document.querySelector('.ouverture')?.getAttribute('data-bande')).toBe('recu');
   });
 });

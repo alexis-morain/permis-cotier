@@ -497,6 +497,27 @@ describe('arrêt d’un examen en cours', () => {
     expect(etat.enCours).toBeNull();
   });
 
+  it('n’inscrit qu’une fois un examen repris dans deux onglets', () => {
+    const jouer = () => {
+      for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: /^(Passer|Valider et passer)$/ }));
+    };
+    render(<Quiz mode="examen" questions={trois} />);
+    fireEvent.click(screen.getByRole('button', { name: /Commencer l’examen/ }));
+    // Le second onglet s'ouvre pendant l'examen : il part de la même sauvegarde.
+    const pendant = localStorage.getItem(CLE_STOCKAGE)!;
+    jouer();
+    const examens = JSON.parse(localStorage.getItem(CLE_STOCKAGE)!).examens;
+    expect(examens).toHaveLength(1);
+    cleanup();
+
+    localStorage.setItem(CLE_STOCKAGE, pendant);
+    render(<Quiz mode="examen" questions={trois} />);
+    fireEvent.click(screen.getByRole('button', { name: /Reprendre/ }));
+    localStorage.setItem(CLE_STOCKAGE, JSON.stringify({ ...JSON.parse(localStorage.getItem(CLE_STOCKAGE)!), examens }));
+    jouer();
+    expect(JSON.parse(localStorage.getItem(CLE_STOCKAGE)!).examens).toHaveLength(1);
+  });
+
   it('inscrit un examen mené au bout', () => {
     render(<Quiz mode="examen" questions={trois} />);
     fireEvent.click(screen.getByRole('button', { name: /Commencer l’examen/ }));
@@ -1339,6 +1360,18 @@ describe('le temps, au résultat de l’examen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
     fireEvent.click(screen.getByRole('button', { name: 'Question suivante' }));
     expect(screen.queryByText(/les vingt secondes sont passées/)).toBeNull();
+  });
+});
+
+describe('l’examen gardé question par question', () => {
+  it('inscrit les questions dans l’ordre joué, avec ce qui était coché', () => {
+    render(<Quiz mode="examen" questions={[question('ecluses-0001')]} />);
+    fireEvent.click(screen.getByRole('button', { name: /Commencer l’examen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Deuxième proposition' }));
+    fireEvent.click(screen.getByRole('button', { name: /^(Passer|Valider et passer)$/ }));
+    const [examen] = JSON.parse(localStorage.getItem(CLE_STOCKAGE)!).examens;
+    expect(examen.detail.reponses).toEqual([['ecluses-0001', 'b']]);
+    expect(typeof examen.detail.graine).toBe('number');
   });
 });
 

@@ -48,7 +48,8 @@ if (citeUneFiche(sources)) {
 }
 ---
 
-<aside class="sources">
+{/* Une `section` sans nom, pas un `aside` : le bloc est déjà dans `<main>`. */}
+<section class="sources">
   <h2 class="sources__titre">D’où vient cette réponse</h2>
   <ul>
     {sources.map((s) => (
@@ -73,7 +74,7 @@ if (citeUneFiche(sources)) {
     {phrases.join(' ')}
     Une erreur, un texte modifié ? <a href="/signaler">Signale-le</a>, la correction arrive dans la semaine.
   </p>
-</aside>
+</section>
 
 <style>
   /* La source se lit en légende : encre douce, sur un lavis, le lien reste

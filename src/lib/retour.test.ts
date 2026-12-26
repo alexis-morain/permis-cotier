@@ -49,6 +49,15 @@ describe('le retour vers les réglages', () => {
   });
 });
 
+describe('le retour vers un examen passé', () => {
+  it('accepte son rang, et rien d’autre dans la requête', () => {
+    expect(cheminRetour('?retour=%2Fprofil%2Fexamen%3Fn%3D2')).toBe('/profil/examen?n=2');
+    expect(cheminRetour('?retour=%2Fprofil%2Fexamen')).toBeNull();
+    expect(cheminRetour('?retour=%2Fprofil%2Fexamen%3Fn%3D2%26x%3D1')).toBeNull();
+    expect(libelleRetour('/profil/examen?n=2')).toBe('Revenir à ton examen');
+  });
+});
+
 describe('ajusterRetourApp', () => {
   function page() {
     document.body.innerHTML =

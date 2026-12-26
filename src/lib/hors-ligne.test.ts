@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync } from 'node:fs';
 import {
   PAGES_A_LA_DEMANDE,
+  PAGE_DE_REPLI,
   MOTIF_RECHERCHE,
   GLOB_NOYAU,
   GLOB_HORS_NOYAU,
@@ -202,6 +203,15 @@ describe('reglesALaDemande', () => {
 
   it('tente le réseau avant le cache, pour ne pas figer une page corrigée', () => {
     expect(pages?.handler).toBe('NetworkFirst');
+  });
+
+  it('rend la page de repli, précachée, quand ni le réseau ni le cache ne répondent', () => {
+    expect(pages?.options).toMatchObject({ precacheFallback: { fallbackURL: PAGE_DE_REPLI } });
+    expect(politique(PAGE_DE_REPLI)).toBe('noyau');
+  });
+
+  it('ne rend pas une page à la place d’un fichier JSON', () => {
+    for (const regle of regles.filter((r) => r !== pages)) expect(regle.options).not.toHaveProperty('precacheFallback');
   });
 
   it('sert l’index de la recherche depuis le cache et le rafraîchit derrière', () => {
