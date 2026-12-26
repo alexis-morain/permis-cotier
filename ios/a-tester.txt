@@ -1,59 +1,37 @@
-Exporter et importer sa progression. Puis les tours précédents, jamais essayés sur iPhone.
+Exporter et importer sa progression, série en route, leçon ratée. Rien n’a encore été essayé sur iPhone.
 
 Ce tour
 • Réglages > Changer d’appareil > « Exporter ma progression » : la feuille de partage, AirDrop ou « Enregistrer dans Fichiers ».
 • Autre appareil, « Importer un fichier » : une alerte compare le fichier et l’appareil. Annuler ne change rien. Remplacer : questions, examens, date et sons sont ceux du fichier, les rappels suivent.
 • Importer une photo renommée en .json : refus, rien ne change. VoiceOver lit l’alerte et le résultat.
-
-Tours précédents
-Série en route, leçon ratée, Fiche en grand texte. Puis les tours précédents, jamais essayés.
-
-Ce tour
 • Série du jour : répondre à deux questions, tuer l’app, rouvrir. L’Accueil dit « Laissée à la question N sur 20 » ; « Reprendre la série » y ramène.
 • Fin de leçon, 1 bonne réponse sur 3 : « Pas encore acquis », « Refaire la leçon » en jaune, « Leçon suivante » dessous. À 2 sur 3 : « Leçon faite ».
-• Fiche en texte maximal, clair et sombre : rien ne sort à droite, le score ne couvre pas la date.
+• Fiche et Réglages en texte maximal, clair et sombre : rien ne sort à droite, le score ne couvre pas la date.
 
-Tour précédent
-• Rater un examen blanc, poser l’épreuve à demain : Accueil et Fiche disent « Revois d’abord tes erreurs », bouton « Revoir mes erreurs », liens vers un mémo et les fiches.
+Épreuve
+• Réglages : poser l’épreuve dans 30 jours. Fiche : « D’ici ton épreuve », trois lignes, puis le bouton du jour, le même en haut de l’Accueil. À 7 jours, cours peu avancé : « Le cours entier ne tient pas d’ici là ». Sans date : pas de bloc.
+• Rater un examen blanc, poser l’épreuve à demain : « Revois d’abord tes erreurs », bouton « Revoir mes erreurs », liens vers un mémo et les fiches.
 • Épreuve aujourd’hui : « C’est aujourd’hui », quatre points, « Ouvrir les fiches ». Hier : « Alors, reçu ? » ; « Oui » ouvre le guide, « Pas cette fois » les Réglages.
-• Cours fini, rien à revoir, sans date : l’Accueil propose l’examen blanc.
-• Dix questions d’un thème : « Encore 10 » se voit sans défiler.
-• Réglages en texte maximal : date et interrupteurs entiers.
-• Réglages : poser l’épreuve dans 30 jours. Fiche : « D’ici ton épreuve », trois lignes, puis le bouton du jour. L’Accueil met la même chose en haut. À 7 jours, cours peu avancé : « Le cours entier ne tient pas d’ici là ». Sans date : pas de bloc.
-• Finir un examen blanc, puis Fiche > Derniers examens blancs : la date du nouveau est un lien, toute la ligne se touche. Elle ouvre l’examen, une ligne par question ; toucher une ligne : ton choix, la bonne réponse, l’explication. Retour ramène à la Fiche.
-• Lancer un examen, répondre à trois questions, tuer l’app. La rouvrir : l’Accueil dit « Laissé à la question 4 sur 40 » avec « Reprendre l’examen » en jaune. Ouvrir l’onglet Examen, tuer l’app, revenir : la reprise est toujours proposée.
-• En examen, cocher une réponse puis toucher deux fois très vite « Valider et passer » : on arrive à la question suivante, pas à celle d’après. Sans rien cocher, « Passer » passe à chaque toucher.
-• Entraînement, question à deux bonnes réponses : n’en cocher qu’une, valider. L’autre porte le mot « oubliée ».
-
-Avant
-• Réglages : poser l’épreuve dans 30 jours. Fiche : « D’ici ton épreuve », trois lignes, puis le bouton du jour, le même que sur l’Accueil. À 7 jours, cours peu avancé : « Le cours entier ne tient pas d’ici là ». Sans date : pas de bloc. VoiceOver annonce le titre.
-• Finir un examen blanc, puis Fiche > Derniers examens blancs : toucher la ligne du nouveau ouvre l’examen : date, verdict, une ligne par question (recalé : tes erreurs, puis « Voir les 40 questions »). Une ligne montre ta réponse, la bonne, l’explication. Retour ramène à la Fiche.
-• Examen, trois réponses, tuer l’app, la rouvrir : l’Accueil dit « Laissé à la question 4 sur 40 », « Reprendre l’examen » en jaune. Ouvrir l’onglet Examen sans y toucher, tuer l’app, revenir : la reprise est toujours proposée.
-• En examen, cocher puis toucher deux fois très vite « Valider et passer » : une seule question passe. Sans rien cocher, « Passer » passe à chaque toucher.
-• Entraînement, question à deux bonnes réponses : n’en cocher qu’une, valider. L’autre porte « oubliée », le titre dit « Faux, il en manquait une ».
-• Poser une date d’épreuve, accepter les notifications, puis Réglages > Effacer ma progression : aucun rappel de l’épreuve n’arrive ensuite (J-7, J-3, veille, matin).
-
-Pourboire (TestFlight : achats en bac à sable)
-• Fiche > Soutenir le projet : si les trois achats sont en vente chez Apple, « Un pourboire » apparaît avec trois cellules et leur prix ; sinon, ni bloc ni erreur.
-• Toucher « Un café » : la feuille d’Apple ; annuler ne dit rien, acheter affiche « Merci ».
-• « Faire un don » : les quatre liens s’ouvrent dans Safari intégré.
-
-Ce qui reste en haut, ce qui colle en bas
-• Longue explication, défiler : la croix, le rail et le compteur restent visibles. Leçon, Réglages, Tes erreurs : « Retour » reste en haut ; dans une leçon, la ligne « Leçon n / m » colle dessous.
-• Fin de leçon, question avec image : une réponse cochée, « Valider » se voit au-dessus des onglets, sans défiler.
-
-Leçon finie
-• Finir une leçon > « S’entraîner sur cette notion » > la croix : retour sur « Leçon faite », score et boutons. Rouverte depuis l’onglet Cours, la leçon repart au début.
+• Date posée, notifications acceptées, puis Effacer ma progression : aucun rappel de l’épreuve n’arrive ensuite.
 
 Examen
-• « Refaire un examen », deux ou trois fois : aucune question déjà vue ne revient tant qu’il en reste de neuves dans son thème.
-• En plein examen, tuer l’app, la rouvrir, onglet Examen, attendre 30 s sur « Reprendre à la question N » puis toucher : c’est bien la question N, avec 20 s.
-• Laisser l’examen en arrière-plan une minute puis revenir : noter combien de questions sont passées (une seule attendue).
-• La croix > attendre : le compte baisse, la question ne change pas sous la feuille ; passé 20 s, « Continuer l’examen » passe à la suivante.
-• « Refaire un examen » deux ou trois fois : aucune question déjà vue tant qu’il en reste de neuves dans son thème, thèmes mêlés.
-• En plein examen, tuer l’app, la rouvrir, onglet Examen, attendre 30 s sur « Reprendre à la question N » puis toucher : c’est bien la question N, avec 20 s.
-• Laisser l’examen en arrière-plan une minute puis revenir : noter combien de questions sont passées (une seule attendue).
-• La croix > attendre : le compte baisse, la question ne change pas sous la feuille ; passé 20 s, « Continuer l’examen » passe à la suivante.
+• Finir un examen blanc, puis Fiche > Derniers examens blancs : toucher la ligne ouvre l’examen, une ligne par question ; une ligne montre ton choix, la bonne réponse, l’explication. Retour ramène à la Fiche.
+• Trois réponses, tuer l’app, la rouvrir : l’Accueil dit « Laissé à la question 4 sur 40 », « Reprendre l’examen » en jaune ; c’est bien la question 4, avec 20 s.
+• Cocher puis toucher deux fois très vite « Valider et passer » : une seule question passe. Sans rien cocher, « Passer » passe à chaque toucher.
+• « Refaire un examen » deux ou trois fois : aucune question déjà vue tant qu’il en reste de neuves dans son thème.
+• Arrière-plan une minute puis retour : une seule question passée.
+• La croix > attendre : le compte baisse, la question ne change pas ; passé 20 s, « Continuer l’examen » passe à la suivante.
+
+Entraînement et leçons
+• Question à deux bonnes réponses, n’en cocher qu’une : l’autre porte « oubliée », le titre dit « Faux, il en manquait une ».
+• Dix questions d’un thème : « Encore 10 » se voit sans défiler. Cours fini, rien à revoir, sans date : l’Accueil propose l’examen blanc.
+• Longue explication, défiler : la croix, le rail et le compteur restent visibles ; dans une leçon, « Leçon n / m » colle sous « Retour ».
+• Fin de leçon, question avec image : « Valider » se voit au-dessus des onglets.
+• Finir une leçon > « S’entraîner sur cette notion » > la croix : retour sur « Leçon faite ».
+
+Pourboire (TestFlight : bac à sable)
+• Fiche > Soutenir le projet : trois cellules avec leur prix si les achats sont en vente, sinon rien. « Un café » : annuler ne dit rien, acheter affiche « Merci ».
+• « Faire un don » : la page s’ouvre par-dessus l’app.
 
 Divers
 • App fermée : temps entre le toucher de l’icône et l’Accueil.
