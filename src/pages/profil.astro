@@ -13,7 +13,7 @@ import SoutenirApp from '../components/SoutenirApp.astro';
 // n'est pas un ornement : sans elle, la maîtrise par notion n'a rien à
 // compter et la fiche rendait une liste vide.
 const banque = (await questionsPubliees()).map((q) => ({ id: q.id, theme: q.theme, notion: q.notion }));
-const totalLecons = leconsDuParcours().length;
+const lecons = leconsDuParcours().map((l) => ({ code: l.notion.code, nom: l.notion.nom, chemin: l.chemin }));
 
 // Dans l'app, c'est le seul écran qui porte ce que le pied de page du site
 // dit partout : la version de la banque, les licences, les réglages.
@@ -32,7 +32,7 @@ const liensApp = [
 >
   <div class="page page--etroite">
     <SansScript ecran="Ta fiche" />
-    <ProfilCandidat client:only="react" banque={banque} totalLecons={totalLecons} />
+    <ProfilCandidat client:only="react" banque={banque} lecons={lecons} />
   </div>
 
   {POUR_APP && (

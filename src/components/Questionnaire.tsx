@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { annoncerDateExamen, aujourdhui, charger, enregistrerProfil, sauvegarder } from '../lib/progression';
 import type { Profil } from '../lib/progression';
 import { DEPARTS, MOTIVATIONS, RYTHMES, joursAvant, pointFinal, rappel } from '../lib/profil';
+import { planDeRevision, type LeconDuPlan } from '../lib/plan';
 import { evenement } from '../lib/mesure';
 import { defilerSec } from '../lib/defilement';
 import { POUR_APP } from '../lib/cible';
@@ -23,11 +24,11 @@ type Ecran = 'pourquoi' | 'phrase' | 'depart' | 'rythme' | 'date' | 'prenom' | '
 const ECRANS: readonly Ecran[] = ['pourquoi', 'phrase', 'depart', 'rythme', 'date', 'prenom', 'fin'];
 
 interface Props {
-  /** Questions publiées, pour dire ce que le rythme choisi représente. */
-  totalQuestions: number;
+  /** Les leçons dans l'ordre du cours, pour dire le plan jusqu'à la date posée. */
+  lecons: LeconDuPlan[];
 }
 
-export default function Questionnaire({ totalQuestions }: Props) {
+export default function Questionnaire({ lecons }: Props) {
   const [profil, setProfil] = useState<Profil | null>(null);
   const [dateExamen, setDateExamen] = useState('');
   const [index, setIndex] = useState(0);
@@ -111,6 +112,8 @@ export default function Questionnaire({ totalQuestions }: Props) {
 
   const p = profil;
   const jours = dateExamen ? joursAvant(dateExamen, aujourdhui()) : null;
+  // Sans la banque : l'écran de fin ne montre que le conseil, pas la part du jour.
+  const plan = ecran === 'fin' ? planDeRevision({ ...charger(), profil, dateExamen: dateExamen || null }, [], lecons, aujourdhui()) : null;
   const conseil = DEPARTS.find((d) => d.code === p.depart) ?? DEPARTS[1]!;
   const raison = rappel(p);
 
@@ -280,14 +283,7 @@ export default function Questionnaire({ totalQuestions }: Props) {
             </p>
           )}
           <p>{conseil.conseil}</p>
-          {jours !== null && jours > 0 && p.rythme && (
-            <p className="discret">
-              À {p.rythme} questions par jour, tu en verras {jours * p.rythme} d’ici là. La banque en compte{' '}
-              {totalQuestions}.
-              {jours * p.rythme < totalQuestions &&
-                ` Pour tout voir une fois, il en faudrait ${Math.ceil(totalQuestions / jours)} par jour.`}
-            </p>
-          )}
+          {plan?.phrase && <p className="discret">Dans {plan.jours} jours. {plan.phrase}</p>}
           <div className="jeu__actions">
             <a className="bouton bouton--principal" href={conseil.lien} data-mesure="profil-depart-suite" data-mesure-vers={conseil.code}>
               {conseil.lien === '/cours' ? 'Commencer le cours' : 'Faire un examen blanc'}

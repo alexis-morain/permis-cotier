@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import ProfilCandidat from './ProfilCandidat';
+import { leconsDuParcours } from '../lib/parcours';
 import Questionnaire from './Questionnaire';
 import { monterDateExamen } from './accueil-site';
 import { EVENEMENT_DATE_EXAMEN, aujourdhui, enregistrerReponse, etatInitial, sauvegarder } from '../lib/progression';
@@ -17,6 +18,8 @@ import { EVENEMENT_DATE_EXAMEN, aujourdhui, enregistrerReponse, etatInitial, sau
  * en fait.
  */
 const banque = Array.from({ length: 10 }, (_, i) => ({ id: `vhf-${i}`, theme: 'vhf', notion: 'vhf-canaux' }));
+// Le vrai cours, tel que la page le donne.
+const lecons = leconsDuParcours().map((l) => ({ code: l.notion.code, nom: l.notion.nom, chemin: l.chemin }));
 
 let annonces: (string | null)[];
 const ecouter = (e: Event) => annonces.push((e as CustomEvent<string | null>).detail);
@@ -35,21 +38,21 @@ afterEach(() => {
 describe('la date, depuis la fiche', () => {
   it('s’annonce quand elle est posée', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     fireEvent.change(screen.getByLabelText('Date de l’examen'), { target: { value: '2027-02-01' } });
     expect(annonces).toEqual(['2027-02-01']);
   });
 
   it('s’annonce effacée par le bouton', () => {
     sauvegarder({ ...enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()), dateExamen: '2027-02-01' });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     fireEvent.click(screen.getByRole('button', { name: 'Effacer la date' }));
     expect(annonces).toEqual([null]);
   });
 
   it('s’annonce effacée quand le champ est vidé', () => {
     sauvegarder({ ...enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()), dateExamen: '2027-02-01' });
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     fireEvent.change(screen.getByLabelText('Date de l’examen'), { target: { value: '' } });
     expect(annonces).toEqual([null]);
   });
@@ -57,7 +60,7 @@ describe('la date, depuis la fiche', () => {
 
 describe('la date, depuis le questionnaire de départ', () => {
   function jusquALaDate() {
-    render(<Questionnaire totalQuestions={483} />);
+    render(<Questionnaire lecons={lecons} />);
     for (let i = 0; i < 4; i += 1) {
       fireEvent.click(screen.getByRole('button', { name: /Continuer/ }));
     }
@@ -82,7 +85,7 @@ describe('la date, depuis l’accueil du site', () => {
   it('s’annonce comme sur les deux autres écrans', () => {
     const racine = document.createElement('div');
     document.body.append(racine);
-    monterDateExamen(racine, ['vhf-0'], etatInitial(), aujourdhui());
+    monterDateExamen(racine, { banque, lecons }, etatInitial(), aujourdhui());
     const champ = racine.querySelector<HTMLInputElement>('#date-examen')!;
     fireEvent.input(champ, { target: { value: '2027-03-01' } });
     fireEvent.input(champ, { target: { value: '' } });

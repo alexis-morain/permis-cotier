@@ -7,11 +7,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import ProfilCandidat from './ProfilCandidat';
+import { leconsDuParcours } from '../lib/parcours';
 import ThemesProfil from './ThemesProfil';
 import { charger, enregistrerReponse, etatInitial, sauvegarder } from '../lib/progression';
 
 vi.mock('../lib/cible', () => ({ POUR_APP: true }));
 
+// Le vrai cours, tel que la page le donne.
+const lecons = leconsDuParcours().map((l) => ({ code: l.notion.code, nom: l.notion.nom, chemin: l.chemin }));
 const banque = [{ id: 'vhf-0', theme: 'vhf', notion: 'vhf-canaux' }];
 
 beforeEach(() => {
@@ -22,7 +25,7 @@ afterEach(() => cleanup());
 
 describe('la fiche dans l’app', () => {
   it('relit les réponses écrites dans un autre onglet, sans recharger', () => {
-    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    render(<ProfilCandidat banque={banque} lecons={lecons} />);
     expect(screen.getByText(/Elle se remplit en jouant/)).toBeTruthy();
 
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', false, '2026-09-20'));
@@ -35,7 +38,7 @@ describe('la fiche dans l’app', () => {
 
   describe('Réglages en tête', () => {
     it('met un lien Réglages à côté du titre', () => {
-      render(<ProfilCandidat banque={banque} totalLecons={105} />);
+      render(<ProfilCandidat banque={banque} lecons={lecons} />);
       const lien = screen.getByRole('link', { name: 'Réglages' });
       expect(lien.getAttribute('href')).toBe('/parametres');
       // Dans la ligne du titre, avant tout le reste de la page.
@@ -43,14 +46,14 @@ describe('la fiche dans l’app', () => {
     });
 
     it('invite à poser la date d’examen tant qu’elle manque', () => {
-      render(<ProfilCandidat banque={banque} totalLecons={105} />);
+      render(<ProfilCandidat banque={banque} lecons={lecons} />);
       const invite = screen.getByRole('link', { name: 'Ta date d’examen' });
       expect(invite.getAttribute('href')).toBe('/parametres');
     });
 
     it('se tait quand la date est posée', () => {
       sauvegarder({ ...etatInitial(), dateExamen: '2099-06-01' });
-      render(<ProfilCandidat banque={banque} totalLecons={105} />);
+      render(<ProfilCandidat banque={banque} lecons={lecons} />);
       expect(screen.queryByRole('link', { name: 'Ta date d’examen' })).toBeNull();
       expect(screen.getByRole('link', { name: 'Réglages' })).toBeTruthy();
     });
@@ -72,7 +75,7 @@ describe('la fiche dans l’app', () => {
 
     it('ne porte ni prénom, ni rythme, ni date, ni apparence, ni effacement', () => {
       jouer();
-      render(<ProfilCandidat banque={banqueFournie} totalLecons={105} />);
+      render(<ProfilCandidat banque={banqueFournie} lecons={lecons} />);
       expect(screen.queryByLabelText('Prénom')).toBeNull();
       expect(screen.queryByText('Tes réglages')).toBeNull();
       expect(screen.queryByText(/Apparence/)).toBeNull();
@@ -82,7 +85,7 @@ describe('la fiche dans l’app', () => {
 
     it('montre trois thèmes et un lien vers tous les autres', () => {
       jouer();
-      render(<ProfilCandidat banque={banqueFournie} totalLecons={105} />);
+      render(<ProfilCandidat banque={banqueFournie} lecons={lecons} />);
       const section = screen.getByRole('heading', { name: 'Thème par thème' }).closest('section')!;
       expect(within(section).getAllByRole('listitem').filter((li) => li.querySelector('.maitrise__pourcent'))).toHaveLength(3);
       const lien = within(section).getByRole('link', { name: /Tous les thèmes/ });
@@ -91,7 +94,7 @@ describe('la fiche dans l’app', () => {
 
     it('replie les quatorze jours', () => {
       jouer();
-      render(<ProfilCandidat banque={banqueFournie} totalLecons={105} />);
+      render(<ProfilCandidat banque={banqueFournie} lecons={lecons} />);
       const d = screen.getByText('Tes quatorze derniers jours').closest('details')!;
       expect(d.hasAttribute('open')).toBe(false);
       expect(d.querySelector('ol.jours')).toBeTruthy();
@@ -100,7 +103,7 @@ describe('la fiche dans l’app', () => {
     it('renvoie « plus bas » vers les Réglages', () => {
       jouer();
       sauvegarder({ ...charger(), dateExamen: '2026-01-01' });
-      render(<ProfilCandidat banque={banqueFournie} totalLecons={105} />);
+      render(<ProfilCandidat banque={banqueFournie} lecons={lecons} />);
       expect(screen.getByRole('link', { name: 'dans les Réglages' }).getAttribute('href')).toBe('/parametres');
     });
 

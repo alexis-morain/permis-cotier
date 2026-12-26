@@ -2,8 +2,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import Questionnaire from './Questionnaire';
+import { leconsDuParcours } from '../lib/parcours';
 import { aujourdhui, charger } from '../lib/progression';
 import { jourPlus } from '../lib/jour';
+
+// Le vrai cours, tel que la page le donne.
+const lecons = leconsDuParcours().map((l) => ({ code: l.notion.code, nom: l.notion.nom, chemin: l.chemin }));
 
 beforeEach(() => {
   localStorage.clear();
@@ -18,7 +22,7 @@ function continuer() {
 
 describe('questionnaire de départ', () => {
   it('remonte sec en haut à chaque écran, sans glisser', () => {
-    render(<Questionnaire totalQuestions={483} />);
+    render(<Questionnaire lecons={lecons} />);
     fireEvent.click(screen.getByRole('button', { name: /famille/ }));
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 400 });
     continuer();
@@ -27,7 +31,7 @@ describe('questionnaire de départ', () => {
   });
 
   it('commence par la raison, et l’écrit dès la case cochée', () => {
-    render(<Questionnaire totalQuestions={483} />);
+    render(<Questionnaire lecons={lecons} />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Pourquoi');
     fireEvent.click(screen.getByRole('button', { name: /Louer un bateau/ }));
     expect(charger().profil.motivations).toEqual(['location']);
@@ -35,7 +39,7 @@ describe('questionnaire de départ', () => {
   });
 
   it('va jusqu’au bout, garde tout, et date le remplissage', () => {
-    render(<Questionnaire totalQuestions={483} />);
+    render(<Questionnaire lecons={lecons} />);
     fireEvent.click(screen.getByRole('button', { name: /famille/ }));
     continuer();
     fireEvent.change(screen.getByLabelText(/en une phrase/), { target: { value: 'Emmener mon père pêcher.' } });
@@ -64,7 +68,7 @@ describe('questionnaire de départ', () => {
   });
 
   it('se laisse quitter sans rien exiger', () => {
-    render(<Questionnaire totalQuestions={483} />);
+    render(<Questionnaire lecons={lecons} />);
     expect(screen.getByRole('link', { name: 'Plus tard' }).getAttribute('href')).toBe('/profil');
     continuer();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('avec tes mots');
@@ -73,7 +77,7 @@ describe('questionnaire de départ', () => {
   });
 
   it('finit la phrase du rappel avec la case cochée', () => {
-    render(<Questionnaire totalQuestions={483} />);
+    render(<Questionnaire lecons={lecons} />);
     fireEvent.click(screen.getByRole('button', { name: /Louer un bateau/ }));
     for (let k = 0; k < 6; k++) continuer();
     expect(document.querySelector('.rappel')!.textContent).toBe(
@@ -81,35 +85,25 @@ describe('questionnaire de départ', () => {
     );
   });
 
-  it('dit combien il en faudrait par jour quand le rythme ne suffit pas', () => {
-    render(<Questionnaire totalQuestions={483} />);
+  it('finit sur le plan jusqu’à la date posée', () => {
+    render(<Questionnaire lecons={lecons} />);
+    for (let k = 0; k < 4; k++) continuer();
+    fireEvent.change(screen.getByLabelText(/Date de l’examen/), { target: { value: jourPlus(aujourdhui(), 30) } });
     continuer();
     continuer();
-    continuer();
-    fireEvent.click(screen.getByRole('button', { name: /Tranquille/ }));
-    continuer();
-    fireEvent.change(screen.getByLabelText(/Date de l’examen/), { target: { value: jourPlus(aujourdhui(), 10) } });
-    continuer();
-    continuer();
-    // Dix jours à dix questions : cent sur 483. Il en faudrait 49 par jour.
-    expect(screen.getByText(/À 10 questions par jour/).textContent).toBe(
-      'À 10 questions par jour, tu en verras 100 d’ici là. La banque en compte 483. Pour tout voir une fois, il en faudrait 49 par jour.',
+    expect(screen.getByText(/^Dans 30 jours/).textContent).toMatch(
+      /^Dans 30 jours\. 5 leçons par jour pour finir le cours avant le .+, puis un examen blanc par jour\. D’ici là, un par semaine\.$/,
     );
   });
 
-  it('ne le dit pas quand le rythme suffit', () => {
-    render(<Questionnaire totalQuestions={50} />);
-    for (let k = 0; k < 3; k++) continuer();
-    fireEvent.click(screen.getByRole('button', { name: /Tranquille/ }));
-    continuer();
-    fireEvent.change(screen.getByLabelText(/Date de l’examen/), { target: { value: jourPlus(aujourdhui(), 10) } });
-    continuer();
-    continuer();
-    expect(screen.getByText(/À 10 questions par jour/).textContent).not.toContain('il en faudrait');
+  it('ne dit pas de plan sans date', () => {
+    render(<Questionnaire lecons={lecons} />);
+    for (let k = 0; k < 6; k++) continuer();
+    expect(screen.queryByText(/par jour/)).toBeNull();
   });
 
   it('dit à quoi servent la raison, la phrase et la date', () => {
-    render(<Questionnaire totalQuestions={483} />);
+    render(<Questionnaire lecons={lecons} />);
     expect(document.querySelector('.questionnaire__ecran > .discret')!.textContent).toBe(
       'Coche ce qui te ressemble. C’est la seule réponse qu’on te relira\u00a0: le jour où un examen blanc est recalé.',
     );

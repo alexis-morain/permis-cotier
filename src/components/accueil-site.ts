@@ -19,6 +19,7 @@
  */
 import { annoncerDateExamen, aujourdhui, charger, sauvegarder, type Etat } from '../lib/progression';
 import { aRevoir, dernierExamen, echeanceDe, phraseDeLEcheance } from '../lib/accueil';
+import { planDeRevision, type LeconDuPlan } from '../lib/plan';
 import { evenement } from '../lib/mesure';
 import { ID_DONNEES } from '../lib/bande-rendu';
 import {
@@ -34,6 +35,7 @@ import {
 
 export interface DonneesAccueil {
   banque: QuestionConnue[];
+  lecons: LeconDuPlan[];
 }
 
 /** L'identifiant du bloc JSON que la page écrit, partagé avec la bande. */
@@ -60,8 +62,8 @@ export function lireDonnees(doc: Document): DonneesAccueil | null {
   if (!bloc) return null;
   try {
     const brut = JSON.parse(bloc.textContent ?? '') as Partial<DonneesAccueil>;
-    if (!Array.isArray(brut.banque)) return null;
-    return { banque: brut.banque };
+    if (!Array.isArray(brut.banque) || !Array.isArray(brut.lecons)) return null;
+    return { banque: brut.banque, lecons: brut.lecons };
   } catch {
     return null;
   }
@@ -143,10 +145,8 @@ export function monterReprise(racine: HTMLElement, banque: readonly QuestionConn
  * envoyée nulle part. Elle sert au compte à rebours, et à savoir si les gens
  * révisent la veille ou trois semaines avant.
  */
-export function monterDateExamen(racine: HTMLElement, ids: readonly string[], etat: Etat, jour: string): void {
+export function monterDateExamen(racine: HTMLElement, { banque, lecons }: DonneesAccueil, etat: Etat, jour: string): void {
   racine.replaceChildren();
-  // Le même compte que la fiche : ce qui est publié et jamais rencontré.
-  const restantes = ids.filter((id) => etat.questions[id] === undefined).length;
 
   const champ = el('input', { id: 'date-examen', class: 'champ', type: 'date' }) as HTMLInputElement;
   champ.value = etat.dateExamen ?? '';
@@ -159,7 +159,9 @@ export function monterDateExamen(racine: HTMLElement, ids: readonly string[], et
 
   function poserCompte(date: string): void {
     bloc.querySelector('.dateExamen__compte')?.remove();
-    const phrase = phraseDeLEcheance(echeanceDe(date || null, jour), restantes);
+    // Le même plan que la fiche, pour la date qu'on vient de taper.
+    const plan = planDeRevision({ ...etat, dateExamen: date || null }, banque, lecons, jour);
+    const phrase = phraseDeLEcheance(echeanceDe(date || null, jour), plan?.phrase ?? null);
     if (phrase) note.before(el('p', { class: 'discret dateExamen__compte' }, phrase));
   }
 
@@ -198,5 +200,5 @@ export function monterAccueil(doc: Document = document): void {
   const etat = charger();
   const jour = aujourdhui();
   if (reprise) monterReprise(reprise, donnees.banque, etat, jour);
-  if (date) monterDateExamen(date, donnees.banque.map((q) => q.id), etat, jour);
+  if (date) monterDateExamen(date, donnees, etat, jour);
 }

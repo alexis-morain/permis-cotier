@@ -19,10 +19,11 @@ const lecons: LeconAccueil[] = [
   { code: 'b', nom: 'Cardinales', chemin: '/cours/balisage/b', chapitre: 'Lire le balisage' },
 ];
 const ids = ['q1', 'q2'];
+const enBanque = (codes: string[]) => codes.map((id) => ({ id, theme: 'balisage' }));
 
 function afficher(etat?: Etat) {
   if (etat) sauvegarder(etat);
-  render(<AccueilApp lecons={lecons} ids={ids} />);
+  render(<AccueilApp lecons={lecons} banque={enBanque(ids)} />);
 }
 
 const lien = (nom: string | RegExp) => screen.getByRole('link', { name: nom }).getAttribute('href');
@@ -102,7 +103,7 @@ describe('accueil de l’app, en cours de route', () => {
     let e = enregistrerProfil(etatInitial(), { ...profilVide(), rythme: 10 });
     for (const id of douze) e = enregistrerReponse(e, id, false, '2026-09-25');
     sauvegarder(e);
-    render(<AccueilApp lecons={lecons} ids={douze} />);
+    render(<AccueilApp lecons={lecons} banque={enBanque(douze)} />);
     expect(screen.getByText(/questions à revoir/).textContent).toBe('10 questions à revoir');
     expect(lien('Faire ma série du jour')).toBe('/revoir');
   });
@@ -220,19 +221,38 @@ describe('accueil de l’app, la prochaine chose à faire', () => {
     expect(lien(/^Commencer le cours/)).toBe('/cours/balisage/a');
   });
 
-  it('épreuve à sept jours : l’examen blanc en tête, une seule fois', () => {
-    let e = enregistrerReponse(etatInitial(), 'q1', false, '2026-09-25');
-    e = { ...e, dateExamen: '2026-10-02' };
-    afficher(e);
+  const fini = () => lecons.reduce((e, l) => terminerLecon(e, l.code, { bonnes: 1, total: 1 }, '2026-09-20'), etatInitial());
+
+  it('épreuve à sept jours, cours pas fini : les leçons du plan d’abord, puis la série', () => {
+    afficher({ ...enregistrerReponse(etatInitial(), 'q1', false, '2026-09-25'), dateExamen: '2026-10-02' });
+    expect(boutons()).toEqual(['Commencer le cours']);
+    expect(screen.getByText('Aujourd’hui : 2 leçons, puis ta série du jour.')).toBeTruthy();
+    expect(ordre()).toEqual(['Marques latérales', 'À revoir aujourd’hui', 'Examen blanc', 'Ton épreuve', 'Fiches de révision']);
+  });
+
+  it('épreuve à sept jours, cours fini : l’examen blanc en tête, une seule fois', () => {
+    afficher({ ...enregistrerReponse(fini(), 'q1', false, '2026-09-25'), dateExamen: '2026-10-02' });
     expect(boutons()).toEqual(['Faire un examen blanc']);
+    expect(screen.getByText('Aujourd’hui : un examen blanc, puis ta série du jour.')).toBeTruthy();
     expect(screen.getAllByRole('link', { name: /Examen blanc|Faire un examen blanc/ })).toHaveLength(1);
-    expect(ordre()).toEqual(['Examen blanc', 'Commencer le cours', 'À revoir aujourd’hui', 'Ton épreuve', 'Fiches de révision']);
     expect(lien(/Faire ma série du jour/)).toBe('/revoir');
   });
 
-  it('épreuve à huit jours : le cours ou la série, pas l’examen', () => {
-    afficher({ ...etatInitial(), dateExamen: '2026-10-03' });
-    expect(boutons()).toEqual(['Commencer le cours']);
+  it('cours fini, examen de la semaine passé, rien de dû : le thème le plus faible', () => {
+    const e = enregistrerExamen(fini(), { date: '2026-09-23', bonnes: 34, total: 40, reussi: false });
+    afficher({ ...e, dateExamen: '2026-10-20' });
+    expect(screen.getByRole('heading', { name: 'Ton thème le plus faible' })).toBeTruthy();
+    expect(boutons()).toEqual(['S’entraîner : Balisage']);
+    expect(lien('S’entraîner : Balisage')).toBe('/entrainement/balisage');
+  });
+
+  it('la veille et le jour J : l’examen blanc, sans la ligne du plan', () => {
+    for (const dateExamen of ['2026-09-26', '2026-09-25']) {
+      afficher({ ...etatInitial(), dateExamen });
+      expect(boutons()).toEqual(['Faire un examen blanc']);
+      expect(screen.queryByText(/^Aujourd’hui :/)).toBeNull();
+      cleanup();
+    }
   });
 
   it('cours terminé et rien de dû : le plan du cours reste en tête, sans bouton jaune', () => {
@@ -278,5 +298,14 @@ describe('un examen blanc laissé en route', () => {
     });
     expect(lien('Reprendre l’examen')).toBe('/examen');
     expect(screen.getByText('Laissé à la question 2 sur 2.')).toBeTruthy();
+  });
+  it('passe devant le plan, même avec une date posée', () => {
+    afficher({
+      ...etatInitial(),
+      dateExamen: '2026-10-20',
+      enCours: { mode: 'examen', theme: null, ids, index: 1, selections: [[], []], echeance: null, journal: [], majLe: Date.now() },
+    });
+    expect(lien('Reprendre l’examen')).toBe('/examen');
+    expect(screen.queryByText(/^Aujourd’hui :/)).toBeNull();
   });
 });

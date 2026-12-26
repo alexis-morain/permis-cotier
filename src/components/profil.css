@@ -142,6 +142,10 @@
 /* `.jeu__actions` n'a de règle que dans la feuille de l'app : sur le site,
    « Annuler » et « Oui, tout effacer » se touchaient. */
 .fiche .jeu__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+/* Le plan : trois lignes serrées, le bouton de la Fiche juste dessous. */
+.fiche__plan { max-width: var(--mesure); }
+.fiche__plan h2 { margin: 0 0 0.5rem; }
+.fiche__plan p { margin: 0 0 0.35rem; }
 .fiche__details { max-width: var(--mesure); margin-top: 0.75rem; }
 .fiche__details summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
 .fiche__details p { margin: 0.5rem 0 0; }

@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { aujourdhui, charger } from '../lib/progression';
 import { dateLisible } from '../lib/jour';
 import { groupeDuTheme } from '../lib/groupes';
+import { phraseDuJour, planDeRevision } from '../lib/plan';
+import type { QuestionConnue } from '../lib/profil';
 import { surProgressionChangee } from '../lib/vivant';
 import { examenLaisse } from '../lib/bande';
 import { aRevoir, dateDuJour, depuisLe, dernierExamen, echeance, joursDeSuite, prochaineAction, reprise, type LeconAccueil } from '../lib/accueil';
@@ -14,27 +16,30 @@ import css from './accueil-app.css?raw';
 interface Props {
   /** Les leçons dans l'ordre du parcours, chacune avec le titre de son chapitre. */
   lecons: LeconAccueil[];
-  /** Les identifiants publiés : les questions dues s'y bornent, comme sur `/revoir`. */
-  ids: string[];
+  /** La banque publiée : les questions dues s'y bornent, comme sur `/revoir`, et le plan y lit les thèmes. */
+  banque: QuestionConnue[];
 }
 
 /**
  * L'accueil de l'app : ce qu'on fait maintenant, puis ce qui attend. En haut,
- * un panneau pour la prochaine chose à faire (`prochaineAction`), avec le seul
- * bouton jaune de l'écran ; dessous, « Ensuite », une liste de rangées pour le
- * reste. La chose mise en avant ne reparaît pas dans la liste. Chaque libellé
+ * un panneau pour la prochaine chose à faire (celle du plan quand l'épreuve a
+ * une date, sinon `prochaineAction`), avec le seul bouton jaune de l'écran ;
+ * dessous, « Ensuite », une liste de rangées pour le reste. La chose mise en avant ne reparaît pas dans la liste. Chaque libellé
  * dit un verbe et ce qu'il ouvre, avec les mots de la fiche pour les mêmes
  * destinations (audit du 14 octobre). Rendu côté client seulement
  * (`client:only`), la progression se lit donc au premier rendu, sans état
  * intermédiaire.
  */
-export default function AccueilApp({ lecons, ids }: Props) {
+export default function AccueilApp({ lecons, banque }: Props) {
   const [etat, setEtat] = useState(() => charger());
   // Une leçon faite dans un autre onglet : l'accueil la relit sans se recharger.
   useEffect(() => surProgressionChangee(() => setEtat(charger())), []);
   const jour = aujourdhui();
 
-  const cours = reprise(lecons, etat);
+  const ids = banque.map((q) => q.id);
+  // Une date posée : le plan dit la chose du jour, et l'ordre des leçons.
+  const plan = planDeRevision(etat, banque, lecons, jour);
+  const cours = reprise(plan?.ordre ?? lecons, etat);
   const revoir = aRevoir(etat, ids, jour);
   const examen = dernierExamen(etat, jour);
   const date = echeance(etat, jour);
@@ -43,7 +48,9 @@ export default function AccueilApp({ lecons, ids }: Props) {
   // Un examen blanc laissé en route passe devant tout : le finir, pas en
   // ouvrir un autre par-dessus.
   const laisse = examenLaisse(etat, ids);
-  const tete = laisse ? 'examen' : prochaineAction(etat, ids, jour);
+  const duPlan = laisse ? undefined : plan?.aujourdhui[0];
+  const tete = laisse ? 'examen' : (duPlan?.type ?? prochaineAction(etat, ids, jour));
+  const ligneDuPlan = !laisse && plan?.phrase ? <p className="accueilApp__ligne">{phraseDuJour(plan)}</p> : null;
 
   const verbeCours = cours.etat === 'vide' ? 'Commencer le cours' : 'Continuer le cours';
   const phraseExamen = examen
@@ -65,6 +72,7 @@ export default function AccueilApp({ lecons, ids }: Props) {
             <Chapitre lecon={cours.prochaine} rang={cours.rang} dansChapitre={cours.dansChapitre} />
             <h2 id="accueil-tete" className="accueilApp__titre">{cours.prochaine.nom}</h2>
             <Rail part={part} faites={cours.faites} total={cours.total} />
+            {ligneDuPlan}
             <a className="bouton bouton--principal accueilApp__bouton" href={cours.prochaine.chemin}>{verbeCours}</a>
           </>
         )}
@@ -76,6 +84,7 @@ export default function AccueilApp({ lecons, ids }: Props) {
         {revoir.etat === 'du' && (
           <>
             <p className="accueilApp__ligne">{revoir.nombre} question{revoir.nombre > 1 ? 's' : ''} à revoir</p>
+            {ligneDuPlan}
             <a className="bouton bouton--principal accueilApp__bouton" href="/revoir">Faire ma série du jour</a>
           </>
         )}
@@ -85,7 +94,15 @@ export default function AccueilApp({ lecons, ids }: Props) {
       <section key="examen" className="accueilApp__tete" aria-labelledby="accueil-tete">
         <h2 id="accueil-tete" className="accueilApp__titre">Examen blanc</h2>
         <p className="accueilApp__ligne">{laisse ? `Laissé à la question ${laisse.question} sur ${laisse.total}.` : phraseExamen}</p>
+        {ligneDuPlan}
         <a className="bouton bouton--principal accueilApp__bouton" href="/examen">{laisse ? 'Reprendre l’examen' : 'Faire un examen blanc'}</a>
+      </section>
+    ),
+    theme: duPlan && (
+      <section key="theme" className="accueilApp__tete" aria-labelledby="accueil-tete">
+        <h2 id="accueil-tete" className="accueilApp__titre">Ton thème le plus faible</h2>
+        {ligneDuPlan}
+        <a className="bouton bouton--principal accueilApp__bouton" href={duPlan.href}>{duPlan.texte}</a>
       </section>
     ),
   }[tete];
