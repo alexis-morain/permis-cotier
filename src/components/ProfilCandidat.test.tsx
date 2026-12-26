@@ -566,6 +566,23 @@ describe('les derniers examens blancs', () => {
     expect(document.querySelector('.examens-chiffres')!.textContent).toContain('12examens passés');
   });
 
+  it('ouvre les examens gardés question par question, et laisse les autres en simple ligne', () => {
+    let e = enregistrerExamen(etatInitial(), { date: '2026-10-01', bonnes: 28, total: 40, reussi: false });
+    e = enregistrerExamen(e, {
+      date: '2026-10-12', bonnes: 37, total: 40, reussi: true,
+      detail: { graine: 7, reponses: [['vhf-0', 'a']] },
+    });
+    // Un examen vide, que la liste écarte, ne décale pas le rang du lien.
+    e = enregistrerExamen(e, { date: '2026-10-13', bonnes: 0, total: 0, reussi: false });
+    sauvegarder(e);
+    render(<ProfilCandidat banque={banque} totalLecons={105} />);
+    const rangees = [...document.querySelectorAll('.barres > li')];
+    expect(rangees).toHaveLength(2);
+    const lien = screen.getByRole('link', { name: 'Revoir l’examen : 37 sur 40, reçu, 12 octobre' });
+    expect(lien.getAttribute('href')).toBe('/profil/examen?n=2');
+    expect(rangees[1]!.querySelector('a')).toBeNull();
+  });
+
   it('sans examen passé, tient en une ligne et mène à l’examen blanc', () => {
     sauvegarder(enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()));
     render(<ProfilCandidat banque={banque} totalLecons={105} />);

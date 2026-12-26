@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import SansScript from '../../components/SansScript.astro';
+import ExamenPasse from '../../components/ExamenPasse.tsx';
+import { cheminBanque } from '../../lib/banque';
+import { POUR_APP } from '../../lib/cible';
+
+/**
+ * Un examen blanc passé, rouvert depuis la Fiche (`?n=`, son rang). Page
+ * personnelle, comme `/profil/erreurs` : elle ne s'indexe pas, et tout vient
+ * de la progression de ce navigateur.
+ */
+const banque = cheminBanque();
+---
+
+<Base
+  titre="Ton examen blanc"
+  description="Un examen blanc passé, relu question par question : tes réponses, les bonnes, l’explication et la source."
+  indexable={false}
+  prechargeBanque
+  retourApp={{ nom: 'Ta fiche', chemin: '/profil' }}
+>
+  <div class="page page--etroite">
+    {!POUR_APP && (
+      <p class="chapitre" style="padding-top:1.5rem"><a href="/profil">Ta fiche</a> · Ton examen blanc</p>
+    )}
+    <SansScript ecran="Ton examen blanc" />
+    <ExamenPasse client:only="react" source={banque} />
+  </div>
+</Base>

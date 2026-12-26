@@ -500,6 +500,24 @@ describe('détail par thème d’un examen', () => {
   });
 });
 
+describe('détail question par question d’un examen', () => {
+  const detail = { graine: 7, reponses: [['vhf-0001', 'a'], ['feux-0002', '']] as [string, string][] };
+  const examen = (k: number) => ({ date: '2026-12-25', bonnes: k, total: 40, reussi: false, detail });
+
+  it('se garde et se relit', () => {
+    sauvegarder(enregistrerExamen(etatInitial(), examen(30)), memoire);
+    expect(charger(memoire).examens[0]!.detail).toEqual(detail);
+  });
+
+  it('ne reste que sur les dix derniers : les plus anciens gardent leur note', () => {
+    let e = etatInitial();
+    for (let k = 0; k < 12; k++) e = enregistrerExamen(e, examen(k));
+    expect(e.examens).toHaveLength(12);
+    expect(e.examens.map((x) => x.detail !== undefined)).toEqual([...Array(10).fill(true), false, false]);
+    expect(e.examens[10]).toEqual({ date: '2026-12-25', bonnes: 1, total: 40, reussi: false });
+  });
+});
+
 describe('badges rangés', () => {
   it('n’en a aucun au départ', () => {
     expect(etatInitial().badges).toEqual({});

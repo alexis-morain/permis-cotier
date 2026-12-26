@@ -13,7 +13,7 @@ Décidées le 10 octobre 2026 (plan « app solide », décision 5), posées au l
 {
   "lignesParFichier": 600,
   "pourAppDansLesComposants": 40,
-  "examen": { "reference": 90671, "marge": 1024 }
+  "examen": { "reference": 92498, "marge": 1024 }
 }
 ```
 
@@ -66,3 +66,9 @@ visite. La marge repart entière.
 prop `melange`, titre et nom de mesure `courte`) en prend le reste. La marge repart entière.
 
 **Relevé le 22 décembre 2026** (89246 → 90671, +1 425 octets, audit d'ergonomie de l'app, lots 1 à 4 et 7) : le code partagé avec le site porte désormais la feuille « Quitter la série ? » (le même composant que l'arrêt d'examen), l’échéance différée pendant la feuille, « Refaire un examen » sans repasser par les règles, la retouche de l'onglet sur un verdict, et la correction gardée à la reprise d'une série. La marge repart entière.
+
+**Relevé le 25 décembre 2026** (90671 → 92498, la mesure de la branche `feat/historique-examens` ; la branche
+d'en dessous, #140, était à 90913, donc +1 585 octets) : un examen passé se rouvre depuis la Fiche, sur le même récapitulatif. Le code
+neuf que charge `/examen` tient en une fonction (`detailDeLExamen`) ; le reste est du découpage. `Recap`, la
+session et le mélange, partagés avec `/profil/examen`, sortent de `Quiz` en trois fichiers que brotli compresse
+moins bien séparément. La réouverture elle-même (`examen-passe.ts`) n'est pas chargée ici. La marge repart entière.

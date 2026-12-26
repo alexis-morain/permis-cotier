@@ -21,6 +21,8 @@ import { ecrire, lire, stockageParDefaut, type Stockage } from './stockage';
 export const VERSION_STOCKAGE = 1;
 export const CLE_STOCKAGE = 'permis-cotier:progression';
 const MAX_EXAMENS = 50;
+/** Au-delà, un examen ne garde que sa note : la Fiche n'en montre pas plus. */
+const MAX_DETAILS = 10;
 
 export interface ExamenPasse {
   date: string;
@@ -38,6 +40,19 @@ export interface ExamenPasse {
    * elle nomme ce tirage-là, à ce départ-là. Absente des examens d'avant.
    */
   graine?: number;
+  /**
+   * De quoi rouvrir l'examen, sur les dix derniers seulement. Même statut que
+   * `parTheme` : facultatif, sans changement de version, relu tel quel et trié
+   * par `lireDetail` (`examen-passe.ts`) avant tout usage.
+   */
+  detail?: DetailExamen;
+}
+
+export interface DetailExamen {
+  /** Graine du mélange : les propositions reviennent dans l'ordre vu ce jour-là. */
+  graine: number;
+  /** Dans l'ordre joué : l'identifiant de la question, puis les cases cochées (`'bc'`, ou `''`). */
+  reponses: [id: string, cases: string][];
 }
 
 export interface ScoreTheme {
@@ -294,7 +309,15 @@ export function examenPasse(resultat: Resultat, date: string, graine?: number): 
  */
 export function enregistrerExamen(etat: Etat, examen: ExamenPasse): Etat {
   if (examen.graine !== undefined && etat.examens.some((e) => e.graine === examen.graine)) return etat;
-  return { ...etat, examens: [examen, ...etat.examens].slice(0, MAX_EXAMENS) };
+  const examens = [examen, ...etat.examens].slice(0, MAX_EXAMENS);
+  return {
+    ...etat,
+    examens: examens.map((x, i) => {
+      if (i < MAX_DETAILS || !x.detail) return x;
+      const { detail: _, ...note } = x;
+      return note;
+    }),
+  };
 }
 
 export interface Statistiques {
