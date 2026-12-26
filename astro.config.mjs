@@ -140,6 +140,8 @@ export default defineConfig({
           injectRoute({ pattern: '/soutenir', entrypoint: './src/pages-web/soutenir.astro' });
           injectRoute({ pattern: '/anki', entrypoint: './src/pages-web/anki.astro' });
           injectRoute({ pattern: '/permis-cotier-anki.txt', entrypoint: './src/pages-web/permis-cotier-anki.txt.ts' });
+          // Le repli du service worker, que la coquille n'a pas non plus.
+          injectRoute({ pattern: '/hors-ligne', entrypoint: './src/pages-web/hors-ligne.astro' });
         },
       },
     }]),

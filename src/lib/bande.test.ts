@@ -3,7 +3,8 @@
  * part d'un `Etat` écrit à la main et d'un jour posé : ni horloge ni stockage.
  */
 import { describe, it, expect } from 'vitest';
-import { choisirBande, derniersExamens, type LeconBande } from './bande';
+import { EXAMEN_REPRIS_MS, choisirBande, derniersExamens, type LeconBande } from './bande';
+import { SAUVEGARDE_PERIMEE_MS } from './session';
 import { enregistrerExamen, enregistrerReponse, etatInitial, terminerLecon, type Etat } from './progression';
 import { joursAvant as joursAvantProfil } from './profil';
 import { joursAvant } from './jour';
@@ -197,5 +198,43 @@ describe('les derniers examens blancs, pour le panneau de la bande', () => {
   it('ignore un examen vide, interrompu avant toute réponse', () => {
     const etat = avec(examen('2026-10-04', 0, 0), examen('2026-10-03', 29));
     expect(derniersExamens(etat)).toEqual([examen('2026-10-03', 29)]);
+  });
+});
+
+describe('un examen blanc laissé en route', () => {
+  const MAINTENANT = Date.parse('2026-10-04T10:00:00Z');
+  const enCours = (majLe: number, index = 2) => ({
+    mode: 'examen' as const, theme: null, ids, index, selections: [], echeance: null, journal: [], majLe,
+  });
+  const choisirA = (etat: Etat) => choisirBande(etat, lecons, ids, JOUR, MAINTENANT);
+
+  it('passe devant tout, et dit à quelle question on reprend', () => {
+    const etat = { ...recale(etatInitial()), dateExamen: JOUR, enCours: enCours(MAINTENANT - 60_000) };
+    expect(choisirA(etat)).toEqual({ cas: 'enCours', question: 3, total: 4 });
+  });
+
+  it('se propose même sans autre trace', () => {
+    expect(choisirA({ ...etatInitial(), enCours: enCours(MAINTENANT - 60_000, 0) })).toEqual({ cas: 'enCours', question: 1, total: 4 });
+  });
+
+  it('ne se propose plus après un jour : /examen ne le reprendrait pas', () => {
+    const etat = { ...etatInitial(), enCours: enCours(MAINTENANT - 25 * 3600 * 1000) };
+    expect(choisirA(etat)).toEqual({ cas: 'nouveau' });
+  });
+
+  it('ni quand une de ses questions a quitté la banque', () => {
+    const etat = { ...etatInitial(), enCours: { ...enCours(MAINTENANT - 60_000), ids: ['vhf-0', 'retiree'] } };
+    expect(choisirA(etat)).toEqual({ cas: 'nouveau' });
+  });
+});
+
+describe('un examen laissé en route, sauvegarde abîmée', () => {
+  it('garde la durée de vie que `/examen` applique', () => {
+    expect(EXAMEN_REPRIS_MS).toBe(SAUVEGARDE_PERIMEE_MS);
+  });
+
+  it('un index hors de la série ne propose rien', () => {
+    const etat = { ...etatInitial(), enCours: { mode: 'examen' as const, theme: null, ids, index: 9, selections: [], echeance: null, journal: [], majLe: 1000 } };
+    expect(choisirBande(etat, lecons, ids, JOUR, 2000)).toEqual({ cas: 'nouveau' });
   });
 });

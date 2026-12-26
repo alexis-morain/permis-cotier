@@ -1,8 +1,20 @@
-Soutenir le projet : un pourboire par achat intégré, et les quatre liens de don dans la Fiche. Puis l’ergonomie du tour précédent, jamais essayée sur iPhone.
+Examen passé à relire, reprise d’un examen, réponse oubliée, double toucher, rappels effacés. Puis le pourboire et l’ergonomie des tours précédents, jamais essayés sur iPhone.
+
+Ce tour
+• Finir un examen blanc, puis Fiche > Derniers examens blancs : la date du nouveau est un lien, toute la ligne se touche. Elle ouvre l’examen : date, verdict, une ligne par question (recalé : tes erreurs, puis « Voir les 40 questions »). Toucher une ligne : ce que tu avais coché, la bonne réponse, l’explication. Retour ramène à la Fiche.
+• Les examens d’avant cette version restent de simples lignes. VoiceOver lit « Revoir l’examen : 37 sur 40, reçu, 12 octobre ».
+• Lancer un examen, répondre à trois questions, tuer l’app. La rouvrir : l’Accueil dit « Laissé à la question 4 sur 40 » avec « Reprendre l’examen » en jaune. Ouvrir l’onglet Examen sans toucher « Reprendre », tuer l’app, revenir : la reprise est toujours proposée.
+• En examen, cocher une réponse puis toucher deux fois très vite « Valider et passer » : on arrive à la question suivante, pas à celle d’après. Sans rien cocher, « Passer » plusieurs fois de suite passe bien à chaque toucher.
+• Entraînement, question à deux bonnes réponses : n’en cocher qu’une, valider. La bonne réponse non cochée porte le mot « oubliée », le titre dit « Faux, il en manquait une ».
+• Poser une date d’épreuve, accepter les notifications, puis Réglages > Effacer ma progression : aucun rappel de l’épreuve n’arrive ensuite (J-7, J-3, veille, matin).
+• Fiche, examen daté du 1er d’un mois : « 1er janvier », pas « 1 janvier ».
+• Texte maximal, départ de l’examen : boutons entiers, avec et sans reprise.
+• Recherche : « 300m », « mayday », « cardianle » trouvent.
+• Réglages sans date : « Choisir une date » sur une ligne.
 
 Pourboire (TestFlight : achats en bac à sable)
 • Fiche > Soutenir le projet : si les trois achats sont en vente chez Apple, « Un pourboire » apparaît avec trois cellules et leur prix ; sinon la section n’a pas de bloc pourboire, et aucun message d’erreur.
-• Toucher « Un café » : la feuille de paiement d’Apple, un compte bac à sable ; annuler ne dit rien, acheter affiche « Merci » et vibre légèrement. Les trois cellules sont grisées pendant l’achat.
+• Toucher « Un café » : la feuille de paiement d’Apple, un compte bac à sable ; annuler ne dit rien, acheter affiche « Merci » et vibre légèrement.
 • VoiceOver : chaque cellule se lit « Un café, 1,99 € » ; le merci est annoncé. Texte maximal : rien ne se chevauche.
 • « Faire un don » : GitHub Sponsors, Ko-fi, Buy Me a Coffee, PayPal s’ouvrent dans Safari intégré, un geste le referme.
 
@@ -21,5 +33,5 @@ Examen
 
 Divers
 • Fiche > Signaler une erreur : bouton Retour en haut, il ramène à la Fiche.
-• Réglages en texte maximal : « Questions par jour » empilé sans chevauchement, « Choisir une date » lisible en entier.
+• Réglages en texte maximal : « Questions par jour » empilé sans chevauchement.
 • Temps entre le toucher de l’icône et l’Accueil affiché (page blanche ?), app fermée puis rouverte.

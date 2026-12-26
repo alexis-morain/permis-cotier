@@ -41,7 +41,9 @@ export function jourDeLaSemaine(iso: string): number | null {
 export function dateLisible(iso: string): string {
   const d = enDate(iso);
   if (!d) return iso;
-  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const lisible = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  // Le premier du mois s'écrit « 1er », ce que `toLocaleDateString` ne fait pas.
+  return lisible.replace(/^1 /, '1er ');
 }
 
 /** Le jour `n` jours après une date rangée. `n` négatif remonte le temps. */

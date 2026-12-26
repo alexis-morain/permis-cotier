@@ -269,3 +269,14 @@ describe('accueil de l’app, le haut de l’écran', () => {
     expect(screen.getByRole('link', { name: /Pose la date de ton épreuve/ }).className).toBe('accueilApp__rangee');
   });
 });
+
+describe('un examen blanc laissé en route', () => {
+  it('prend le bouton jaune, et dit où on reprend', () => {
+    afficher({
+      ...etatInitial(),
+      enCours: { mode: 'examen', theme: null, ids, index: 1, selections: [[], []], echeance: null, journal: [], majLe: Date.now() },
+    });
+    expect(lien('Reprendre l’examen')).toBe('/examen');
+    expect(screen.getByText('Laissé à la question 2 sur 2.')).toBeTruthy();
+  });
+});

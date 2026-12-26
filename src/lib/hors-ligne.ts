@@ -27,8 +27,9 @@
  *
  * Pas de `navigateFallback` : rendre l'accueil pour toute adresse inconnue est
  * le geste d'une application à page unique. Ici chaque page a son adresse et
- * son fichier ; une adresse inconnue doit recevoir la 404 du serveur, et hors
- * ligne l'échec franc du navigateur.
+ * son fichier ; une adresse inconnue doit recevoir la 404 du serveur. Hors
+ * ligne, une page de contenu jamais ouverte reçoit `PAGE_DE_REPLI` : le repli
+ * ne joue qu'à l'échec du réseau, jamais à la place d'une réponse.
  *
  * Le partage vaut ~1,5 Mo au lieu de 18, et `/examen` comme `/entrainement`
  * fonctionnent au premier lancement sans réseau.
@@ -163,6 +164,16 @@ export const MOTIF_BANQUE_PAR_THEME = /\/banque\/v\/[^/]+\/[^/]+\.json$/;
  */
 export const IGNORER_PARAMETRES: readonly RegExp[] = [/.*/];
 
+/**
+ * La page rendue hors ligne pour un contenu jamais ouvert. Elle est au
+ * précache, sous l'adresse que le manifeste lui donne, sans `.html`. Elle
+ * n'existe que sur le site : l'app a tout sur place (`astro.config.mjs`).
+ */
+export const PAGE_DE_REPLI = '/hors-ligne';
+
+/** Le début du nom du cache des pages lues : la page de repli le relit. */
+export const CACHE_DES_PAGES = 'permis-cotier-pages-v';
+
 export type Politique = 'noyau' | 'a-la-demande' | 'reseau';
 
 /**
@@ -222,8 +233,9 @@ export function reglesALaDemande(versionBanque: string) {
       urlPattern: MOTIF_A_LA_DEMANDE,
       handler: 'NetworkFirst' as const,
       options: {
-        cacheName: `permis-cotier-pages-v${versionBanque}`,
+        cacheName: `${CACHE_DES_PAGES}${versionBanque}`,
         networkTimeoutSeconds: 4,
+        precacheFallback: { fallbackURL: PAGE_DE_REPLI },
         expiration: {
           // De quoi tenir une session de révision entière sans jamais tout
           // garder : 200 pages lues, un mois.
