@@ -1,0 +1,31 @@
+id: environnement-0045
+option: cotier
+theme: environnement
+notion: env-faune-flore
+statut: publie
+difficulte: 2
+enonce: >-
+  En Bretagne, un arrêté du préfet maritime interdit à tout navire de mouiller dans un
+  secteur où pousse un herbier de zostères. Sur place, aucune bouée ne marque la zone.
+  Peux-tu y jeter l'ancre ?
+propositions:
+  - id: a
+    texte: "Oui, sans balisage l'interdiction ne s'applique pas"
+  - id: b
+    texte: "Non, l'interdiction vaut même sans bouée"
+  - id: c
+    texte: "Oui, si ton bateau n'est pas immatriculé"
+reponses:
+  - b
+explication: >-
+  À Molène, un arrêté de 2024 interdit le mouillage de tout navire ou engin, immatriculé
+  ou non, sur un secteur d'herbier de zostères. Il prévient que des bouées n'y sont pas
+  prévues, à cause du courant. Seuls la force majeure et les secours font exception. Avant
+  de partir, cherche les arrêtés de ta zone : l'eau libre ne dit pas tout.
+sources:
+  - texte: Arrêté du préfet maritime de l'Atlantique n° 2024/133 du 19 juin 2024, article 1er
+    ref: mouillage-herbiers
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude

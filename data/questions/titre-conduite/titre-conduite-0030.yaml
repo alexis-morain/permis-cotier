@@ -1,0 +1,35 @@
+id: titre-conduite-0030
+option: cotier
+theme: titre-conduite
+notion: titre-sanctions
+famille: alcool-seuil-conduite
+statut: publie
+difficulte: 2
+enonce: >-
+  En mer, tu conduis un bateau de plaisance à moteur qui demande le permis. À partir de
+  quel taux d'alcool dans le sang es-tu en délit, même sans signe d'ivresse ?
+propositions:
+  - id: a
+    texte: "0,20 gramme par litre"
+  - id: b
+    texte: "0,50 gramme par litre"
+  - id: c
+    texte: "0,80 gramme par litre"
+reponses:
+  - c
+explication: >-
+  Le délit commence à 0,80 gramme par litre de sang, ou 0,40 milligramme par litre d'air
+  expiré. Il n'est pas nécessaire de paraître ivre : le taux suffit. Le seuil de 0,50
+  gramme existe aussi en mer, mais pour les marins professionnels dans l'exercice de leurs
+  fonctions. Rester sous 0,80 gramme ne rend pas la conduite prudente pour autant.
+sources:
+  - texte: Code des transports, article L. 5242-25, I
+    ref: code-transports
+  - texte: Code des transports, article L. 5271-1
+    ref: code-transports
+  - texte: Code des transports, article L. 5531-45, I
+    ref: code-transports
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude

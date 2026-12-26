@@ -1,0 +1,33 @@
+id: titre-conduite-0033
+option: cotier
+theme: titre-conduite
+notion: titre-sanctions
+famille: alcool-stupefiants-peines
+statut: publie
+difficulte: 2
+enonce: >-
+  Tu conduis en mer un bateau à moteur qui demande le permis. Tu n'as pas bu, mais une
+  analyse de salive établit que tu as fait usage de cannabis. Es-tu en infraction ?
+propositions:
+  - id: a
+    texte: "Oui, l'usage établi par l'analyse suffit"
+  - id: b
+    texte: "Non, tant que ta conduite reste normale"
+  - id: c
+    texte: "Non, seul le mélange avec l'alcool est puni"
+reponses:
+  - a
+explication: >-
+  Conduire alors qu'une analyse de sang ou de salive établit un usage de stupéfiants est
+  un délit, même sans alcool. À la différence de l'alcool, le texte ne fixe aucun taux et
+  n'exige pas une conduite dangereuse. Le mélange avec l'alcool n'est pas une condition :
+  il aggrave les peines.
+sources:
+  - texte: Code des transports, article L. 5242-26
+    ref: code-transports
+  - texte: Code des transports, article L. 5271-1
+    ref: code-transports
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude

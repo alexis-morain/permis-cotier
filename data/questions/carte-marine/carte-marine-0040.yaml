@@ -1,0 +1,37 @@
+id: carte-marine-0040
+option: cotier
+theme: carte-marine
+notion: carte-generalites
+famille: carte-electronique
+statut: publie
+difficulte: 2
+enonce: >-
+  Tu navigues à 4 milles d'un abri, sans carte papier, avec une carte marine sur ta
+  tablette. Qu'est-ce qui est exigé pour qu'elle en tienne lieu ?
+propositions:
+  - id: a
+    texte: "Une carte officielle de la zone, tenue à jour"
+  - id: b
+    texte: "La tablette à bord, pour lire la carte"
+  - id: c
+    texte: "Une copie papier de la même carte"
+  - id: d
+    texte: "Une connexion à Internet pendant toute la sortie"
+reponses:
+  - a
+  - b
+explication: >-
+  De 2 à moins de 6 milles d'un abri, la carte peut être sur papier ou sur support
+  électronique avec son appareil de lecture. Elle doit être officielle ou en être un
+  extrait, couvrir la zone et être tenue à jour. Le texte n'impose ni double papier ni
+  connexion. Mais le support électronique doit rester consultable à tout moment : une
+  batterie vide te laisse sans carte.
+sources:
+  - texte: Division 240, article 240-2.04, point 6
+    ref: division-240
+  - texte: Division 240, article 240-2.02
+    ref: division-240
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude
