@@ -61,7 +61,7 @@ export function useRefaireEtRetoucher({ mode, questions, session, envoyer, journ
     const maintenant = Date.now();
     envoyer({
       type: 'restaurer',
-      session: reduire(creerSession('examen', tirerExamen(questions, aleaSeme(maintenant >>> 0))), {
+      session: reduire(creerSession('examen', tirerExamen(questions, charger().questions, aleaSeme(maintenant >>> 0))), {
         type: 'commencer',
         maintenant,
       }),
@@ -75,8 +75,9 @@ export function useRefaireEtRetoucher({ mode, questions, session, envoyer, journ
     const retourner = () => {
       journalEcrit.current = 0;
       setGagnes([]);
-      setDepart(charger());
-      envoyer({ type: 'restaurer', session: creerSession('examen', tirerExamen(questions, aleaSeme(Date.now() >>> 0))) });
+      const etat = charger();
+      setDepart(etat);
+      envoyer({ type: 'restaurer', session: creerSession('examen', tirerExamen(questions, etat.questions, aleaSeme(Date.now() >>> 0))) });
       defilerSec(0);
     };
     window.addEventListener(EVENEMENT_RETOUCHE, retourner);

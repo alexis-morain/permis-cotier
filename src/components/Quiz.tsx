@@ -114,7 +114,7 @@ function Partie({
   );
   const serie = useMemo(() => {
     if (questions.length === 0) return [];
-    if (mode === 'examen') return tirerExamen(questions, aleaSeme(Date.now() >>> 0));
+    if (mode === 'examen') return tirerExamen(questions, depart.questions, aleaSeme(Date.now() >>> 0));
     // La série du jour, bornée par le rythme choisi : ce qui est dû, puis de
     // quoi découvrir. Un seul chemin, celui que la pastille de l'accueil compte.
     // Depuis un examen recalé (`/revoir?examen=…`) : ses erreurs, celles du
