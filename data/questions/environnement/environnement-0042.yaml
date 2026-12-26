@@ -1,0 +1,33 @@
+id: environnement-0042
+option: cotier
+theme: environnement
+notion: env-faune-flore
+statut: publie
+difficulte: 3
+enonce: >-
+  Lesquelles de ces plantes figurent sur la liste nationale des espèces végétales marines
+  protégées ?
+propositions:
+  - id: a
+    texte: "La posidonie"
+  - id: b
+    texte: "La cymodocée"
+  - id: c
+    texte: "La laitue de mer"
+  - id: d
+    texte: "La caulerpe"
+reponses:
+  - a
+  - b
+explication: >-
+  La liste nationale ne compte que deux plantes marines : la posidonie et la cymodocée. Ce
+  sont des plantes à fleurs, pas des algues. Les détruire, les vendre, les acheter ou les
+  utiliser est interdit en tout temps, sur tout le territoire. Les zostères n'y figurent
+  pas, mais un arrêté local peut interdire de mouiller sur leurs herbiers.
+sources:
+  - texte: Arrêté du 19 juillet 1988 relatif à la liste des espèces végétales marines protégées, article 1
+    ref: arrete-1988-07-19
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude

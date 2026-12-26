@@ -1,0 +1,34 @@
+id: titre-conduite-0031
+option: cotier
+theme: titre-conduite
+notion: titre-sanctions
+famille: alcool-seuil-conduite
+statut: publie
+difficulte: 3
+enonce: >-
+  Au retour d'un déjeuner, tu barres ton bateau à moteur, qui demande le permis. Ton taux
+  est de 0,45 milligramme d'alcool par litre d'air expiré, mais tu ne montres aucun signe
+  d'ivresse. Es-tu en infraction ?
+propositions:
+  - id: a
+    texte: "Non, il faut des signes d'ivresse manifeste"
+  - id: b
+    texte: "Oui, ce taux suffit à lui seul"
+  - id: c
+    texte: "Non, la limite est de 0,80 milligramme par litre d'air expiré"
+reponses:
+  - b
+explication: >-
+  Dans l'air expiré, la limite est de 0,40 milligramme par litre : à 0,45, tu es en délit,
+  même sans signe d'ivresse. Le piège est de confondre les deux unités : 0,80 est la
+  limite dans le sang, en grammes par litre ; 0,40 est la limite dans l'air expiré, en
+  milligrammes par litre.
+sources:
+  - texte: Code des transports, article L. 5242-25, I
+    ref: code-transports
+  - texte: Code des transports, article L. 5271-1
+    ref: code-transports
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude

@@ -1,0 +1,33 @@
+id: titre-conduite-0032
+option: cotier
+theme: titre-conduite
+notion: titre-sanctions
+famille: alcool-stupefiants-peines
+statut: publie
+difficulte: 3
+enonce: >-
+  Tu es contrôlé en mer à la barre d'un bateau à moteur qui demande le permis, avec 1
+  gramme d'alcool par litre de sang et aucun stupéfiant. Que risques-tu au plus ?
+propositions:
+  - id: a
+    texte: "Une simple amende, sans peine de prison"
+  - id: b
+    texte: "Trois ans d'emprisonnement et 9 000 euros d'amende"
+  - id: c
+    texte: "Cinq ans d'emprisonnement et 15 000 euros d'amende"
+reponses:
+  - b
+explication: >-
+  À partir de 0,80 gramme par litre de sang, conduire est un délit puni de trois ans
+  d'emprisonnement et de 9 000 euros d'amende. Les peines montent à cinq ans et 15 000
+  euros quand l'analyse révèle aussi un usage de stupéfiants. Le retrait du permis est une
+  autre mesure, prise par l'administration.
+sources:
+  - texte: Code des transports, article L. 5242-25, I et II
+    ref: code-transports
+  - texte: Décret n° 2007-1167 du 2 août 2007, article 6
+    ref: decret-2007-1167
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude
