@@ -8,6 +8,7 @@ import { ceQuiPartira } from './profil/partira';
 import ReglageRappel from './ReglageRappel';
 import ReglageSon from './ReglageSon';
 import Alerte from './reglages/Alerte';
+import Emporter from './reglages/Emporter';
 
 interface Props {
   version: string;
@@ -27,6 +28,7 @@ export default function ReglagesApp({ version, total }: Props) {
   const [etat, setEtat] = useState<Etat | null>(null);
   const [alerte, setAlerte] = useState(false);
   const [efface, setEfface] = useState(false);
+  const [imports, setImports] = useState(0);
   const declencheur = useRef<HTMLButtonElement>(null);
   const message = useRef<HTMLParagraphElement>(null);
 
@@ -150,16 +152,26 @@ export default function ReglagesApp({ version, total }: Props) {
       <section aria-labelledby="reglages-rappel">
         <h2 id="reglages-rappel" className="reglagesApp__titre">Rappel</h2>
         <ul className="cellules">
-          <li><ReglageRappel /></li>
+          {/* Il ne lit son état qu'au montage, le son aussi : un import les remonte. */}
+          <li><ReglageRappel key={imports} /></li>
         </ul>
       </section>
 
       <section aria-labelledby="reglages-sons">
         <h2 id="reglages-sons" className="reglagesApp__titre">Sons</h2>
         <ul className="cellules">
-          <li><ReglageSon /></li>
+          <li><ReglageSon key={imports} /></li>
         </ul>
       </section>
+
+      <Emporter
+        etat={etat}
+        surImport={() => {
+          setEtat(charger());
+          setEfface(false);
+          setImports((n) => n + 1);
+        }}
+      />
 
       {/* La présentation du premier lancement, rejouée : une page de l'app à
           part (`/bienvenue`), dans l'onglet où l'on est. */}
@@ -191,7 +203,7 @@ export default function ReglagesApp({ version, total }: Props) {
         <h2 id="reglages-savoir" className="reglagesApp__titre">Ce que l’app sait de toi</h2>
         <p className="reglagesApp__pied">
           Rien. Aucun compte, aucun traceur, aucune mesure d’audience. Ta progression et ta date
-          d’examen restent sur cet appareil. Un signalement d’erreur part par courrier, et
+          d’examen restent sur cet appareil, sauf si tu les exportes. Un signalement d’erreur part par courrier, et
           seulement si tu l’envoies.
         </p>
       </section>

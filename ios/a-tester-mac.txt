@@ -22,6 +22,7 @@ Menus et clavier
 • ⌘+ et ⌘− changent la taille du texte, ⌘0 la remet.
 
 Le reste
+• Réglages > « Exporter ma progression » : la bulle de partage montre le fichier (AirDrop, ou « Copier » puis coller dans le Finder). « Importer un fichier » : le panneau d'ouverture, puis une alerte compare avant de remplacer.
 • Les sons suivent le volume du Mac.
 • Signaler une erreur (menu Aide, ou sous une question) ouvre un brouillon dans Mail.
 • Un lien vers un autre site s'ouvre dans ton navigateur.

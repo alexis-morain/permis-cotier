@@ -440,6 +440,10 @@ export default function ProfilCandidat({ banque, lecons }: Props) {
           rien={rien}
           efface={efface}
           ecrire={ecrire}
+          surImport={() => {
+            setEtat(charger());
+            setEfface(false);
+          }}
           surEffacement={() => {
             setEtat(charger());
             setEfface(true);

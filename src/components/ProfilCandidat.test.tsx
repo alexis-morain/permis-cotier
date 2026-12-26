@@ -192,7 +192,7 @@ describe('la fiche', () => {
     const titre = screen.getByRole('heading', { level: 1 });
     expect(titre.textContent).toBe('Rien encore sur ta fiche.');
     // Ce qui s'est passé est dit, et le focus repart du haut.
-    expect(screen.getByRole('status').textContent).toBe('Fiche effacée.');
+    expect(screen.getByText('Fiche effacée.').getAttribute('role')).toBe('status');
     expect(document.activeElement).toBe(titre);
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
@@ -331,7 +331,7 @@ describe('les réglages', () => {
   it('dit ce qui efface vraiment la fiche, et nomme le lien de la date avec une majuscule', () => {
     sauvegarder({ ...enregistrerReponse(etatInitial(), 'vhf-0', true, aujourdhui()), dateExamen: '2027-02-01' });
     render(<ProfilCandidat banque={banque} lecons={lecons} />);
-    expect(screen.getByText('Tout reste dans ce navigateur. Changer d’appareil, ou effacer les données du site, efface la fiche.')).toBeTruthy();
+    expect(screen.getByText('Tout reste dans ce navigateur : effacer les données du site efface la fiche. Pour changer d’appareil, exporte ta progression plus bas.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Effacer la date' }));
     expect(charger().dateExamen).toBeNull();
   });
