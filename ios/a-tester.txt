@@ -28,6 +28,7 @@ Leçon finie
 • Finir une leçon > « S’entraîner sur cette notion » > la croix : retour sur « Leçon faite », score et boutons. Rouverte depuis l’onglet Cours, la leçon repart au début.
 
 Examen
+• Finir un examen, puis « Refaire un examen », deux ou trois fois : aucune question déjà vue ne revient tant qu’il en reste de neuves dans son thème, et les thèmes restent mêlés.
 • En plein examen, tuer l’app, la rouvrir, onglet Examen, attendre 30 s sur « Reprendre à la question N » puis toucher : c’est bien la question N, avec 20 s.
 • Laisser l’examen en arrière-plan une minute puis revenir : noter combien de questions sont passées (une seule attendue).
 • La croix > attendre : le compte baisse, la question ne change pas sous la feuille ; passé 20 s, « Continuer l’examen » passe à la suivante.

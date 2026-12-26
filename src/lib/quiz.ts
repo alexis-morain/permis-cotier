@@ -1,3 +1,4 @@
+import { joursAvant } from './jour';
 import { THEMES } from './themes';
 
 /**
@@ -178,6 +179,42 @@ export function repartirParTheme(
 }
 
 /**
+ * L'ordre dans lequel l'examen puise dans un thème : les jamais vues, mêlées,
+ * puis les vues, tirées au sort avec un poids qui grandit avec l'ancienneté.
+ *
+ * L'ancienneté se compte en jours depuis la dernière séance du thème, et le
+ * poids en est le carré : à égalité du reste, une question vue la veille de
+ * cette séance passe quatre fois plus souvent devant qu'une question du jour
+ * même, une question d'une semaine plus tôt soixante-quatre fois. Un tri strict
+ * par date rejouerait les mêmes examens dans le même ordre. Tout vu le même
+ * jour, les poids sont égaux et c'est un simple mélange.
+ */
+function ordonnerExamen(
+  questions: readonly QuestionJouable[],
+  progression: Progression,
+  alea: Alea,
+): QuestionJouable[] {
+  const melangees = melanger(questions, alea);
+  const vues = melangees.filter((q) => progression[q.id]);
+  const derniere = vues.reduce((max, q) => {
+    const { vueLe } = progression[q.id]!;
+    return vueLe > max ? vueLe : max;
+  }, '');
+  // Tirage pondéré sans remise (Efraimidis et Spirakis) : `u^(1/poids)`, la
+  // plus grande clé d'abord.
+  const cles = new Map(
+    vues.map((q) => {
+      const jours = Math.abs(joursAvant(progression[q.id]!.vueLe, derniere) ?? 0);
+      return [q.id, alea() ** (1 / (1 + jours) ** 2)];
+    }),
+  );
+  return [
+    ...melangees.filter((q) => !progression[q.id]),
+    ...vues.sort((a, b) => cles.get(b.id)! - cles.get(a.id)!),
+  ];
+}
+
+/**
  * Tire un examen blanc : la répartition du programme, puis un mélange général.
  *
  * Une famille ne donne qu'une question par examen — voir `QuestionJouable`. La
@@ -192,11 +229,17 @@ export function repartirParTheme(
  * aurait perdu 8 % de ses sorties. Rien ne le montrerait — aucune famille ne
  * traverse deux thèmes aujourd'hui.
  *
- * Le rappel espacé et l'entraînement par thème ne l'appliquent pas : y revoir
+ * Dans un thème, les questions jamais vues passent d'abord, puis les plus
+ * anciennes (`ordonnerExamen`). La part du thème et la famille restent
+ * prioritaires, et le mélange final efface l'ordre du choix : rien à l'écran
+ * ne dit si une question est neuve.
+ *
+ * Le rappel espacé et l'entraînement par thème n'appliquent pas la famille : y revoir
  * les quatre cardinales à la suite, c'est justement apprendre à les distinguer.
  */
 export function tirerExamen(
   banque: readonly QuestionJouable[],
+  progression: Progression,
   alea: Alea = Math.random,
   taille: number = TAILLE_EXAMEN,
 ): QuestionJouable[] {
@@ -219,7 +262,7 @@ export function tirerExamen(
 
     const retenues: QuestionJouable[] = [];
     const ecartees: QuestionJouable[] = [];
-    for (const q of melanger(liste, alea)) {
+    for (const q of ordonnerExamen(liste, progression, alea)) {
       if (retenues.length >= n) break;
       if (q.famille !== undefined && prises.has(q.famille)) {
         ecartees.push(q);

@@ -324,7 +324,8 @@ dépôt, un signalement d'erreur ou une contribution aident aussi. Soutien volon
 
 - Code : [MIT](LICENSE).
 - Banque de questions et visuels produits pour le projet :
-  [CC BY-SA 4.0](LICENSE-BANQUE).
+  [CC BY-SA 4.0](LICENSE-BANQUE). Elle s'exporte aussi en cartes Anki :
+  [lepermiscotier.fr/anki](https://lepermiscotier.fr/anki).
 - Textes réglementaires cités : Licence Ouverte 2.0 (Etalab).
 - Visuels repris de Commons : leur licence d'origine, tracée dans
   `data/CREDITS.md`.

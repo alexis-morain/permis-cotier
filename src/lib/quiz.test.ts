@@ -21,6 +21,7 @@ import {
   estDue,
   TAILLE_SERIE_PAR_DEFAUT,
 } from './quiz';
+import { jourPlus } from './jour';
 import { THEMES, cibleTotaleJ1 } from './themes';
 import type { QuestionJouable, Progression } from './quiz';
 
@@ -91,11 +92,11 @@ describe('répartition des questions par thème', () => {
 
 describe('tirage de l’examen blanc', () => {
   it('tire quarante questions sur une banque complète', () => {
-    expect(tirerExamen(banque(), aleaSeme(1))).toHaveLength(40);
+    expect(tirerExamen(banque(), {}, aleaSeme(1))).toHaveLength(40);
   });
 
   it('ne tire jamais deux fois la même question', () => {
-    const tirage = tirerExamen(banque(2), aleaSeme(7));
+    const tirage = tirerExamen(banque(2), {}, aleaSeme(7));
     expect(new Set(tirage.map((x) => x.id)).size).toBe(40);
   });
 
@@ -105,7 +106,7 @@ describe('tirage de l’examen blanc', () => {
     const tirages = 300;
     const cumul = new Map<string, number>();
     for (let graine = 0; graine < tirages; graine++) {
-      for (const x of tirerExamen(banque(), aleaSeme(graine))) {
+      for (const x of tirerExamen(banque(), {}, aleaSeme(graine))) {
         cumul.set(x.theme, (cumul.get(x.theme) ?? 0) + 1);
       }
     }
@@ -117,7 +118,7 @@ describe('tirage de l’examen blanc', () => {
 
   it('donne toujours ses places entières au thème le plus lourd', () => {
     for (let graine = 0; graine < 50; graine++) {
-      const n = tirerExamen(banque(), aleaSeme(graine)).filter((x) => x.theme === 'feux-marques').length;
+      const n = tirerExamen(banque(), {}, aleaSeme(graine)).filter((x) => x.theme === 'feux-marques').length;
       expect(n).toBeGreaterThanOrEqual(6);
       expect(n).toBeLessThanOrEqual(7);
     }
@@ -125,29 +126,29 @@ describe('tirage de l’examen blanc', () => {
 
   it('fait sortir un thème rare parfois, pas toujours', () => {
     const presences = Array.from({ length: 60 }, (_, g) =>
-      tirerExamen(banque(), aleaSeme(g)).some((x) => x.theme === 'ecluses'),
+      tirerExamen(banque(), {}, aleaSeme(g)).some((x) => x.theme === 'ecluses'),
     );
     expect(presences.filter(Boolean).length).toBeGreaterThan(5);
     expect(presences.filter((p) => !p).length).toBeGreaterThan(5);
   });
 
   it('donne le même tirage pour la même graine, un autre pour une autre', () => {
-    const a = tirerExamen(banque(3), aleaSeme(42)).map((x) => x.id);
-    const b = tirerExamen(banque(3), aleaSeme(42)).map((x) => x.id);
-    const c = tirerExamen(banque(3), aleaSeme(43)).map((x) => x.id);
+    const a = tirerExamen(banque(3), {}, aleaSeme(42)).map((x) => x.id);
+    const b = tirerExamen(banque(3), {}, aleaSeme(42)).map((x) => x.id);
+    const c = tirerExamen(banque(3), {}, aleaSeme(43)).map((x) => x.id);
     expect(a).toEqual(b);
     expect(a).not.toEqual(c);
   });
 
   it('mélange l’ordre au lieu de grouper les thèmes', () => {
-    const themes = tirerExamen(banque(2), aleaSeme(11)).map((x) => x.theme);
+    const themes = tirerExamen(banque(2), {}, aleaSeme(11)).map((x) => x.theme);
     const groupes = themes.filter((t, i) => t !== themes[i - 1]).length;
     expect(groupes).toBeGreaterThan(20);
   });
 
   it('rend tout ce qu’il a quand la banque est plus petite que l’examen', () => {
     const petite = [q('vhf-0001', 'vhf'), q('meteo-0001', 'meteo')];
-    expect(tirerExamen(petite, aleaSeme(1))).toHaveLength(2);
+    expect(tirerExamen(petite, {}, aleaSeme(1))).toHaveLength(2);
   });
 });
 
@@ -162,7 +163,7 @@ describe('familles de questions, au tirage de l’examen', () => {
   it('n’en prend qu’une par famille, sans les écarter toutes', () => {
     let vues = 0;
     for (let graine = 0; graine < 40; graine++) {
-      const tirage = tirerExamen(avecFamille('balisage', 4), aleaSeme(graine));
+      const tirage = tirerExamen(avecFamille('balisage', 4), {}, aleaSeme(graine));
       const n = tirage.filter((x) => x.famille === 'meme-famille').length;
       expect(n).toBeLessThanOrEqual(1);
       vues += n;
@@ -179,7 +180,7 @@ describe('familles de questions, au tirage de l’examen', () => {
         : x,
     );
     for (let graine = 0; graine < 40; graine++) {
-      const tirage = tirerExamen(melangee, aleaSeme(graine));
+      const tirage = tirerExamen(melangee, {}, aleaSeme(graine));
       expect(tirage.filter((x) => x.famille === 'entre-themes').length).toBeLessThanOrEqual(1);
     }
   });
@@ -194,7 +195,7 @@ describe('familles de questions, au tirage de l’examen', () => {
     let balisage = 0;
     let vhf = 0;
     for (let graine = 0; graine < 600; graine++) {
-      const ids = new Set(tirerExamen(melangee, aleaSeme(graine)).map((x) => x.id));
+      const ids = new Set(tirerExamen(melangee, {}, aleaSeme(graine)).map((x) => x.id));
       if (ids.has('balisage-0001')) balisage += 1;
       if (ids.has('vhf-0001')) vhf += 1;
     }
@@ -208,8 +209,158 @@ describe('familles de questions, au tirage de l’examen', () => {
       x.theme === 'ecluses' ? { ...x, famille: 'ecluses-tout' } : x,
     );
     for (let graine = 0; graine < 20; graine++) {
-      expect(tirerExamen(banqueUnie, aleaSeme(graine))).toHaveLength(40);
+      expect(tirerExamen(banqueUnie, {}, aleaSeme(graine))).toHaveLength(40);
     }
+  });
+});
+
+describe('tirage de l’examen, les questions pas encore vues d’abord', () => {
+  const HIER = '2026-12-24';
+  const AUJOURDHUI = '2026-12-25';
+  const vueLe = (jour: string) => ({ vues: 1, ratees: 0, derniereReussie: true, vueLe: jour, succes: 1 });
+  const toutesVues = (questions: readonly QuestionJouable[], jour: (x: QuestionJouable) => string): Progression =>
+    Object.fromEntries(questions.map((x) => [x.id, vueLe(jour(x))]));
+  const rang = (x: QuestionJouable) => Number(x.id.slice(-4));
+
+  /** Passe `n` examens, un par jour. `memoire` à faux rejoue le tirage d'avant. */
+  function passer(questions: readonly QuestionJouable[], n: number, graine: number, memoire: boolean) {
+    const alea = aleaSeme(graine);
+    const progression: Progression = {};
+    const examens: string[][] = [];
+    for (let i = 0; i < n; i++) {
+      const ids = tirerExamen(questions, memoire ? progression : {}, alea).map((x) => x.id);
+      for (const id of ids) progression[id] = vueLe(jourPlus('2026-01-01', i));
+      examens.push(ids);
+    }
+    return examens;
+  }
+
+  it('ne ressert rien de vu tant que chaque thème a de quoi remplir sa part', () => {
+    const large = banque(3);
+    const progression = toutesVues(large.filter((x) => rang(x) % 2 === 0), () => AUJOURDHUI);
+    // Un thème de six questions, dont trois vues, fournit au plus une place : la moitié neuve suffit partout.
+    for (let graine = 0; graine < 40; graine++) {
+      const tirage = tirerExamen(large, progression, aleaSeme(graine));
+      expect(tirage).toHaveLength(40);
+      expect(tirage.filter((x) => progression[x.id])).toEqual([]);
+    }
+  });
+
+  it('prend toutes les neuves d’un thème avant de compléter avec des vues', () => {
+    const large = banque(3);
+    const neuves = ['feux-marques-0001', 'feux-marques-0002'];
+    const progression = toutesVues(large.filter((x) => !neuves.includes(x.id)), () => HIER);
+    for (let graine = 0; graine < 40; graine++) {
+      const ids = tirerExamen(large, progression, aleaSeme(graine)).map((x) => x.id);
+      expect(ids).toHaveLength(40);
+      expect(ids).toEqual(expect.arrayContaining(neuves));
+    }
+  });
+
+  it('garde la répartition par thème, quoi qu’on ait vu', () => {
+    const large = banque(3);
+    // Un thème entier vu, les autres neufs : il garde sa part.
+    const progression = toutesVues(large.filter((x) => x.theme === 'feux-marques'), () => AUJOURDHUI);
+    const parts = (p: Progression, graine: number) => {
+      const compte: Record<string, number> = {};
+      for (const x of tirerExamen(large, p, aleaSeme(graine))) compte[x.theme] = (compte[x.theme] ?? 0) + 1;
+      return compte;
+    };
+    for (let graine = 0; graine < 40; graine++) expect(parts(progression, graine)).toEqual(parts({}, graine));
+  });
+
+  it('ne prend qu’une question par famille, même quand toute la famille est neuve et le reste vu', () => {
+    const large = banque(3).map((x) =>
+      x.theme === 'balisage' && rang(x) <= 4 ? { ...x, famille: 'cardinales' } : x,
+    );
+    const progression = toutesVues(large.filter((x) => !x.famille), () => AUJOURDHUI);
+    for (let graine = 0; graine < 40; graine++) {
+      const tirage = tirerExamen(large, progression, aleaSeme(graine));
+      expect(tirage).toHaveLength(40);
+      expect(tirage.filter((x) => x.famille).length).toBe(1);
+    }
+  });
+
+  it('donne deux examens différents à deux candidats au même état', () => {
+    const large = banque(3);
+    for (const progression of [
+      toutesVues(large.filter((x) => rang(x) % 3 === 0), () => HIER),
+      toutesVues(large, (x) => jourPlus(AUJOURDHUI, -(rang(x) % 5))),
+    ]) {
+      const [a, b] = [1, 2].map((g) => tirerExamen(large, progression, aleaSeme(g)).map((x) => x.id).sort());
+      expect(a).not.toEqual(b);
+    }
+  });
+
+  it('ne range pas les neuves devant : l’ordre ne dit rien de l’ancienneté', () => {
+    const large = banque(3);
+    // Trois neuves par thème : elles ne suffisent pas aux grands thèmes, le tirage est donc mêlé.
+    const progression = toutesVues(large.filter((x) => rang(x) > 3), () => HIER);
+    let sommeNeuves = 0;
+    let nbNeuves = 0;
+    for (let graine = 0; graine < 300; graine++) {
+      tirerExamen(large, progression, aleaSeme(graine)).forEach((x, i) => {
+        if (progression[x.id]) return;
+        sommeNeuves += i;
+        nbNeuves += 1;
+      });
+    }
+    // Le rang moyen d'une place tirée au hasard parmi quarante est 19,5.
+    expect(nbNeuves).toBeLessThan(300 * 40);
+    expect(Math.abs(sommeNeuves / nbNeuves - 19.5)).toBeLessThan(1);
+  });
+
+  it('une fois tout vu, préfère les plus anciennes sans exclure les récentes', () => {
+    const large = banque(3);
+    const progression = toutesVues(large, (x) => (rang(x) % 2 === 0 ? jourPlus(AUJOURDHUI, -7) : AUJOURDHUI));
+    let anciennes = 0;
+    let recentes = 0;
+    for (let graine = 0; graine < 100; graine++) {
+      for (const x of tirerExamen(large, progression, aleaSeme(graine))) {
+        if (rang(x) % 2 === 0) anciennes += 1;
+        else recentes += 1;
+      }
+    }
+    expect(anciennes).toBeGreaterThan(recentes * 5);
+    expect(recentes).toBeGreaterThan(0);
+  });
+
+  it('tout vu le même jour, ne favorise personne', () => {
+    const large = banque(3);
+    const progression = toutesVues(large, () => HIER);
+    const sorties = new Map<string, number>();
+    for (let graine = 0; graine < 1500; graine++) {
+      for (const x of tirerExamen(large, progression, aleaSeme(graine))) {
+        if (x.theme === 'feux-marques') sorties.set(x.id, (sorties.get(x.id) ?? 0) + 1);
+      }
+    }
+    const comptes = [...sorties.values()];
+    expect(comptes).toHaveLength(large.filter((x) => x.theme === 'feux-marques').length);
+    expect(Math.min(...comptes) / Math.max(...comptes)).toBeGreaterThan(0.6);
+  });
+
+  it('une date illisible dans le navigateur ne casse pas le tirage', () => {
+    const large = banque(3);
+    const progression = toutesVues(large, (x) => (rang(x) % 2 === 0 ? 'n’importe quoi' : HIER));
+    const ids = tirerExamen(large, progression, aleaSeme(1)).map((x) => x.id);
+    expect(new Set(ids).size).toBe(40);
+  });
+
+  it('couvre nettement plus de banque que le tirage sans mémoire, et redonne moins de la veille', () => {
+    // 600 questions, dix examens : 400 places, donc 400 questions différentes au mieux.
+    const large = banque(5);
+    const couverture = (examens: string[][]) => new Set(examens.flat()).size;
+    for (let graine = 0; graine < 10; graine++) {
+      const avec = couverture(passer(large, 10, graine, true));
+      const sans = couverture(passer(large, 10, graine, false));
+      expect(avec).toBeGreaterThan(390);
+      expect(avec).toBeGreaterThan(sans * 1.25);
+    }
+
+    // Au-delà de la banque, tout a été vu : la redite d'un examen au suivant reste sous celle d'avant.
+    const redites = (examens: string[][]) =>
+      examens.slice(20).reduce((n, ids, i) => n + ids.filter((id) => examens[i + 19]!.includes(id)).length, 0);
+    expect(redites(passer(large, 60, 1, true))).toBeLessThan(redites(passer(large, 60, 1, false)) / 4);
   });
 });
 

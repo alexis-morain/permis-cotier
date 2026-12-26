@@ -19,6 +19,8 @@ src/pages/banque/v/           la banque par version : `<version>.json` (complet,
                               de notion chargent thème + index, le complet en repli hors ligne ;
                               ces fichiers sont à la demande au service worker (CacheFirst, cache
                               nommé par la version), jamais au précache.
+src/pages-web/                les pages du site absentes de l'app, branchées par `injectRoute` :
+                              /soutenir, /anki et son fichier /permis-cotier-anki.txt (`src/lib/anki.ts`)
 src/pages/source/             les sept fiches maison publiées, et leur sommaire
 src/worker.ts                 le Worker : POST /api/signaler, le reste aux actifs
 ios/App/App/                  coquille : BarreOnglets, EcranWeb, RouteurDuSite,
