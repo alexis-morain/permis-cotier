@@ -16,6 +16,7 @@ import {
   etatInitial,
   profilVide,
   sauvegarder,
+  EVENEMENT_DATE_EXAMEN,
 } from '../lib/progression';
 
 vi.mock('../lib/cible', () => ({ POUR_APP: true, surMac: () => false }));
@@ -176,6 +177,18 @@ describe('effacer la progression', () => {
     fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' });
     expect(screen.queryByRole('alertdialog')).toBeNull();
     expect(charger().examens).toHaveLength(1);
+  });
+
+  it('annonce à la coquille que la date est partie : les rappels de l’épreuve se désarment', () => {
+    remplir();
+    rendre();
+    const annonces: (string | null)[] = [];
+    const ecoute = (e: Event) => annonces.push((e as CustomEvent<string | null>).detail);
+    window.addEventListener(EVENEMENT_DATE_EXAMEN, ecoute);
+    fireEvent.click(screen.getByRole('button', { name: 'Effacer ma progression' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Effacer' }));
+    window.removeEventListener(EVENEMENT_DATE_EXAMEN, ecoute);
+    expect(annonces).toEqual([null]);
   });
 
   it('efface tout à la confirmation, le dit, et relit les champs', () => {

@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { useRef, type RefObject } from 'react';
 import type { QuestionAffichable } from '../../lib/banque';
 import type { Action, Mode, Session } from '../../lib/session';
 import { POUR_APP } from '../../lib/cible';
@@ -114,6 +114,8 @@ function ConfirmationArret({ mode, session, demanderArret, sortir, envoyer, cont
 
 function BarreAction({ mode, session, question, demanderArret, envoyer, suivante, app }: Props & { suivante: string; app: boolean }) {
   const selection = session.selections[session.index] ?? [];
+  /** En examen : le dernier toucher du bouton validait une réponse cochée. */
+  const vientDeValider = useRef(false);
   // En examen, rien de coché : « Passer » est le geste permis, pas le geste
   // attendu. Dans l'app, il se tait en secondaire ; le jaune revient avec
   // « Valider et passer ». Le site garde son bouton noir, `Arrêter` à côté.
@@ -137,7 +139,18 @@ function BarreAction({ mode, session, question, demanderArret, envoyer, suivante
           className={app && passer ? 'bouton' : 'bouton bouton--principal'}
           type="button"
           disabled={mode === 'entrainement' && selection.length === 0}
-          onClick={() => envoyer({ type: 'valider', maintenant: Date.now() })}
+          onClick={(e) => {
+            // Un double toucher sur « Valider et passer » tombait sur le
+            // « Passer » qui prend sa place : la question suivante était
+            // perdue sans avoir été lue. `detail` compte les touchers
+            // rapprochés ; passer exprès, même vite, reste possible.
+            if (mode === 'examen') {
+              const doublon = e.detail > 1 && selection.length === 0 && vientDeValider.current;
+              vientDeValider.current = selection.length > 0;
+              if (doublon) return;
+            }
+            envoyer({ type: 'valider', maintenant: Date.now() });
+          }}
         >
           {/* En examen, rien de coché : le bouton dit ce qu'il fait, il saute
               la question, comptée sans réponse comme au buzzer. */}

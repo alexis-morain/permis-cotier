@@ -139,6 +139,7 @@ const EXEMPLES = ['cardinale', 'feu vert', 'VHF', 'marée'];
   import { quandLaPageEstPrete } from '../lib/page';
   import {
     chercher,
+    corrigerRequete,
     motsDeLaRequete,
     passages,
     preparer,
@@ -372,7 +373,8 @@ const EXEMPLES = ['cardinale', 'feu vert', 'VHF', 'marée'];
       if (mien !== frappe) return;
 
       resultats = chercher(prepare, requete);
-      rendre(mots);
+      // Les mots corrigés, pour marquer dans les titres ce qui a vraiment répondu.
+      rendre(motsDeLaRequete(corrigerRequete(prepare, requete)));
     }
 
     // ------------------------------------------------ ce qu'on compte

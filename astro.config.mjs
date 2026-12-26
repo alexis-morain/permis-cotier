@@ -136,6 +136,8 @@ export default defineConfig({
       hooks: {
         'astro:config:setup': ({ injectRoute }) => {
           injectRoute({ pattern: '/soutenir', entrypoint: './src/pages-web/soutenir.astro' });
+          // Le repli du service worker, que la coquille n'a pas non plus.
+          injectRoute({ pattern: '/hors-ligne', entrypoint: './src/pages-web/hors-ligne.astro' });
         },
       },
     }]),

@@ -10,7 +10,8 @@
  *
  * La zone sûre du haut (20 pt sur SE) n'existe pas dans Chromium : elle est
  * posée en `padding-top` sur `html`, ce qui décale tout de la même façon. Le
- * Dynamic Type n'est pas mesuré ici.
+ * Dynamic Type ne se mesure que sur l'écran de départ de l'examen : la taille
+ * de base y est posée à la main, aux trois plus grands réglages d'iOS.
  *
  *   node scripts/verifier-petit-ecran.mjs [dossier]   # dist-app par défaut
  *
@@ -162,6 +163,43 @@ async function presentation(navigateur, origine) {
   }
 }
 
+/** Les corps de texte d'iOS aux tailles d'accessibilité 3 à 5, en points. */
+export const GRANDS_CORPS = [40, 47, 53];
+
+/** Les bords gauche et droit des boutons du départ qui sortent de l'écran, chacun une phrase. */
+export function debordements(boutons, largeur = LARGEUR) {
+  return boutons
+    .filter((b) => b.gauche < 0 || b.droite > largeur)
+    .map((b) => `départ de l’examen à ${b.corps} pt : « ${b.texte} » va de ${b.gauche} à ${b.droite} sur ${largeur}`);
+}
+
+/** L'écran de départ, neuf puis avec un examen à reprendre, à un très grand corps. */
+async function departAgrandi(navigateur, origine, corps) {
+  const contexte = await navigateur.newContext({ viewport: { width: LARGEUR, height: HAUTEUR }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  try {
+    const page = await contexte.newPage();
+    page.setDefaultTimeout(15_000);
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+    await page.addInitScript((c) => {
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('font-size', `${c}px`, 'important'); });
+    }, corps);
+    const lireBoutons = () => page.evaluate((c) => [...document.querySelectorAll('.depart > .jeu__actions--collant .bouton')].map((e) => {
+      const r = e.getBoundingClientRect();
+      return { corps: c, texte: e.textContent.trim(), gauche: Math.round(r.left), droite: Math.round(r.right) };
+    }), corps);
+    await page.goto(`${origine}/examen`, { waitUntil: 'load', timeout: 30_000 });
+    await page.getByRole('button', { name: 'Commencer l’examen' }).waitFor();
+    const neuf = await lireBoutons();
+    await page.getByRole('button', { name: 'Commencer l’examen' }).click();
+    await page.waitForSelector('.jeu > .propositions .proposition');
+    await page.goto(`${origine}/examen`, { waitUntil: 'load', timeout: 30_000 });
+    await page.getByRole('button', { name: /^Reprendre/ }).waitFor();
+    return [...neuf, ...(await lireBoutons())];
+  } finally {
+    await contexte.close();
+  }
+}
+
 async function principal() {
   const dist = resolve(RACINE, process.argv[2] ?? 'dist-app');
   if (!existsSync(join(dist, 'examen.html')) && !existsSync(join(dist, 'examen/index.html'))) {
@@ -175,6 +213,7 @@ async function principal() {
   const origine = `http://127.0.0.1:${serveur.address().port}`;
   const navigateur = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
   const toutes = [];
+  const departs = [];
   try {
     for (const p of PARCOURS) {
       const m = await parcourir(navigateur, origine, p);
@@ -185,11 +224,13 @@ async function principal() {
     const etape3 = await presentation(navigateur, origine);
     console.log(`${'/bienvenue (étape 3)'.padEnd(30)}  1 illustrée, ${etape3.visibles} proposition(s) visible(s) sur ${etape3.total}`);
     toutes.push({ parcours: '/bienvenue (étape 3)', rang: 1, ...etape3 });
+    for (const corps of GRANDS_CORPS) departs.push(...(await departAgrandi(navigateur, origine, corps)));
+    console.log(`${'/examen (départ, AX3 à AX5)'.padEnd(30)} ${departs.length} boutons mesurés`);
   } finally {
     await navigateur.close();
     serveur.close();
   }
-  const fautes = defauts(toutes);
+  const fautes = [...defauts(toutes), ...debordements(departs)];
   for (const f of fautes) console.log(`  DÉFAUT : ${f}`);
   if (toutes.length < VUES_AU_MOINS) {
     console.log(`  DÉFAUT : ${toutes.length} questions illustrées vues, il en faut ${VUES_AU_MOINS} pour que la mesure vaille`);

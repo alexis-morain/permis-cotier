@@ -1,6 +1,7 @@
 import { SECONDES_PAR_QUESTION, calculerResultat, corriger } from './quiz';
 import type { QuestionJouable, Resultat } from './quiz';
 import { graineDeSession } from './melange';
+import type { DetailExamen } from './progression';
 
 /**
  * Déroulé d'une série de questions, en examen blanc ou en entraînement.
@@ -435,5 +436,15 @@ export function lenteurs(s: Session): Lenteur {
     aLaLimite: s.journal
       .filter((l) => l.ms >= MS_PAR_QUESTION - 1000 && l.ms < MS_PAR_QUESTION)
       .map((l) => l.id),
+  };
+}
+
+/** Ce que l'historique garde d'un examen mené au bout ; `examen-passe.ts` le rouvre. */
+export function detailDeLExamen(s: Session): DetailExamen {
+  return {
+    graine: s.graine,
+    // Un identifiant de proposition tient en une lettre (`schema.ts`) : « bc »
+    // dit deux cases, '' une question passée.
+    reponses: s.questions.map((q, i) => [q.id, (s.selections[i] ?? []).join('')]),
   };
 }

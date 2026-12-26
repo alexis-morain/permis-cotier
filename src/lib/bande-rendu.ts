@@ -89,6 +89,16 @@ const ensuite = (aRevoir: number, prochaine: LeconBande | null, entame: boolean)
 
 function contenu(bande: Exclude<Bande, { cas: 'nouveau' }>): Contenu {
   switch (bande.cas) {
+    case 'enCours': {
+      const restent = bande.total - bande.question + 1;
+      return {
+        titre: `Ton examen blanc t’attend à la question ${bande.question}.`,
+        phrase: `Il en reste ${restent} sur ${bande.total}. Tes réponses sont gardées.`,
+        principal: { ...EXAMEN, texte: 'Reprendre l’examen' },
+        second: null,
+        suite: null,
+      };
+    }
     case 'echeance': {
       const titre =
         bande.jours === 0 ? 'Ton examen, c’est aujourd’hui.'

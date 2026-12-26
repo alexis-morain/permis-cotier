@@ -17,29 +17,29 @@ const lignes = corps
 
 <Base
   titre="Crédits des visuels"
-  description="Auteur, licence et provenance de chaque visuel du site : les images reprises de Wikimedia Commons et celles dessinées par le code du projet."
+  description="Auteur, licence et provenance de chaque visuel du site : ils sont dessinés par le code du projet, aucun ne sort d’un générateur d’images."
   retourApp={{ nom: 'Ta fiche', chemin: '/profil' }}
 >
   <div class="page page--etroite" style={POUR_APP ? undefined : 'padding-block:3rem 0'}>
     <h1>D’où viennent les images</h1>
     {POUR_APP ? (
     <p>
-      Aucun visuel dont dépend une réponse n’est produit par un générateur d’images. Les balises,
-      marques et pictogrammes viennent de Wikimedia Commons, avec leur licence d’origine. Les feux
-      de navires sont dessinés par un composant de l’app, à partir des règles du RIPAM.
+      Aucun visuel dont dépend une réponse n’est produit par un générateur d’images. Balises,
+      marques, pictogrammes et feux de navires sont dessinés par le code de l’app, à partir des
+      textes. Un visuel repris de l’extérieur serait listé ici, avec son auteur et sa licence.
     </p>
     ) : (
     <p>
-      Aucun visuel dont dépend une réponse n’est produit par un générateur d’images. Les balises,
-      marques et pictogrammes viennent de Wikimedia Commons, avec leur licence d’origine. Les feux
-      de navires sont dessinés par un composant du site, à partir des règles du RIPAM.
+      Aucun visuel dont dépend une réponse n’est produit par un générateur d’images. Balises,
+      marques, pictogrammes et feux de navires sont dessinés par le code du site, à partir des
+      textes. Un visuel repris de l’extérieur serait listé ici, avec son auteur et sa licence.
     </p>
     )}
 
     {lignes.length > 0 ? (
       <ul>{lignes.map((l) => <li set:html={l} />)}</ul>
     ) : (
-      <p class="discret">Aucun visuel externe pour l’instant.</p>
+      <p class="discret">Aucun visuel repris de l’extérieur pour l’instant.</p>
     )}
 
     <h2>Textes réglementaires</h2>

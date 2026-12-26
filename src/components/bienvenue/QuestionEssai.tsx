@@ -32,6 +32,10 @@ export default function QuestionEssai({ question, titre, actif, surContinuer }: 
   const juste =
     selection.length === question.reponses.length && question.reponses.every((r) => selection.includes(r));
 
+  // Que des bonnes cases, mais pas toutes. À l'épreuve c'est faux, et un
+  // « Faux » sec laisse croire que la case cochée l'était.
+  const incomplete = !juste && selection.every((id) => question.reponses.includes(id));
+
   function valider() {
     setCorrigee(true);
     void vibrer(juste ? 'juste' : 'faux');
@@ -67,6 +71,7 @@ export default function QuestionEssai({ question, titre, actif, surContinuer }: 
                 cochee={cochee}
                 etat={bonne ? 'juste' : cochee ? 'fausse' : null}
                 corrigee={corrigee}
+                oubliee={bonne && !cochee && selection.some((id) => question.reponses.includes(id))}
                 desactivee={corrigee || !actif}
                 basculer={() => {
                   void vibrer('choix');
@@ -82,7 +87,7 @@ export default function QuestionEssai({ question, titre, actif, surContinuer }: 
         <div className="bienvenue__pied-interieur">
           {corrigee && (
             <div className={`verdict verdict--${juste ? 'juste' : 'fausse'} bienvenue__verdict`} role="status">
-              <p className="verdict__titre">{juste ? 'Juste' : 'Faux'}</p>
+              <p className="verdict__titre">{juste ? 'Juste' : incomplete ? 'Faux, il en manquait une' : 'Faux'}</p>
               <p>{question.explication}</p>
               <Sources sources={question.sources} />
             </div>

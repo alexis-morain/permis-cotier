@@ -468,6 +468,9 @@ function Partie({
               cochee={cochee}
               etat={bonne ? 'juste' : cochee ? 'fausse' : null}
               corrigee={session.corrigee}
+              // « Oubliée » ne se dit que d'une réponse incomplète : une bonne case
+              // cochée, l'autre non. Qui s'est trompé de case n'a rien oublié.
+              oubliee={bonne && !cochee && selection.some((id) => question.reponses.includes(id))}
               desactivee={session.corrigee || (plein && !cochee)}
               basculer={() => {
                 void vibrer('choix');
