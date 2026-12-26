@@ -91,10 +91,11 @@ export default function Resultat({ mode, session, titre, depart, parId, retour, 
       )}
 
       {serie ? (
-        // Une série d'un seul thème : la note par thème redirait le score.
+        // Une série d'un seul thème : la note par thème redirait le score. Le
+        // geste suivant vient avant les dix réponses, sinon il tombe sous le pli.
         <>
-          <Recap session={session} parId={parId} retourLecon={retourLecon} />
           <ActionsSerie encore={serie.encore} relancer={serie.relancer} />
+          <Recap session={session} parId={parId} retourLecon={retourLecon} />
         </>
       ) : (
         <>

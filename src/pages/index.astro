@@ -48,7 +48,8 @@ const demo = questions.find((q) => q.id === MONTREE) ?? questions.find((q) => q.
 /**
  * Ce que lisent l'ouverture de qui revient (`bande-rendu.ts`) et les blocs qui
  * suivent la progression (`accueil-site.ts`) : les leçons dans l'ordre du
- * parcours, et la banque publiée réduite à l'identifiant et au thème. En JSON
+ * parcours, la banque publiée réduite à l'identifiant et au thème, et le poids
+ * de chaque thème, d'où le plan tire l'ordre des leçons. En JSON
  * dans un bloc inerte, et non en props d'îlot : sérialisées dans un attribut,
  * les 570 questions faisaient 85 Ko de HTML. Le `<` est échappé pour qu'aucun
  * texte ne puisse fermer le bloc. Le bloc ouvre la bande : le script en ligne
@@ -57,6 +58,7 @@ const demo = questions.find((q) => q.id === MONTREE) ?? questions.find((q) => q.
 const donneesAccueil = JSON.stringify({
   lecons,
   banque: questions.map((q) => ({ id: q.id, theme: q.theme })),
+  poids: Object.fromEntries(themes.map((t) => [t.code, t.cibleJ1])),
 }).replaceAll('<', '\\u003c');
 
 // Les quatorze cours en `ItemList`. Pas de `FAQPage` ici : chaque page de

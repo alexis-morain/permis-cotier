@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { defilerSec, hauteurDeReprise, remonterAuBloc } from './defilement';
+import { defilerSec, degagerLEnonce, hauteurDeReprise, remonterAuBloc } from './defilement';
 
 /**
  * Le pas à pas d'une leçon descendait une page déjà en haut, et remontait
@@ -73,5 +73,19 @@ describe('défiler sec', () => {
     bloc.getBoundingClientRect = () => ({ top: 158 }) as DOMRect;
     remonterAuBloc(bloc, 16);
     expect(appels).toEqual([]);
+  });
+
+  it('descend au bloc seulement quand la barre du bas couvre la fin de l’énoncé', () => {
+    document.body.innerHTML = '<div class="jeu"><h2></h2><div class="jeu__actions--collant"></div></div>';
+    const [bloc, enonce, barre] = ['.jeu', 'h2', '.jeu__actions--collant'].map((x) => document.querySelector(x)!);
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+    bloc!.getBoundingClientRect = () => ({ top: 105 }) as DOMRect;
+    barre!.getBoundingClientRect = () => ({ top: 269 }) as DOMRect;
+    enonce!.getBoundingClientRect = () => ({ bottom: 256 }) as DOMRect;
+    degagerLEnonce(enonce!, bloc!, 16);
+    expect(appels).toEqual([]);
+    enonce!.getBoundingClientRect = () => ({ bottom: 319 }) as DOMRect;
+    degagerLEnonce(enonce!, bloc!, 16);
+    expect(appels).toEqual([{ y: 89, style: 'auto' }]);
   });
 });

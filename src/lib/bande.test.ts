@@ -7,7 +7,11 @@ import { EXAMEN_REPRIS_MS, choisirBande, derniersExamens, type LeconBande } from
 import { SAUVEGARDE_PERIMEE_MS } from './session';
 import { enregistrerExamen, enregistrerReponse, etatInitial, terminerLecon, type Etat } from './progression';
 import { joursAvant as joursAvantProfil } from './profil';
-import { joursAvant } from './jour';
+import { joursAvant, jourPlus } from './jour';
+import { leconsDuParcours } from './parcours';
+import { planDeRevision } from './plan';
+import { VEILLE_RECALE, type ActionDuJour } from './regle-du-jour';
+import { THEMES } from './themes';
 
 const JOUR = '2026-10-04';
 const lecons: LeconBande[] = [
@@ -17,7 +21,7 @@ const lecons: LeconBande[] = [
 ];
 const ids = ['vhf-0', 'vhf-1', 'vhf-2', 'vhf-3'];
 
-const choisir = (etat: Etat, jour = JOUR) => choisirBande(etat, lecons, ids, jour);
+const choisir = (etat: Etat, jour = JOUR) => choisirBande(etat, lecons, ids, jour, {});
 const recale = (etat: Etat, date = '2026-10-03') =>
   enregistrerExamen(etat, { date, bonnes: 29, total: 40, reussi: false });
 const recu = (etat: Etat, date = '2026-10-01') =>
@@ -140,26 +144,56 @@ describe('l’entraînement seul', () => {
   });
 });
 
-describe('l’épreuve toute proche', () => {
+describe('l’épreuve a une date', () => {
   const avecDate = (etat: Etat, date: string) => ({ ...etat, dateExamen: date });
+  const gestes = (b: ReturnType<typeof choisir>) => (b.cas === 'echeance' ? b.aujourdhui.map((a) => a.type) : null);
 
-  it('passe devant tout le reste à trois jours ou moins', () => {
-    const etat = avecDate(deuxRatees(recale(etatInitial())), '2026-10-05');
-    expect(choisir(etat)).toEqual({
+  it('passe devant tout le reste, avec les gestes du plan', () => {
+    const bande = choisir(avecDate(deuxRatees(recale(etatInitial())), '2026-10-05'));
+    expect(bande).toMatchObject({
       cas: 'echeance',
       jours: 1,
       examen: { bonnes: 29, total: 40, reussi: false, erreurs: 11, depuis: 1 },
-      aRevoir: 2,
+      veille: VEILLE_RECALE,
     });
+    expect(gestes(bande)).toEqual(['erreurs', 'examen']);
   });
 
-  it('vaut aussi pour qui n’a encore rien fait, le jour même', () => {
-    expect(choisir(avecDate(etatInitial(), JOUR))).toEqual({ cas: 'echeance', jours: 0, examen: null, aRevoir: 0 });
+  it('loin de la date aussi, chez qui a une trace', () => {
+    expect(gestes(choisir(avecDate(deuxRatees(etatInitial()), '2026-11-04')))).toEqual(['cours', 'serie']);
   });
 
-  it('se tait à quatre jours, et une fois la date passée', () => {
+  it('le jour J et le mois qui suit ont leur bande, même sans trace', () => {
+    expect(choisir(avecDate(etatInitial(), JOUR))).toEqual({ cas: 'jourJ' });
+    expect(choisir(avecDate(etatInitial(), '2026-10-03'))).toEqual({ cas: 'apres' });
+    expect(choisir(avecDate(recu(etatInitial()), '2026-08-01'))).toMatchObject({ cas: 'recu' });
+  });
+
+  it('sans trace, le nouveau venu garde sa bande jusqu’à trois jours', () => {
     expect(choisir(avecDate(etatInitial(), '2026-10-08'))).toEqual({ cas: 'nouveau' });
-    expect(choisir(avecDate(recu(etatInitial()), '2026-10-03'))).toMatchObject({ cas: 'recu' });
+    expect(gestes(choisir(avecDate(etatInitial(), '2026-10-07')))).toEqual(['examen', 'cours']);
+  });
+
+  it('dit la même chose que la fiche, à toute date et à tout avancement', () => {
+    const vraies = leconsDuParcours().map((l) => ({ code: l.notion.code, nom: l.notion.nom, chemin: l.chemin }));
+    const banque = ids.map((id) => ({ id, theme: 'vhf' }));
+    const poids = Object.fromEntries(THEMES.map((t) => [t.code, t.cibleJ1]));
+    for (const jours of [1, 2, 3, 5, 7, 8, 12, 20, 40]) {
+      for (const faites of [0, 1, 30, 104, 105]) {
+        for (const prepare of [(e: Etat) => e, deuxRatees, recale, recu, (e: Etat) => recale(deuxRatees(e), JOUR)]) {
+          let e = prepare(etatInitial());
+          for (const l of vraies.slice(0, faites)) e = terminerLecon(e, l.code, { bonnes: 1, total: 1 }, '2026-10-01');
+          e = avecDate(e, jourPlus(JOUR, jours));
+          const bande = choisirBande(e, vraies, ids, JOUR, poids);
+          if (bande.cas === 'nouveau') continue;
+          const plan = planDeRevision(e, banque, vraies, JOUR)!;
+          if (bande.cas !== 'echeance') throw new Error(bande.cas);
+          // Le thème le plus faible : la fiche le nomme, la bande mène à la liste.
+          const sansTheme = (l: readonly ActionDuJour[]) => l.map((a) => (a.type === 'theme' ? 'theme' : a));
+          expect(sansTheme(bande.aujourdhui)).toEqual(sansTheme(plan.aujourdhui));
+        }
+      }
+    }
   });
 
   it('ignore une date illisible', () => {
@@ -206,7 +240,7 @@ describe('un examen blanc laissé en route', () => {
   const enCours = (majLe: number, index = 2) => ({
     mode: 'examen' as const, theme: null, ids, index, selections: [], echeance: null, journal: [], majLe,
   });
-  const choisirA = (etat: Etat) => choisirBande(etat, lecons, ids, JOUR, MAINTENANT);
+  const choisirA = (etat: Etat) => choisirBande(etat, lecons, ids, JOUR, {}, MAINTENANT);
 
   it('passe devant tout, et dit à quelle question on reprend', () => {
     const etat = { ...recale(etatInitial()), dateExamen: JOUR, enCours: enCours(MAINTENANT - 60_000) };
@@ -235,6 +269,6 @@ describe('un examen laissé en route, sauvegarde abîmée', () => {
 
   it('un index hors de la série ne propose rien', () => {
     const etat = { ...etatInitial(), enCours: { mode: 'examen' as const, theme: null, ids, index: 9, selections: [], echeance: null, journal: [], majLe: 1000 } };
-    expect(choisirBande(etat, lecons, ids, JOUR, 2000)).toEqual({ cas: 'nouveau' });
+    expect(choisirBande(etat, lecons, ids, JOUR, {}, 2000)).toEqual({ cas: 'nouveau' });
   });
 });

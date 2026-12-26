@@ -18,6 +18,7 @@ import {
 } from '../lib/profil';
 import type { QuestionConnue } from '../lib/profil';
 import { planDeRevision, type LeconDuPlan } from '../lib/plan';
+import { horsPlan, momentDeLEpreuve } from '../lib/regle-du-jour';
 import { dateLisible, jourDeLaSemaine } from '../lib/jour';
 import { nomDuTheme } from '../lib/themes-client';
 import { POUR_APP } from '../lib/cible';
@@ -27,6 +28,7 @@ import Reglages from './profil/Reglages';
 import ListeThemes from './profil/ListeThemes';
 import DerniersExamens from './profil/DerniersExamens';
 import PlanEpreuve from './profil/PlanEpreuve';
+import JourEpreuve from './profil/JourEpreuve';
 import EtiquetteGroupe from './profil/EtiquetteGroupe';
 import { accorde } from './profil/accorde';
 import './profil.css';
@@ -140,14 +142,10 @@ export default function ProfilCandidat({ banque, lecons }: Props) {
   const serieRevue = Math.min(aRevoir, objectif.cible);
 
   // La prochaine chose à faire, une seule : celle du plan quand l'épreuve a une
-  // date, sinon ce qui est dû aujourd'hui, sinon ce que le point de départ conseille.
+  // date, sinon la même que sur l'accueil de l'app. Le jour J et après, autre chose.
+  const moment = momentDeLEpreuve(etat.dateExamen, jour);
   const plan = planDeRevision(etat, banque, lecons, jour);
-  const duPlan = plan?.aujourdhui[0];
-  const suite = duPlan ?? (aRevoir > 0
-    ? { href: '/revoir', texte: 'Faire ma série du jour' }
-    : p.depart === 'zero' && Object.keys(etat.lecons).length < lecons.length
-      ? { href: '/cours', texte: 'Continuer le cours' }
-      : { href: '/examen', texte: 'Faire un examen blanc' });
+  const suite = plan?.aujourdhui[0] ?? horsPlan(etat, lecons, aRevoir > 0);
 
   // Un point final de trop si la phrase du candidat en porte déjà un.
   const finRappel = raison ? pointFinal(raison) : '';
@@ -313,7 +311,7 @@ export default function ProfilCandidat({ banque, lecons }: Props) {
         {blocDernier}
       </header>
       {plan && <PlanEpreuve plan={plan} date={etat.dateExamen!} />}
-      {blocSuite}
+      {moment ? <JourEpreuve moment={moment} poserUneDate={enApp ? undefined : '#reglage-date'} /> : blocSuite}
       {!rien && <DerniersExamens etat={etat} />}
       {!rien && blocIndice}
 
@@ -362,10 +360,9 @@ export default function ProfilCandidat({ banque, lecons }: Props) {
               </div>
             </div>
 
-            {jours !== null && jours < 1 && (
+            {jours !== null && jours < 0 && !moment && (
               <p className="jour__examen">
-                {jours === 0 && <><b>Examen aujourd’hui.</b> Bon vent.</>}
-                {jours < 0 && <>La date d’examen est passée. Tu peux la changer {enApp ? <a href="/parametres">dans les Réglages</a> : 'plus bas'}.</>}
+                La date d’examen est passée. Tu peux la changer {enApp ? <a href="/parametres">dans les Réglages</a> : 'plus bas'}.
               </p>
             )}
 

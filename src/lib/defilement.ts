@@ -13,6 +13,8 @@
  * bloc, ou on ne bouge pas. Et on remonte sec, dans la même image que le
  * changement d'écran : c'est le fondu d'entrée de l'écran qui fait la
  * transition, pas le défilement.
+ *
+ * Une exception : `degagerLEnonce`, sur le site zoomé.
  */
 
 /**
@@ -51,4 +53,18 @@ export function remonterAuBloc(bloc: Element, marge: number, doc: Document = doc
   const haut = bloc.getBoundingClientRect().top + fenetre.scrollY;
   const cible = hauteurDeReprise(fenetre.scrollY, haut, marge);
   if (cible < fenetre.scrollY) defilerSec(cible, doc);
+}
+
+/**
+ * À 200 % de zoom, l'en-tête du site et la barre du bas ne laissaient pas la
+ * place d'un énoncé long : sa fin passait sous « Valider », chrono lancé. Dans
+ * ce seul cas on descend, jusqu'au haut du jeu : l'en-tête du site sort de
+ * l'écran, le compteur et le chrono y restent.
+ */
+export function degagerLEnonce(enonce: Element, bloc: Element, marge: number, doc: Document = document): void {
+  const barre = bloc.querySelector('.jeu__actions--collant');
+  const fenetre = doc.defaultView;
+  if (!barre || !fenetre) return;
+  if (enonce.getBoundingClientRect().bottom <= barre.getBoundingClientRect().top) return;
+  defilerSec(bloc.getBoundingClientRect().top + fenetre.scrollY - marge, doc);
 }

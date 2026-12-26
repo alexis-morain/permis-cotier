@@ -131,6 +131,10 @@ describe('la fin de la série', () => {
     jouer(10);
     expect(screen.getByRole('button', { name: 'Encore 10' }).className).toContain('bouton--principal');
     expect(screen.getByRole('link', { name: 'Changer de thème' }).getAttribute('href')).toBe('/entrainement');
+    // Avant les dix réponses : dessous, il tombait sous le pli d'un petit écran.
+    const recap = document.querySelector('.recap')!;
+    expect(recap).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Encore 10' }).compareDocumentPosition(recap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('dit combien de questions il reste quand le thème est court', () => {

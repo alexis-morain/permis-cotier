@@ -20,6 +20,7 @@
 import type { Etat, ExamenPasse } from './progression';
 import { choisirBande, derniersExamens, type Bande, type ExamenBande, type LeconBande } from './bande';
 import { dateLisible } from './jour';
+import { APRES, phraseDuJour, type ActionDuJour } from './regle-du-jour';
 
 type Enfant = Node | string | null | false | undefined;
 
@@ -54,7 +55,8 @@ function dernier(examen: ExamenBande, reussi: boolean): string {
 interface Geste {
   texte: string;
   href: string;
-  geste: string;
+  /** Ce que la mesure retient du clic ; `null`, rien. */
+  geste: string | null;
 }
 
 const EXAMEN: Geste = { texte: 'Passer un examen blanc', href: '/examen', geste: 'examen' };
@@ -66,6 +68,13 @@ const ENTRAINEMENT: Geste = { texte: 'S’entraîner par thème', href: '/entrai
  * série de vingt ; le bouton nomme la série, le texte dit ce qui est dû.
  */
 const SERIE: Geste = { texte: 'Faire la série du jour', href: '/revoir', geste: 'revoir' };
+const FICHES: Geste = { texte: 'les fiches de révision', href: '/fiches-revision', geste: 'fiches' };
+/** Un geste du plan, avec le nom que la mesure lui donne déjà. */
+const duPlan = ({ texte, href, type }: ActionDuJour): Geste => ({
+  texte,
+  href,
+  geste: type === 'serie' ? 'revoir' : type === 'theme' ? 'entrainement' : type,
+});
 /** Le cours se reprend s'il est entamé, il se commence sinon. */
 const cours = (l: LeconBande, entame: boolean): Geste => ({
   texte: entame ? 'Reprendre le cours' : 'Commencer le cours',
@@ -99,21 +108,32 @@ function contenu(bande: Exclude<Bande, { cas: 'nouveau' }>): Contenu {
         suite: null,
       };
     }
-    case 'echeance': {
-      const titre =
-        bande.jours === 0 ? 'Ton examen, c’est aujourd’hui.'
-        : bande.jours === 1 ? 'Ton examen est demain.'
-        : `Ton examen est dans ${bande.jours} jours.`;
-      const conseil =
-        bande.jours === 0 ? 'Un examen blanc pour te mettre dans le rythme, puis bon vent.'
-        : bande.jours === 1 ? 'Fais deux examens blancs ce soir, au chrono.'
-        : 'Un examen blanc par jour d’ici là, et tes erreurs entre deux.';
+    case 'jourJ':
       return {
-        titre,
-        phrase: bande.examen ? `${dernier(bande.examen, bande.examen.reussi)} ${conseil}` : conseil,
-        principal: EXAMEN,
-        second: bande.aRevoir > 0 ? SERIE : null,
+        titre: 'Ton examen, c’est aujourd’hui.',
+        phrase: 'Pièce d’identité, heure, trajet : vérifie-les, relis une fiche si tu veux, et bon vent.',
+        principal: { ...FICHES, texte: 'Ouvrir les fiches' },
+        second: null,
         suite: null,
+      };
+    case 'apres':
+      return {
+        titre: APRES.titre,
+        phrase: APRES.phrase,
+        principal: { ...APRES.oui, geste: null },
+        second: { texte: APRES.non, href: '#date-examen', geste: null },
+        suite: null,
+      };
+    case 'echeance': {
+      const { jours, examen, aujourdhui, enPlus, veille } = bande;
+      const conseil = jours > 1 ? phraseDuJour(bande) : (veille ?? 'Fais deux examens blancs ce soir, au chrono.');
+      const [premier = enPlus, second] = aujourdhui;
+      return {
+        titre: jours === 1 ? 'Ton examen est demain.' : `Ton examen est dans ${jours} jours.`,
+        phrase: examen ? `${dernier(examen, examen.reussi)} ${conseil}` : conseil,
+        principal: duPlan(premier),
+        second: second ? duPlan(second) : null,
+        suite: veille ? { avant: 'À relire aussi : ', lien: FICHES, apres: '.' } : null,
       };
     }
     case 'recale': {
@@ -201,9 +221,7 @@ export function rendreBande(doc: Document, bande: Bande): HTMLElement | null {
     el(doc, 'a', {
       ...(classe ? { class: classe } : {}),
       href: g.href,
-      'data-mesure': 'accueil-bande',
-      'data-mesure-cas': bande.cas,
-      'data-mesure-geste': g.geste,
+      ...(g.geste ? { 'data-mesure': 'accueil-bande', 'data-mesure-cas': bande.cas, 'data-mesure-geste': g.geste } : {}),
     }, g.texte);
 
   return el(doc, 'div', { class: 'ouverture__texte ouverture__texte--retour' },
@@ -247,13 +265,13 @@ export function rendrePanneau(doc: Document, examens: readonly ExamenPasse[], ca
 /** L'identifiant du bloc JSON de l'accueil, partagé avec `accueil-site.ts`. */
 export const ID_DONNEES = 'accueil-donnees';
 
-function lireDonnees(doc: Document): { lecons: LeconBande[]; ids: string[] } | null {
+function lireDonnees(doc: Document): { lecons: LeconBande[]; ids: string[]; poids: Record<string, number> } | null {
   const bloc = doc.getElementById(ID_DONNEES);
   if (!bloc) return null;
   try {
-    const brut = JSON.parse(bloc.textContent ?? '') as { lecons?: unknown; banque?: unknown };
+    const brut = JSON.parse(bloc.textContent ?? '') as { lecons?: unknown; banque?: unknown; poids?: Record<string, number> };
     if (!Array.isArray(brut.lecons) || !Array.isArray(brut.banque)) return null;
-    return { lecons: brut.lecons as LeconBande[], ids: (brut.banque as { id: string }[]).map((q) => q.id) };
+    return { lecons: brut.lecons as LeconBande[], ids: (brut.banque as { id: string }[]).map((q) => q.id), poids: brut.poids ?? {} };
   } catch {
     return null;
   }
@@ -269,7 +287,7 @@ export function monterBande(doc: Document, etat: Etat, jour: string): void {
   const donnees = lireDonnees(doc);
   if (!grille || !section || !donnees) return;
 
-  const bande = choisirBande(etat, donnees.lecons, donnees.ids, jour);
+  const bande = choisirBande(etat, donnees.lecons, donnees.ids, jour, donnees.poids);
   const colonne = rendreBande(doc, bande);
   if (!colonne) return;
   grille.prepend(colonne);

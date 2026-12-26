@@ -131,15 +131,13 @@ describe('accueil de l’app, en cours de route', () => {
 });
 
 describe('accueil de l’app, cours terminé', () => {
-  it('le dit et renvoie au plan du cours', () => {
+  it('rien à revoir : l’examen blanc en tête, le plan du cours en rangée', () => {
     let e = etatInitial();
     for (const l of lecons) e = terminerLecon(e, l.code, { bonnes: 1, total: 1 }, '2026-09-20');
     afficher(e);
-    expect(screen.getByRole('heading', { name: 'Cours terminé' })).toBeTruthy();
-    expect(screen.getByText('2 leçons sur 2')).toBeTruthy();
-    expect(lien('Revoir le plan du cours')).toBe('/cours');
+    expect(lien('Faire un examen blanc')).toBe('/examen');
     expect(screen.queryByRole('link', { name: /Continuer|Commencer/ })).toBeNull();
-    // Le panneau du haut n'a pas de bouton ; la liste ne le redit pas.
+    expect(lien(/^Cours terminé/)).toBe('/cours');
     expect(screen.getAllByRole('link', { name: /Revoir le plan du cours/ })).toHaveLength(1);
   });
 });
@@ -162,7 +160,8 @@ describe('accueil de l’app, la date de l’examen', () => {
 
   it('le jour même', () => {
     avec('2026-09-25');
-    expect(screen.getByText('C’est aujourd’hui')).toBeTruthy();
+    // La rangée le dit, et le panneau du haut aussi.
+    expect(document.querySelector('a[href="/parametres"] .accueilApp__sous')?.textContent).toBe('C’est aujourd’hui');
   });
 
   it('passée', () => {
@@ -246,21 +245,30 @@ describe('accueil de l’app, la prochaine chose à faire', () => {
     expect(lien('S’entraîner : Balisage')).toBe('/entrainement/balisage');
   });
 
-  it('la veille et le jour J : l’examen blanc, sans la ligne du plan', () => {
-    for (const dateExamen of ['2026-09-26', '2026-09-25']) {
-      afficher({ ...etatInitial(), dateExamen });
-      expect(boutons()).toEqual(['Faire un examen blanc']);
-      expect(screen.queryByText(/^Aujourd’hui :/)).toBeNull();
-      cleanup();
-    }
+  it('la veille : l’examen blanc, sans la ligne du plan', () => {
+    afficher({ ...etatInitial(), dateExamen: '2026-09-26' });
+    expect(boutons()).toEqual(['Faire un examen blanc']);
+    expect(screen.queryByText(/^Aujourd’hui :/)).toBeNull();
   });
 
-  it('cours terminé et rien de dû : le plan du cours reste en tête, sans bouton jaune', () => {
-    let e = etatInitial();
-    for (const l of lecons) e = terminerLecon(e, l.code, { bonnes: 1, total: 1 }, '2026-09-20');
-    afficher(e);
-    expect(boutons()).toEqual([]);
-    expect(lien('Revoir le plan du cours')).toBe('/cours');
+  it('la veille d’un recalé : les erreurs d’abord, le mémo et les fiches sous le bouton', () => {
+    const e = enregistrerReponse(etatInitial(), 'q1', false, '2026-09-25');
+    afficher({ ...enregistrerExamen(e, { date: '2026-09-25', bonnes: 30, total: 40, reussi: false }), dateExamen: '2026-09-26' });
+    expect(boutons()).toEqual(['Revoir mes erreurs']);
+    expect(lien('Revoir mes erreurs')).toBe('/profil/erreurs');
+    expect(screen.getByText('Revois d’abord tes erreurs, puis fais un seul examen blanc, et dors.')).toBeTruthy();
+    expect(lien(/le mémo/)).toBe('/cours/balisage/memo');
+  });
+
+  it('le jour J : quoi vérifier et les fiches ; après, « Alors, reçu ? »', () => {
+    afficher({ ...etatInitial(), dateExamen: '2026-09-25' });
+    expect(boutons()).toEqual(['Ouvrir les fiches']);
+    expect(document.querySelectorAll('.accueilApp__tete li')).toHaveLength(4);
+    cleanup();
+    afficher({ ...etatInitial(), dateExamen: '2026-09-24' });
+    expect(screen.getByRole('heading', { name: 'Alors, reçu ?' })).toBeTruthy();
+    expect(boutons()).toEqual(['Oui, voir la suite']);
+    expect(lien('Pas cette fois, je pose une date')).toBeTruthy();
   });
 
   it('le thème de la leçon est une étiquette à la couleur de son groupe', () => {

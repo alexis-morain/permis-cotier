@@ -156,7 +156,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0.5rem;
-  max-width: 32rem;
+  /* Les 32 rem du corps, moins ses marges : le bouton s'arrête au bord du texte. */
+  max-width: calc(32rem - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
   margin-inline: auto;
 }
 .bienvenue__principal {
@@ -312,6 +313,8 @@
    la place et les deux nombres restent à droite. */
 html[data-app] .demoExamen .demoExamen__entete .jeu__croix { display: none; }
 html[data-app] .demoExamen .demoExamen__entete { grid-template-columns: minmax(0, 1fr) auto auto; }
+/* Le fond pleine largeur de l'en-tête collé coupait le filet du panneau. */
+html[data-app] .demoExamen .demoExamen__entete::before { content: none; }
 html[data-app] .demoExamen .demoExamen__entete .jeu__avancement { grid-column: 1; }
 html[data-app] .demoExamen .demoExamen__entete .jeu__compteur { grid-column: 2; }
 html[data-app] .demoExamen .demoExamen__entete .jeu__chrono { grid-column: 3; }

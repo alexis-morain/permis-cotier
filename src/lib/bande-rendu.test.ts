@@ -8,6 +8,7 @@ import { monterBande, rendreBande, rendrePanneau } from './bande-rendu';
 import type { Bande, LeconBande } from './bande';
 import { enregistrerExamen, enregistrerReponse, etatInitial, terminerLecon, type ExamenPasse } from './progression';
 import { ERREURS_ADMISES } from './quiz';
+import { VEILLE_RECALE, type ActionDuJour } from './regle-du-jour';
 
 const lecon: LeconBande = { code: 'balisage-cardinal', nom: 'Marques cardinales', chemin: '/cours/balisage/balisage-cardinal' };
 const examen = { bonnes: 29, total: 40, erreurs: 11, depuis: 1 };
@@ -94,24 +95,54 @@ describe('le texte, cas par cas', () => {
     expect(boutons(une)[1]).toEqual({ texte: 'Reprendre le cours', href: lecon.chemin, principal: false });
   });
 
+  const blanc: ActionDuJour = { type: 'examen', href: '/examen', texte: 'Faire un examen blanc', dit: 'un examen blanc' };
+  const serie: ActionDuJour = { type: 'serie', href: '/revoir', texte: 'Faire ma série du jour', dit: 'ta série du jour' };
+  const erreurs: ActionDuJour = { type: 'erreurs', href: '/profil/erreurs', texte: 'Revoir mes erreurs', dit: 'tes erreurs' };
+  const echeance = (jours: number, aujourdhui: ActionDuJour[], veille: string | null = null) =>
+    colonne({ cas: 'echeance', jours, examen: null, aujourdhui, enPlus: blanc, veille });
+
   it('l’épreuve demain : deux examens blancs ce soir', () => {
-    const c = colonne({ cas: 'echeance', jours: 1, examen: { ...examen, reussi: false }, aRevoir: 3 });
+    const c = echeance(1, [blanc]);
     expect(titre(c)).toBe('Ton examen est demain.');
-    expect(phrase(c)).toBe('Dernier examen blanc : 29\u00a0sur\u00a040, recalé. Fais deux examens blancs ce soir, au chrono.');
-    expect(boutons(c)).toEqual([
-      { texte: 'Passer un examen blanc', href: '/examen', principal: true },
-      { texte: 'Faire la série du jour', href: '/revoir', principal: false },
-    ]);
+    expect(phrase(c)).toBe('Fais deux examens blancs ce soir, au chrono.');
+    expect(boutons(c)).toEqual([{ texte: 'Faire un examen blanc', href: '/examen', principal: true }]);
+    expect(c.querySelector('.ouverture__deja')).toBeNull();
   });
 
-  it('l’épreuve aujourd’hui, puis dans trois jours, sans examen passé', () => {
-    const jourJ = colonne({ cas: 'echeance', jours: 0, examen: null, aRevoir: 0 });
-    expect(titre(jourJ)).toBe('Ton examen, c’est aujourd’hui.');
-    expect(phrase(jourJ)).toBe('Un examen blanc pour te mettre dans le rythme, puis bon vent.');
-    expect(boutons(jourJ)).toEqual([{ texte: 'Passer un examen blanc', href: '/examen', principal: true }]);
-    const trois = colonne({ cas: 'echeance', jours: 3, examen: null, aRevoir: 0 });
-    expect(titre(trois)).toBe('Ton examen est dans 3 jours.');
-    expect(phrase(trois)).toBe('Un examen blanc par jour d’ici là, et tes erreurs entre deux.');
+  it('l’épreuve demain, dernier examen recalé : les erreurs d’abord, et les fiches', () => {
+    const c = echeance(1, [erreurs, blanc], VEILLE_RECALE);
+    expect(phrase(c)).toBe('Revois d’abord tes erreurs, puis fais un seul examen blanc, et dors.');
+    expect(boutons(c).map((b) => b.href)).toEqual(['/profil/erreurs', '/examen']);
+    expect(c.querySelector('.ouverture__deja')?.textContent).toBe('À relire aussi : les fiches de révision.');
+    expect(c.querySelector('.ouverture__deja a')?.getAttribute('href')).toBe('/fiches-revision');
+  });
+
+  it('dans quelques jours : la part du jour, comme sur la fiche', () => {
+    const c = echeance(3, [blanc, serie]);
+    expect(titre(c)).toBe('Ton examen est dans 3 jours.');
+    expect(phrase(c)).toBe('Aujourd’hui : un examen blanc, puis ta série du jour.');
+    expect(boutons(c).map((b) => b.texte)).toEqual(['Faire un examen blanc', 'Faire ma série du jour']);
+    expect(c.querySelectorAll('.ouverture__actions a')[1]?.getAttribute('data-mesure-geste')).toBe('revoir');
+    const fait = echeance(3, []);
+    expect(phrase(fait)).toBe('Aujourd’hui : c’est fait. Le reste est en plus.');
+    expect(boutons(fait).map((b) => b.href)).toEqual(['/examen']);
+  });
+
+  it('le jour J : les fiches, pas un examen blanc', () => {
+    const c = colonne({ cas: 'jourJ' });
+    expect(titre(c)).toBe('Ton examen, c’est aujourd’hui.');
+    expect(phrase(c)).toBe('Pièce d’identité, heure, trajet : vérifie-les, relis une fiche si tu veux, et bon vent.');
+    expect(boutons(c)).toEqual([{ texte: 'Ouvrir les fiches', href: '/fiches-revision', principal: true }]);
+  });
+
+  it('après la date : la question, et rien de la réponse ne part dans la mesure', () => {
+    const c = colonne({ cas: 'apres' });
+    expect(titre(c)).toBe('Alors, reçu ?');
+    expect(boutons(c)).toEqual([
+      { texte: 'Oui, voir la suite', href: '/guide/examen-du-permis-cotier', principal: true },
+      { texte: 'Pas cette fois, je pose une date', href: '#date-examen', principal: false },
+    ]);
+    expect(c.querySelector('[data-mesure]')).toBeNull();
   });
 
   it('le cours en cours : la leçon suivante, nommée', () => {

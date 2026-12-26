@@ -3,7 +3,7 @@
  * seule coquille : le site n'en voit rien.
  *
  * Une page blanche, deux blocs. Le panneau du haut est la prochaine chose à
- * faire (cours, série du jour ou examen blanc, selon `prochaineAction`), avec
+ * faire (cours, série du jour ou examen blanc, selon `horsPlan`), avec
  * le seul bouton jaune de l'écran. « Ensuite » est une liste de rangées nues,
  * séparées de filets, pour tout le reste.
  */
@@ -110,13 +110,12 @@
   text-align: center;
 }
 
-/* Le lien du cours terminé : pas de bouton jaune, il n'y a rien à lancer. */
-.accueilApp__lien {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-weight: 600;
-}
+/* La veille d'un recalé : le mémo et les fiches, sous le bouton. */
+.accueilApp__relire { max-width: 100%; margin: 0.75rem 0 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
+
+/* Le jour J : ce qu'on vérifie avant de partir. */
+.accueilApp__tete .epreuve__liste { max-width: 100%; margin: 0 0 1rem; padding-inline-start: 20px; overflow-wrap: anywhere; }
+.accueilApp__tete .jeu__actions { width: 100%; margin: 0; }
 
 /* « Ensuite » : le petit titre doux, puis les rangées. Le sélecteur est plus
    long que celui du `h2` de l'app (`app.css`), qui sinon l'emporterait. */

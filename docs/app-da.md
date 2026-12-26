@@ -167,20 +167,25 @@ texte de présentation. Chaque rangée se touche entièrement : une icône dans 
 carré lavis de 2 rem, un libellé et sa légende, une valeur à droite en 600, un
 chevron `›` en `--filet-fort`.
 
-**Le panneau est la prochaine chose à faire**, choisie par `prochaineAction`
-(`src/lib/accueil.ts`) ; son bouton jaune est le seul de l'écran, et la chose ne
+**Le panneau est la prochaine chose à faire**, choisie par le plan de révision
+quand l'épreuve a une date (`src/lib/regle-du-jour.ts`, la règle que suivent aussi
+la Fiche et la bande du site), par `horsPlan` sinon ; son bouton jaune est le seul de l'écran, et la chose ne
 reparaît pas dans la liste :
 
-1. épreuve posée à sept jours ou moins, et pas passée → **Examen blanc**,
-   « Faire un examen blanc » (même avec des questions dues : à ce stade se
-   mesurer compte plus que réviser) ;
-2. sinon des questions dues → **À revoir aujourd'hui**, le nombre que `/revoir`
+1. un examen blanc laissé en route → « Reprendre l'examen » ;
+2. le jour J → « C'est aujourd'hui », quoi vérifier avant de partir, « Ouvrir les
+   fiches » ; les trente jours qui suivent → « Alors, reçu ? », deux réponses sans
+   mesure ni trace ;
+3. une épreuve à venir → le premier geste du jour du plan. La veille d'un examen
+   blanc recalé, les erreurs d'abord, puis le mémo et les fiches en lien ;
+4. sinon des questions dues → **À revoir aujourd'hui**, le nombre que `/revoir`
    jouera (borné au rythme, comme `serieDuJour`), « Faire ma série du jour » ;
-3. sinon → **le cours** : le chapitre et le rang de la leçon dans une étiquette
+5. sinon → **le cours** : le chapitre et le rang de la leçon dans une étiquette
    à la couleur du groupe de son thème (`groupeDuTheme`), son titre, un rail
    d'avancement et « 2 leçons sur 105 » en légende, « Continuer le cours »
-   (« Commencer le cours » si rien n'est commencé). Cours terminé : « Revoir le
-   plan du cours », lien sans bouton jaune.
+   (« Commencer le cours » si rien n'est commencé) ;
+6. cours terminé, ou une expérience déjà dite au départ → **Examen blanc**. Le plan
+   du cours reste en rangée.
 
 « Ensuite » reprend, dans l'ordre cours, à revoir, examen, ce que le panneau n'a
 pas pris, puis **Ton épreuve** (« Dans 23 jours » et la date à droite, ou « Pose
