@@ -3,6 +3,7 @@ import { annoncerDateExamen, effacer, enregistrerProfil, type Etat } from '../..
 import { RYTHMES, profilRempli, rappel } from '../../lib/profil';
 import { evenement } from '../../lib/mesure';
 import Apparence from '../Apparence';
+import Emporter from './Emporter';
 import { ceQuiPartira } from './partira';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   /** La fiche vient d'être effacée : on le dit à la place du bouton. */
   efface: boolean;
   ecrire: (suivant: Etat) => void;
+  /** Après un import : la fiche relit l'état remplacé. */
+  surImport: () => void;
   /** Après l'effacement : la fiche relit l'état vide et remonte en haut. */
   surEffacement: () => void;
 }
@@ -20,8 +23,9 @@ interface Props {
  * Les réglages de la fiche : prénom, raison, rythme, date d'examen,
  * apparence, et l'effacement, confirmé avant de partir.
  */
-export default function Reglages({ etat, rien, efface, ecrire, surEffacement }: Props) {
+export default function Reglages({ etat, rien, efface, ecrire, surImport, surEffacement }: Props) {
   const [confirme, setConfirme] = useState(false);
+  const [imports, setImports] = useState(0);
   const p = etat.profil;
   const raison = rappel(p);
 
@@ -31,7 +35,7 @@ export default function Reglages({ etat, rien, efface, ecrire, surEffacement }: 
     <section aria-labelledby="reglages-titre">
       <h2 id="reglages-titre">Tes réglages</h2>
       <p className="discret">
-        Tout reste dans ce navigateur. Changer d’appareil, ou effacer les données du site, efface la fiche.
+        Tout reste dans ce navigateur : effacer les données du site efface la fiche. Pour changer d’appareil, exporte ta progression plus bas.
       </p>
 
       {/* Des propriétés, comme celles d'une page Notion : le libellé en encre
@@ -111,7 +115,8 @@ export default function Reglages({ etat, rien, efface, ecrire, surEffacement }: 
 
       <div className="reglage">
         <dt className="reglage__titre" id="reglage-apparence">Apparence</dt>
-        <dd><Apparence idTitre="reglage-apparence" /></dd>
+        {/* Il ne lit son choix qu'au montage : un import le remonte. */}
+        <dd><Apparence key={imports} idTitre="reglage-apparence" /></dd>
       </div>
 
       <div className="reglage">
@@ -121,6 +126,14 @@ export default function Reglages({ etat, rien, efface, ecrire, surEffacement }: 
           <a href="/parametres">réglages du site</a>.
         </dd>
       </div>
+
+      <Emporter
+        etat={etat}
+        surImport={() => {
+          setImports((n) => n + 1);
+          surImport();
+        }}
+      />
 
       <div className="reglage reglage--danger">
         <dt className="reglage__titre">Effacer</dt>

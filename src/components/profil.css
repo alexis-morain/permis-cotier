@@ -406,6 +406,9 @@ a.barres__date::after { content: ''; position: absolute; inset: 0; }
 .reglage .champ { max-width: 20rem; }
 .reglage q { quotes: '« ' ' »'; }
 .reglage__valeur { margin: 0; }
+#emporter dd p { margin: 0 0 0.75rem; }
+#emporter .emporter__message { margin: 0.75rem 0 0; overflow-wrap: anywhere; }
+#emporter .emporter__message:empty { margin: 0; }
 .reglage__ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 @media (min-width: 40rem) {
   .reglage { display: grid; grid-template-columns: 12rem 1fr; gap: 0 1.5rem; align-items: center; }

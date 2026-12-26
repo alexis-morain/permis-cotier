@@ -18,6 +18,7 @@ import {
   sauvegarder,
   EVENEMENT_DATE_EXAMEN,
 } from '../lib/progression';
+import { fichierDeProgression } from '../lib/transfert';
 
 vi.mock('../lib/cible', () => ({ POUR_APP: true, surMac: () => false }));
 
@@ -36,6 +37,7 @@ describe('les réglages de l’app', () => {
       'Toi',
       'Rappel',
       'Sons',
+      'Changer d’appareil',
       'Présentation',
       'Cette version',
       'Ce que l’app sait de toi',
@@ -200,7 +202,7 @@ describe('effacer la progression', () => {
     });
     expect(charger()).toEqual(etatInitial());
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(screen.getByRole('status').textContent).toBe('Progression effacée.');
+    expect(screen.getByText('Progression effacée.').getAttribute('role')).toBe('status');
     expect((screen.getByLabelText('Date de l’examen') as HTMLInputElement).value).toBe('');
   });
 
@@ -211,8 +213,43 @@ describe('effacer la progression', () => {
     act(() => {
       fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Effacer' }));
     });
-    const message = screen.getByRole('status');
+    const message = screen.getByText('Progression effacée.');
     expect(message.getAttribute('tabindex')).toBe('-1');
     expect(document.activeElement).toBe(message);
+  });
+});
+
+describe('changer d’appareil', () => {
+  it('compare dans une alerte, remplace, et relit les interrupteurs et la date', async () => {
+    sauvegarder({ ...enregistrerReponse(etatInitial(), 'vhf-0001', true, '2026-12-20'), dateExamen: '2027-02-01' });
+    localStorage.setItem('permis-cotier:son', 'coupe');
+    const { contenu } = fichierDeProgression('2026-12-26');
+    localStorage.clear();
+    sauvegarder(enregistrerReponse(etatInitial(), 'meteo-0001', false, '2026-12-24'));
+    const { container } = rendre();
+    const annonces: unknown[] = [];
+    const ecoute = (e: Event) => annonces.push((e as CustomEvent).detail);
+    window.addEventListener(EVENEMENT_DATE_EXAMEN, ecoute);
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File([contenu], 'p.json')] } });
+    const alerte = await screen.findByRole('alertdialog', { name: 'Remplacer ta progression ?' });
+    expect(alerte.textContent).toContain('Dans le fichier : 1 question vue');
+    expect(alerte.textContent).toContain('Ici : 1 question vue');
+    expect(charger().dateExamen).toBeNull();
+    fireEvent.click(within(alerte).getByRole('button', { name: 'Remplacer' }));
+    window.removeEventListener(EVENEMENT_DATE_EXAMEN, ecoute);
+    expect(Object.keys(charger().questions)).toEqual(['vhf-0001']);
+    expect((screen.getByLabelText('Date de l’examen') as HTMLInputElement).value).toBe('2027-02-01');
+    expect((screen.getByRole('switch', { name: 'Jouer les sons' }) as HTMLInputElement).checked).toBe(false);
+    expect(annonces).toEqual(['2027-02-01']);
+    expect(screen.getByText('Progression importée.')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Importer un fichier' }));
+  });
+
+  it('dit de mettre l’app à jour devant un fichier plus récent', async () => {
+    const { container } = rendre();
+    const futur = JSON.stringify({ format: 'permis-cotier-progression', version: 2 });
+    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [new File([futur], 'p.json')] } });
+    expect(await screen.findByText('Ce fichier vient d’une version plus récente. Mets l’app à jour, puis recommence. Rien n’a changé.')).toBeTruthy();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 });

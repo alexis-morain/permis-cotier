@@ -520,31 +520,37 @@ html[data-app] .alerte {
   z-index: 50;
   display: grid;
   place-items: center;
-  padding: 1.5rem;
+  /* Les marges ne grandissent pas avec le texte : en très grand, il ne restait plus de place pour lui. */
+  padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
   background: var(--voile);
 }
 html[data-app] .alerte__carte {
   width: min(100%, 17rem);
+  /* En très grand texte le message défile, les boutons restent à l'écran. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 48px - env(safe-area-inset-bottom));
   overflow: hidden;
   border-radius: var(--rayon);
   background: var(--fond-carte);
   box-shadow: var(--ombre-flottante);
   text-align: center;
 }
-html[data-app] .alerte__texte { padding: 1.25rem 1rem 1rem; }
-html[data-app] .alerte__titre { margin: 0 0 0.35rem; font-weight: 700; }
-html[data-app] .alerte__message { margin: 0; font-size: 0.9rem; color: var(--texte-doux); }
-html[data-app] .alerte__boutons { display: flex; border-top: 1px solid var(--filet); }
+html[data-app] .alerte__texte { padding: 20px 16px 16px; overflow-y: auto; overflow-wrap: break-word; }
+html[data-app] .alerte__titre { margin: 0 0 0.35rem; font-size: min(1em, 11vw); font-weight: 700; }
+html[data-app] .alerte__message { margin: 0; font-size: 0.9rem; color: var(--texte-doux); white-space: pre-line; }
+html[data-app] .alerte__boutons { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 1px; border-top: 1px solid var(--filet); background: var(--filet); }
 html[data-app] .alerte__bouton {
-  flex: 1;
-  min-height: 2.75rem;
+  /* Côte à côte tant que les deux mots tiennent, l'un sous l'autre sinon. */
+  flex: 1 1 calc(50% - 1px);
+  min-width: min-content;
+  min-height: 44px;
   border: 0;
-  background: transparent;
+  background: var(--fond-carte);
   color: var(--texte);
   font: inherit;
   cursor: pointer;
 }
-html[data-app] .alerte__bouton + .alerte__bouton { border-left: 1px solid var(--filet); }
 html[data-app] .alerte__bouton--fort { font-weight: 700; }
 html[data-app] .alerte__bouton:active { background: var(--fond-2); }
 
