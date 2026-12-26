@@ -231,11 +231,12 @@ export function lireFichier(contenu: string): Lu | { ok: false; raison: Refus } 
 
   // Le même chemin qu'un état relu de l'appareil : ses migrations, ses champs absents.
   const range = JSON.stringify(etat);
-  return {
-    ok: true,
-    etat: charger({ getItem: () => range, setItem: () => {}, removeItem: () => {} }),
-    reglages,
-  };
+  const lu = charger({ getItem: () => range, setItem: () => {}, removeItem: () => {} });
+  // `charger` rend un état vide devant une version qu'il ne sait pas migrer :
+  // l'importer effacerait tout. Rien de ce qui a passé nos gardes ne doit manquer.
+  const combien = (e: Brut) => [e.questions, e.examens, e.lecons].map((x) => Object.keys(x ?? {}).length).join();
+  if (combien({ ...lu }) !== combien(etat)) return refus('abime');
+  return { ok: true, etat: lu, reglages };
 }
 
 /**
@@ -246,10 +247,12 @@ export function lireFichier(contenu: string): Lu | { ok: false; raison: Refus } 
 export function remplacer({ etat, reglages }: Pick<Lu, 'etat' | 'reglages'>): boolean {
   if (!ecrire(CLE_STOCKAGE, JSON.stringify(etat))) return false;
   if (POUR_APP) {
+    const dejaActif = rappelActif();
     if (reglages.son !== undefined) reglerSon(reglages.son);
     if (reglages.rappel !== undefined) reglerRappel(reglages.rappel);
-    // La coquille repose ses rappels sur ces deux annonces.
-    annoncerRappelRevision(rappelActif());
+    // La coquille repose ses rappels sur ces deux annonces. Elle ne demande la
+    // permission que si l'import vient d'allumer le rappel.
+    annoncerRappelRevision(!dejaActif && rappelActif());
   } else if (reglages.apparence) {
     choisirApparence(reglages.apparence);
     appliquerApparence(reglages.apparence);

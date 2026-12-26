@@ -41,6 +41,18 @@ describe('dans l’app', () => {
     expect(annonces).toEqual([[EVENEMENT_RAPPEL_REVISION, true], [EVENEMENT_DATE_EXAMEN, '2027-02-01']]);
   });
 
+  it('ne redemande pas la permission quand le rappel était déjà actif', () => {
+    reglerRappel(true);
+    const lu = lireFichier(fichierDeProgression('2026-12-26').contenu);
+    if (!lu.ok) throw new Error(lu.raison);
+    const demandes: unknown[] = [];
+    const ecouter = (e: Event) => demandes.push((e as CustomEvent).detail);
+    window.addEventListener(EVENEMENT_RAPPEL_REVISION, ecouter);
+    remplacer(lu);
+    window.removeEventListener(EVENEMENT_RAPPEL_REVISION, ecouter);
+    expect(demandes).toEqual([false]);
+  });
+
   it('partage un vrai fichier, daté', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     poser('canShare', () => true);
