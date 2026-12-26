@@ -1,0 +1,33 @@
+id: environnement-0044
+option: cotier
+theme: environnement
+notion: env-faune-flore
+famille: posidonie-protegee
+statut: publie
+difficulte: 3
+enonce: >-
+  Par négligence grave, un plaisancier détruit une partie d'un herbier de posidonie,
+  espèce protégée. Que risque-t-il au plus ?
+propositions:
+  - id: a
+    texte: "Une amende de 1 500 euros, sans peine de prison"
+  - id: b
+    texte: "Un an d'emprisonnement et 22 500 euros d'amende"
+  - id: c
+    texte: "Trois ans d'emprisonnement et 150 000 euros d'amende"
+reponses:
+  - c
+explication: >-
+  Porter atteinte à la conservation d'une espèce végétale protégée est puni de trois ans
+  d'emprisonnement et de 150 000 euros d'amende. L'acte volontaire est visé, la négligence
+  grave aussi. L'amende est doublée dans le cœur d'un parc national ou dans une réserve
+  naturelle.
+sources:
+  - texte: Code de l'environnement, article L. 415-3, 1°
+    ref: code-environnement
+  - texte: Arrêté du 19 juillet 1988 relatif à la liste des espèces végétales marines protégées, article 1
+    ref: arrete-1988-07-19
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude

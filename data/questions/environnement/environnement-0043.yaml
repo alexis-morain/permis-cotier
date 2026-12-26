@@ -1,0 +1,31 @@
+id: environnement-0043
+option: cotier
+theme: environnement
+notion: env-faune-flore
+famille: posidonie-protegee
+statut: publie
+difficulte: 2
+enonce: >-
+  Un ami veut arracher quelques pieds de posidonie pour décorer son aquarium. En a-t-il le
+  droit ?
+propositions:
+  - id: a
+    texte: "Oui, pour un usage personnel et en petite quantité"
+  - id: b
+    texte: "Oui, en dehors de l'été"
+  - id: c
+    texte: "Non, c'est interdit toute l'année"
+reponses:
+  - c
+explication: >-
+  La posidonie est une espèce protégée. Il est interdit en tout temps, et sur tout le
+  territoire national, d'en détruire ou d'en utiliser des spécimens sauvages, même en
+  partie. Le texte ne prévoit aucune tolérance pour un usage personnel ou une petite
+  quantité.
+sources:
+  - texte: Arrêté du 19 juillet 1988 relatif à la liste des espèces végétales marines protégées, article 1
+    ref: arrete-1988-07-19
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude

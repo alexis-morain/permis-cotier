@@ -1,0 +1,31 @@
+id: carte-marine-0041
+option: cotier
+theme: carte-marine
+notion: carte-generalites
+famille: carte-electronique
+statut: publie
+difficulte: 2
+enonce: >-
+  Tu choisis une application de cartes marines pour ton téléphone. Selon le ministère
+  chargé de la mer, que dois-tu vérifier ?
+propositions:
+  - id: a
+    texte: "Qu'elle affiche la position des autres plaisanciers"
+  - id: b
+    texte: "Qu'elle peut récupérer les mises à jour officielles"
+  - id: c
+    texte: "Qu'elle garde la même carte d'une année sur l'autre"
+reponses:
+  - b
+explication: >-
+  Les informations nautiques changent souvent. L'outil électronique doit pouvoir récupérer
+  les mises à jour officielles : une carte affichée sur un écran récent peut être périmée.
+  Le ministère recommande aussi de consulter les avertissements de navigation et les avis
+  affichés dans les capitaineries.
+sources:
+  - texte: Les documents nautiques, ministère chargé de la mer, mars 2025
+    ref: documents-nautiques
+meta:
+  cree_le: '2026-12-25'
+  genere_par: claude
+  relu_par: claude
