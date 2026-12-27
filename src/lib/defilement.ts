@@ -62,9 +62,33 @@ export function remonterAuBloc(bloc: Element, marge: number, doc: Document = doc
  * l'écran, le compteur et le chrono y restent.
  */
 export function degagerLEnonce(enonce: Element, bloc: Element, marge: number, doc: Document = document): void {
-  const barre = bloc.querySelector('.jeu__actions--collant');
   const fenetre = doc.defaultView;
-  if (!barre || !fenetre) return;
-  if (enonce.getBoundingClientRect().bottom <= barre.getBoundingClientRect().top) return;
+  if (!fenetre || !barreSurLEnonce(enonce, bloc)) return;
   defilerSec(bloc.getBoundingClientRect().top + fenetre.scrollY - marge, doc);
+}
+
+/** La barre du bas commence-t-elle au-dessus de la fin de l'énoncé ? */
+function barreSurLEnonce(enonce: Element, bloc: Element): boolean {
+  const barre = bloc.querySelector('.jeu__actions--collant');
+  return !!barre && enonce.getBoundingClientRect().bottom > barre.getBoundingClientRect().top;
+}
+
+/**
+ * Quand descendre ne suffit pas (fenêtre de 330 px, énoncé de six lignes), la
+ * barre ne colle plus pour cette question : elle vient après les propositions,
+ * `[data-barre-libre]` dans `quiz.css` et `app-jeu.css`. Mesuré à chaque
+ * question plutôt que par `max-height` : une question courte garde « Valider »
+ * sous la main, téléphone couché compris. On mesure barre collée, donc
+ * l'attribut de la question d'avant part d'abord. Dans l'app, le visuel précède
+ * l'énoncé et le pousse en arrivant : on remesure alors.
+ */
+export function libererLaBarre(enonce: Element, bloc: Element): void {
+  const mesurer = () => {
+    // Un visuel lent peut arriver après la question suivante.
+    if (!enonce.isConnected) return;
+    bloc.removeAttribute('data-barre-libre');
+    bloc.toggleAttribute('data-barre-libre', barreSurLEnonce(enonce, bloc));
+  };
+  mesurer();
+  bloc.querySelector('.jeu__visuel')?.addEventListener('load', mesurer, { once: true });
 }

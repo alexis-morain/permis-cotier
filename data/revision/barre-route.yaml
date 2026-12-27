@@ -106,7 +106,7 @@ sections:
           - visuel: situations/secteur-rattrapant.svg
             alt: Vue de dessus d’un navire et du secteur qui s’ouvre derrière lui, de part et d’autre, au-delà de 22,5 degrés sur l’arrière de son travers.
             nom: Le secteur
-            lignes: [Plus de 22,5° sur l’arrière du travers]
+            lignes: ['Plus de 22,5° sur l’arrière du travers']
           - visuel: situations/tu-rattrapes.svg
             alt: Vue de dessus. Ton bateau gagne sur un navire à moteur plus lent qui le précède, légèrement sur sa droite.
             nom: Tu rattrapes

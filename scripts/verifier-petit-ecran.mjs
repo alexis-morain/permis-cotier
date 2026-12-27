@@ -15,15 +15,21 @@
  * réglages d'iOS.
  *
  *   node scripts/verifier-petit-ecran.mjs [dossier]   # dist-app par défaut
+ *   node scripts/verifier-petit-ecran.mjs --bas dist dist-app   # dans le gate
+ *
+ * `--bas` ne joue que les fenêtres de 330 px de haut (un écran zoomé à 200 %),
+ * tous les énoncés remplacés par le plus long de la banque : la barre du bas ne
+ * doit pas couvrir l'énoncé, et « Valider » ou « Passer » doit s'atteindre au
+ * défilement. Quelques secondes, d'où sa place dans la CI et `check.sh`.
  *
  * Navigateur : la variable `CHROME` (chemin d'un exécutable), sinon le Chrome
- * installé. Une minute environ : hors du gate, à lancer à la main après un
+ * installé. Sans `--bas`, une minute environ : hors du gate, à la main après un
  * changement de `app-jeu.css` ou de `bienvenue.css`. Sort en échec si une
  * question illustrée montre moins de `MINIMUM` propositions, ou si trop peu de
  * questions illustrées ont été vues pour que la mesure vaille.
  */
 import { createServer } from 'node:http';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -244,6 +250,93 @@ async function ficheAgrandie(navigateur, origine, corps) {
   }
 }
 
+/** Une fenêtre de 1280 × 660 zoomée à 200 %, et deux téléphones zoomés. */
+export const FENETRES_BASSES = [[640, 330], [375, 330], [320, 330]];
+
+/** Ce qui manque à une fenêtre basse, chacun une phrase. */
+export function defautsBas(mesures) {
+  return mesures.flatMap((m) => {
+    const ou = `${m.dossier} ${m.chemin} à ${m.largeur} × ${m.hauteur}`;
+    return [
+      ...(m.basEnonce > m.hautBarre ? [`${ou} : l’énoncé finit à ${m.basEnonce}, la barre du bas commence à ${m.hautBarre}`] : []),
+      ...(m.bouton ? [] : [`${ou} : le bouton de validation ne s’atteint pas au défilement`]),
+    ];
+  });
+}
+
+/** L'énoncé le plus long de la banque que sert ce build. */
+function enonceLePlusLong(dist) {
+  const dossier = join(dist, 'banque/v');
+  const fichier = readdirSync(dossier).find((f) => f.endsWith('.json'));
+  const { questions } = JSON.parse(readFileSync(join(dossier, fichier), 'utf8'));
+  return questions.reduce((long, q) => (q.enonce.length > long.length ? q.enonce : long), '');
+}
+
+async function fenetreBasse(navigateur, origine, enonce, chemin, [largeur, hauteur]) {
+  const contexte = await navigateur.newContext({ viewport: { width: largeur, height: hauteur }, serviceWorkers: 'block' });
+  try {
+    const page = await contexte.newPage();
+    page.setDefaultTimeout(15_000);
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+    await page.route(/\/banque\/v\/.*\.json$/, async (route) => {
+      const reponse = await route.fetch();
+      const banque = await reponse.json();
+      for (const q of banque.questions) if (q.enonce) q.enonce = enonce;
+      await route.fulfill({ response: reponse, json: banque });
+    });
+    await page.goto(origine + chemin, { waitUntil: 'load', timeout: 30_000 });
+    if (chemin === '/examen') await page.getByRole('button', { name: /^Commencer/ }).first().click();
+    await page.waitForSelector('.jeu > .propositions .proposition');
+    await page.waitForTimeout(200);
+    return await page.evaluate(() => {
+      const barre = document.querySelector('.jeu__pied, .jeu__actions--collant');
+      const mesure = {
+        basEnonce: Math.round(document.querySelector('.jeu__enonce').getBoundingClientRect().bottom),
+        hautBarre: Math.round(barre.getBoundingClientRect().top),
+      };
+      const bouton = barre.querySelector('.bouton');
+      document.documentElement.style.scrollBehavior = 'auto';
+      bouton.scrollIntoView({ block: 'center' });
+      const r = bouton.getBoundingClientRect();
+      const dessus = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { ...mesure, bouton: r.top >= 0 && r.bottom <= innerHeight && bouton.contains(dessus) };
+    });
+  } finally {
+    await contexte.close();
+  }
+}
+
+async function principalBas(dossiers) {
+  const { chromium } = await import('playwright-core');
+  const navigateur = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
+  const mesures = [];
+  try {
+    for (const dossier of dossiers) {
+      const dist = resolve(RACINE, dossier);
+      const enonce = enonceLePlusLong(dist);
+      const serveur = servir(dist);
+      await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
+      const origine = `http://127.0.0.1:${serveur.address().port}`;
+      try {
+        for (const chemin of ['/examen', '/entrainement/barre-route']) {
+          for (const fenetre of FENETRES_BASSES) {
+            const m = await fenetreBasse(navigateur, origine, enonce, chemin, fenetre);
+            mesures.push({ dossier, chemin, largeur: fenetre[0], hauteur: fenetre[1], ...m });
+          }
+        }
+      } finally {
+        serveur.close();
+      }
+    }
+  } finally {
+    await navigateur.close();
+  }
+  const fautes = defautsBas(mesures);
+  for (const f of fautes) console.log(`  DÉFAUT : ${f}`);
+  if (!fautes.length) console.log(`${mesures.length} écrans de 330 px de haut : l’énoncé le plus long n’est pas couvert, le bouton s’atteint.`);
+  process.exitCode = fautes.length ? 1 : 0;
+}
+
 async function principal() {
   const dist = resolve(RACINE, process.argv[2] ?? 'dist-app');
   if (!existsSync(join(dist, 'examen.html')) && !existsSync(join(dist, 'examen/index.html'))) {
@@ -289,5 +382,7 @@ async function principal() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  await principal();
+  const args = process.argv.slice(2);
+  if (args[0] === '--bas') await principalBas(args.slice(1));
+  else await principal();
 }

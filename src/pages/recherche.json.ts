@@ -56,6 +56,13 @@ const PAGES: readonly Entree[] = [
   },
   {
     genre: 'page',
+    titre: 'Simulateur de feux',
+    resume: 'Tourne autour d’un navire de nuit et vois lesquels de ses feux se montrent.',
+    url: '/simulateur-feux',
+    mots: 'nuit feu secteur tete de mat poupe tribord babord voilier moteur mouillage fanal',
+  },
+  {
+    genre: 'page',
     titre: 'Les questions à revoir',
     resume: 'Ce qui est dû aujourd’hui : tes erreurs, puis ce qu’il est temps de repasser.',
     url: '/revoir',

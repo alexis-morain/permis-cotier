@@ -269,6 +269,14 @@ html[data-app] .jeu__pied {
   background: var(--fond);
 }
 
+/* Sur un écran très bas, un énoncé qui passerait sous le bloc le décolle pour
+   cette question (`libererLaBarre`). La correction et la confirmation d'arrêt
+   montent toujours du bas. Pas sur un iPhone tenu droit en très grand texte :
+   « Valider » y partirait à plusieurs écrans de là, chrono lancé. */
+@media (max-height: 31.25rem) {
+  html[data-app] .jeu[data-barre-libre] > .jeu__pied:not(:has(.verdict, .arret)) { position: static; }
+}
+
 html[data-app] .jeu__pied .jeu__actions--collant {
   position: relative;
   z-index: 1;
