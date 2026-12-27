@@ -636,6 +636,10 @@ div.sources ul { margin: 0; }
      pleine largeur sous le principal, comme dans l'app. */
   .depart__court-bouton { flex: 1 1 100%; }
 
+  /* L'énoncé ne tient pas au-dessus de la barre (zoom à 200 % sur un écran
+     bas) : pour cette question elle ne colle plus, `libererLaBarre`. */
+  .jeu[data-barre-libre] > .jeu__actions--collant { position: static; }
+
   /* La barre monte à 141 px en entraînement, bouton plus lien de signalement :
      un verdict court remonté par le bas passerait dessous. */
   .verdict { scroll-margin-block: 1rem 10rem; }

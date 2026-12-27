@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { defilerSec, degagerLEnonce, hauteurDeReprise, remonterAuBloc } from './defilement';
+import { defilerSec, degagerLEnonce, hauteurDeReprise, libererLaBarre, remonterAuBloc } from './defilement';
 
 /**
  * Le pas à pas d'une leçon descendait une page déjà en haut, et remontait
@@ -87,5 +87,36 @@ describe('défiler sec', () => {
     enonce!.getBoundingClientRect = () => ({ bottom: 319 }) as DOMRect;
     degagerLEnonce(enonce!, bloc!, 16);
     expect(appels).toEqual([{ y: 89, style: 'auto' }]);
+  });
+
+  it('décolle la barre du bas tant que l’énoncé ne tient pas au-dessus, et la recolle à la question suivante', () => {
+    document.body.innerHTML = '<div class="jeu"><h2></h2><img class="jeu__visuel"><div class="jeu__actions--collant"></div></div>';
+    const [bloc, enonce, barre, visuel] = ['.jeu', 'h2', '.jeu__actions--collant', 'img'].map((x) => document.querySelector(x)!);
+    let bas = 292;
+    enonce!.getBoundingClientRect = () => ({ bottom: bas }) as DOMRect;
+    // Décollée, la barre retombe à sa place, sous les propositions.
+    barre!.getBoundingClientRect = () => ({ top: bloc!.hasAttribute('data-barre-libre') ? 480 : 269 }) as DOMRect;
+
+    libererLaBarre(enonce!, bloc!);
+    expect(bloc!.hasAttribute('data-barre-libre')).toBe(true);
+    // Mesurée collée, pas à la place que la question d'avant lui a laissée.
+    libererLaBarre(enonce!, bloc!);
+    expect(bloc!.hasAttribute('data-barre-libre')).toBe(true);
+
+    bas = 200;
+    libererLaBarre(enonce!, bloc!);
+    expect(bloc!.hasAttribute('data-barre-libre')).toBe(false);
+
+    // Dans l'app, le visuel passe avant l'énoncé et le pousse en arrivant.
+    bas = 310;
+    visuel!.dispatchEvent(new Event('load'));
+    expect(bloc!.hasAttribute('data-barre-libre')).toBe(true);
+
+    // Un visuel qui arrive une question trop tard ne dit plus rien.
+    libererLaBarre(enonce!, bloc!);
+    enonce!.remove();
+    bas = 0;
+    visuel!.dispatchEvent(new Event('load'));
+    expect(bloc!.hasAttribute('data-barre-libre')).toBe(true);
   });
 });
