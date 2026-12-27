@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import BlocRevision from '../../components/BlocRevision.astro';
+import EcouteFiche from '../../components/EcouteFiche.astro';
 import MarqueSource from '../../components/MarqueSource.astro';
 import '../../components/revision.css';
 import { cheminCours } from '../../lib/parcours';
@@ -75,6 +76,7 @@ const description = `${theme.nom} pour le permis côtier, sur une ou deux pages 
           Télécharger le PDF
         </a>
         <a class="bouton" href={cheminCours(fiche.cours)}>Le cours complet</a>
+        <EcouteFiche nom={theme.nom} fiche={fiche} />
       </p>
     </header>
 

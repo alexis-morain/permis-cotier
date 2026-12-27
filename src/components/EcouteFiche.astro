@@ -1,0 +1,49 @@
+---
+/**
+ * « Écouter la fiche » : les commandes de lecture à voix haute, dans la rangée
+ * de boutons d'une fiche de révision. Cachées dans le HTML : `ecoute-fiche.ts`
+ * les montre quand le navigateur sait parler français.
+ *
+ * Les styles vivent ici et pas dans `revision.css` : le papier n'en a rien à
+ * faire, et l'empreinte des quatorze PDF couvre ce fichier-là.
+ */
+import { texteALire } from '../lib/ecoute';
+import type { Revision } from '../lib/revision';
+
+interface Props {
+  nom: string;
+  fiche: Revision;
+}
+const { nom, fiche } = Astro.props;
+---
+
+<span
+  class="ecoute"
+  role="group"
+  aria-label="Écoute de la fiche"
+  data-ecoute={fiche.cours}
+  data-morceaux={JSON.stringify(texteALire(nom, fiche))}
+  hidden
+>
+  <button type="button" class="bouton ecoute__lire">Écouter la fiche</button>
+  <button type="button" class="bouton ecoute__arreter" hidden>Arrêter</button>
+  <span class="visuellement-cache" role="status"></span>
+</span>
+
+<script>
+  import { quandLaPageEstPrete } from '../lib/page';
+  import { monterEcoute } from './ecoute-fiche';
+
+  quandLaPageEstPrete(() => {
+    const lieu = document.querySelector<HTMLElement>('[data-ecoute]');
+    if (lieu) monterEcoute(lieu);
+  });
+</script>
+
+<style>
+  .ecoute { display: inline-flex; flex-wrap: wrap; gap: 0.75rem; position: relative; }
+  .ecoute[hidden], .ecoute [hidden] { display: none; }
+  /* Il garde sa largeur en devenant « Pause » : « Arrêter » ne glisse pas sous le doigt. */
+  .ecoute__lire { min-width: 11rem; }
+  @media print { .ecoute { display: none; } }
+</style>

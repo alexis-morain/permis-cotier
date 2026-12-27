@@ -40,6 +40,22 @@ export function quandLaPageEstPrete(faire: () => void): void {
   });
 }
 
+/**
+ * Dans la coquille, quand l'écran cesse d'être vu : un autre onglet, ou l'app
+ * en arrière-plan. Chaque onglet garde sa webview vivante, sans `pagehide` ni
+ * échange de page : une voix lancée ici parlerait par-dessus un examen ouvert
+ * à côté. Sur le site, rien : écouter en lisant un autre onglet du navigateur
+ * est un usage normal. Rend de quoi se détacher.
+ */
+export function quandLEcranDeLAppSeCache(faire: () => void): () => void {
+  if (!POUR_APP) return () => {};
+  const siCache = () => {
+    if (document.visibilityState === 'hidden') faire();
+  };
+  document.addEventListener('visibilitychange', siCache);
+  return () => document.removeEventListener('visibilitychange', siCache);
+}
+
 /** Une miette du fil d'Ariane, telle que `Base.astro` la reçoit. */
 interface Miette {
   nom: string;

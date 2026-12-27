@@ -1,6 +1,8 @@
-Exporter et importer sa progression, série en route, leçon ratée. Rien n’a encore été essayé sur iPhone.
+Écoute des fiches de révision, exporter et importer sa progression, série en route, leçon ratée. Rien n’a encore été essayé sur iPhone.
 
 Ce tour
+• Une fiche de révision > « Écouter la fiche » : le son sort-il, et avec l’interrupteur silencieux ? Pause puis « Reprendre » relit la phrase coupée ; « Arrêter » remet au début.
+• En lecture, changer d’onglet ou verrouiller : la voix se tait, « Reprendre » au retour. Toucher Retour : silence.
 • Réglages > Changer d’appareil > « Exporter ma progression » : la feuille de partage, AirDrop ou « Enregistrer dans Fichiers ».
 • Autre appareil, « Importer un fichier » : une alerte compare le fichier et l’appareil. Annuler ne change rien. Remplacer : questions, examens, date et sons sont ceux du fichier, les rappels suivent.
 • Importer une photo renommée en .json : refus, rien ne change. VoiceOver lit l’alerte et le résultat.
