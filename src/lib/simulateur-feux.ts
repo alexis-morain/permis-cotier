@@ -313,5 +313,8 @@ function ceQueCaDit(navire: Navire, angle: number): string {
 
 /** Ce que l'observateur voit et ce qu'il en lit. Jamais qui doit manœuvrer. */
 export function phraseDeLecture(navire: Navire, angle: number): string {
-  return `Tu vois : ${cequOnVoit(feuxVisibles(navire, angle))}. ${ceQueCaDit(navire, angle)}`;
+  const feux = feuxVisibles(navire, angle);
+  // Un seul feu blanc ne dit pas son secteur : poupe (règle 21 c) et mouillage (règle 30 b) se ressemblent.
+  const doute = feux.length === 1 && feux[0].couleur === 'blanc' ? ' À ce seul feu, rien ne distingue un feu de poupe d’un feu de mouillage.' : '';
+  return `Tu vois : ${cequOnVoit(feux)}. ${ceQueCaDit(navire, angle)}${doute}`;
 }

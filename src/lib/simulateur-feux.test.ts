@@ -165,13 +165,13 @@ describe('la phrase de lecture', () => {
     ['moteur-moins-50', 0, 'Tu vois : un feu blanc en haut, un feu vert à gauche et un feu rouge à droite plus bas. Tu le vois de face, il vient droit vers toi.'],
     ['moteur-moins-50', 90, 'Tu vois : un feu blanc en haut, un feu vert plus bas. Il te montre son tribord, par le travers.'],
     ['moteur-moins-50', 112, 'Tu vois : un feu blanc en haut, un feu vert plus bas. Il te montre son tribord et s’éloigne.'],
-    ['moteur-moins-50', 180, 'Tu vois : un feu blanc seul. Tu le vois par l’arrière.'],
+    ['moteur-moins-50', 180, 'Tu vois : un feu blanc seul. Tu le vois par l’arrière. À ce seul feu, rien ne distingue un feu de poupe d’un feu de mouillage.'],
     ['moteur-50-et-plus', 45, 'Tu vois : deux feux blancs, l’un plus haut que l’autre, un feu vert plus bas. Il te montre son tribord et vient vers toi.'],
-    ['moteur-moins-12', 180, 'Tu vois : un feu blanc seul. Tu le vois par l’arrière.'],
+    ['moteur-moins-12', 180, 'Tu vois : un feu blanc seul. Tu le vois par l’arrière. À ce seul feu, rien ne distingue un feu de poupe d’un feu de mouillage.'],
     ['voilier', 0, 'Tu vois : un feu vert à gauche et un feu rouge à droite. Tu le vois de face, il vient droit vers toi.'],
     ['voilier', 270, 'Tu vois : un feu rouge seul. Il te montre son bâbord, par le travers.'],
-    ['voilier-fanal', 135, 'Tu vois : un feu blanc seul. Tu le vois par l’arrière.'],
-    ['mouillage-moins-50', 45, 'Tu vois : un feu blanc seul. Il est au mouillage.'],
+    ['voilier-fanal', 135, 'Tu vois : un feu blanc seul. Tu le vois par l’arrière. À ce seul feu, rien ne distingue un feu de poupe d’un feu de mouillage.'],
+    ['mouillage-moins-50', 45, 'Tu vois : un feu blanc seul. Il est au mouillage. À ce seul feu, rien ne distingue un feu de poupe d’un feu de mouillage.'],
     ['mouillage-50-et-plus', 200, 'Tu vois : deux feux blancs, l’un plus haut que l’autre. Il est au mouillage.'],
   ] as const)('%s à %i°', (code, angle, attendu) => {
     expect(lire(code, angle)).toBe(attendu);
