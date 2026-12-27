@@ -1,0 +1,68 @@
+/*
+ * Le simulateur de feux. La scène est une nuit, en clair comme en sombre : ses
+ * couleurs sont dans le dessin (`SceneFeux.tsx`), le reste prend les jetons.
+ */
+
+.simulateur { margin-top: 1.25rem; }
+.simulateur h3 { margin: 1.75rem 0 0.5rem; }
+.simulateur__etiquette { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+.simulateur .champ { max-width: 26rem; font-size: max(16px, 1em); }
+.simulateur__nom { margin: 1rem 0 0.75rem; font-size: 1.125rem; }
+
+.simulateur__scene {
+  border-radius: var(--rayon);
+  overflow: hidden;
+  border: 1px solid var(--filet);
+}
+.simulateur__nuit { display: block; width: 100%; height: auto; }
+/* Quatre lignes gardées au moins (`lh` attend Safari 16.4) : la phrase change de longueur avec l'angle, et
+   le curseur ne doit pas fuir sous le doigt. */
+.simulateur__lecture {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  max-width: none;
+  min-height: calc(4 * 1.5em + 1.5rem);
+  background: var(--fond-2);
+}
+
+.simulateur__commandes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+.simulateur__plan { margin: 0; max-width: 9rem; }
+.simulateur__plan figcaption { margin-top: 0.35rem; font-size: 0.8125rem; line-height: 1.35; }
+.simulateur__dessus { display: block; width: 100%; height: auto; border-radius: var(--rayon-petit); }
+.simulateur__raccourcis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+  gap: 0.5rem;
+}
+.simulateur__raccourcis .bouton { padding-inline: 0.25rem; }
+.simulateur__raccourcis .bouton[aria-pressed='true'] { background: var(--teinte); box-shadow: inset 0 0 0 1px var(--texte); border-color: var(--texte); }
+/* Juste sous la scène : on doit voir les feux changer sous le doigt. */
+.simulateur__angle { grid-column: 1 / -1; }
+.simulateur__valeur { margin: 0 0 0.35rem; color: var(--texte-doux); max-width: none; }
+.simulateur__curseur { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.simulateur__curseur .bouton { flex: none; padding-inline: 0.75rem; white-space: nowrap; }
+.simulateur__curseur input {
+  flex: 1 1 6rem;
+  min-width: 0;
+  height: 2.75rem;
+  margin: 0;
+  /* Le doigt qui glisse règle l'angle ; vertical, il fait défiler la page. */
+  touch-action: pan-y;
+}
+
+.simulateur__feux { padding-left: 1.2rem; margin: 0; }
+.simulateur__feux li { margin-bottom: 0.4rem; }
+.simulateur__textes { display: block; color: var(--texte-doux); font-size: 0.875rem; }
+
+@media (min-width: 40rem) {
+  .simulateur__commandes { grid-template-columns: 11rem minmax(0, 1fr); column-gap: 1.5rem; }
+  .simulateur__plan { grid-area: 1 / 1 / span 2; max-width: none; }
+  .simulateur__angle, .simulateur__raccourcis { grid-column: 2; }
+  .simulateur__lecture { min-height: calc(2 * 1.5em + 1.5rem); }
+}

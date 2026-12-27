@@ -108,6 +108,7 @@ const description = `${cours.promesse} ${lecons.length} leçons, ${minutes} minu
         <Parcours cours={parcours} />
         <p><a class="bouton" href={cheminMemo(cours.code)} data-mesure="cours-memo" data-mesure-theme={cours.code}>À relire la veille</a></p>
         {aUneFiche && <p><a class="bouton" href={cheminRevision(cours.code)} data-mesure="cours-fiche-revision" data-mesure-theme={cours.code}>La fiche de révision</a></p>}
+        {cours.code === 'feux-marques' && <p><a class="bouton" href="/simulateur-feux">Simulateur de feux</a></p>}
       </section>
     )}
 
@@ -178,6 +179,7 @@ const description = `${cours.promesse} ${lecons.length} leçons, ${minutes} minu
       )}
       <a class="bouton" href={cheminMemo(cours.code)} data-mesure="cours-memo" data-mesure-theme={cours.code}>À relire la veille</a>
       {aUneFiche && <a class="bouton" href={cheminRevision(cours.code)} data-mesure="cours-fiche-revision" data-mesure-theme={cours.code}>La fiche de révision en PDF</a>}
+      {cours.code === 'feux-marques' && <a class="bouton" href="/simulateur-feux">Simulateur de feux</a>}
       <a class="bouton" href={`/theme/${cours.code}`}>La fiche du thème</a>
     </p>
   </section>

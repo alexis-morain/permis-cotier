@@ -77,6 +77,7 @@ const description = `${theme.nom} pour le permis côtier, sur une ou deux pages 
         </a>
         <a class="bouton" href={cheminCours(fiche.cours)}>Le cours complet</a>
         <EcouteFiche nom={theme.nom} fiche={fiche} />
+        {fiche.cours === 'feux-marques' && <a class="bouton" href="/simulateur-feux">Simulateur de feux</a>}
       </p>
     </header>
 
