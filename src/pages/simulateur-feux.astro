@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Sources from '../components/Sources.astro';
+import SimulateurFeux from '../components/SimulateurFeux.tsx';
+import '../components/simulateur-feux.css';
+import { POUR_APP } from '../lib/cible';
+import { cheminCours, coursParCode } from '../lib/parcours';
+import { cheminRevision } from '../lib/revision';
+import { resoudreSources, urlSource } from '../lib/sources';
+
+/**
+ * Le simulateur de feux : choisir un navire, tourner autour de nuit, voir
+ * lesquels de ses feux se montrent. Le droit et la géométrie sont dans
+ * `src/lib/simulateur-feux.ts`, testés contre les règles citées ici.
+ */
+const REGLES = [21, 23, 25, 30] as const;
+const ref = 'decret-77-733';
+const liens = Object.fromEntries(REGLES.map((n) => [n, urlSource({ ref, fichier: `regle-${n}` })]));
+const sources = resoudreSources(REGLES.map((n) => ({ texte: `RIPAM, règle ${n}`, ref, fichier: `regle-${n}` })));
+const cours = coursParCode('feux-marques')!;
+---
+
+<Base
+  titre="Simulateur de feux de navire"
+  description="Tourne autour d’un navire de nuit et vois lesquels de ses feux se montrent : moteur, voilier, mouillage. Chaque feu et chaque secteur cite sa règle."
+  miettes={[
+    { nom: 'Cours', chemin: '/cours' },
+    { nom: cours.titre, chemin: cheminCours(cours.code) },
+    { nom: 'Simulateur de feux', chemin: '/simulateur-feux' },
+  ]}
+>
+  <article class="page page--etroite" style={POUR_APP ? undefined : 'padding-block:2.5rem 0'}>
+    <h1>Simulateur de feux</h1>
+    <p>Choisis un navire, tourne autour : tu vois ses feux comme de nuit.</p>
+
+    <SimulateurFeux client:load liens={liens} />
+
+    <p class="discret" style="margin-top:1.75rem">
+      Le dessin est schématique : la hauteur des feux et leur écartement ne sont pas à l’échelle.
+    </p>
+    <p>
+      Pêche, remorquage, navire échoué : les autres feux et les marques de jour sont dans
+      la fiche <a href={cheminRevision(cours.code)}>Feux et marques</a>.
+    </p>
+
+    <Sources sources={sources} verifieLe="2026-09-04" />
+  </article>
+</Base>
