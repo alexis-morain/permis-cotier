@@ -3,8 +3,8 @@
 Ce tour
 • Une fiche de révision > « Écouter la fiche » : le son sort-il, et avec l’interrupteur silencieux ? Pause puis « Reprendre » relit la phrase coupée ; « Arrêter » remet au début.
 • En lecture, changer d’onglet ou verrouiller : la voix se tait, « Reprendre » au retour. Toucher Retour : silence.
-• Cours > Feux et marques > « Simulateur de feux » : glisser le curseur, toucher « De face », « Tribord », « Arrière », « Bâbord », changer de navire. La scène suit sans saccade, rien ne sort à droite, Retour ramène au cours.
-• Au même écran avec VoiceOver : le curseur dit l’angle et le côté, la phrase « Tu vois… » est lue quand elle change.
+• Cours > Feux et marques > « Simulateur de feux » : curseur, « De face », « Arrière », changer de navire. La scène suit, rien ne sort à droite, Retour ramène au cours.
+• Avec VoiceOver : le curseur dit l’angle, la phrase « Tu vois… » est lue quand elle change.
 • Réglages > Changer d’appareil > « Exporter ma progression » : la feuille de partage, AirDrop ou « Enregistrer dans Fichiers ».
 • Autre appareil, « Importer un fichier » : une alerte compare le fichier et l’appareil. Annuler ne change rien. Remplacer : questions, examens, date et sons sont ceux du fichier, les rappels suivent.
 • Importer une photo renommée en .json : refus, rien ne change. VoiceOver lit l’alerte et le résultat.
@@ -30,7 +30,6 @@ Entraînement et leçons
 • Question à deux bonnes réponses, n’en cocher qu’une : l’autre porte « oubliée », le titre dit « Faux, il en manquait une ».
 • Dix questions d’un thème : « Encore 10 » se voit sans défiler. Cours fini, rien à revoir, sans date : l’Accueil propose l’examen blanc.
 • Longue explication, défiler : la croix, le rail et le compteur restent visibles ; dans une leçon, « Leçon n / m » colle sous « Retour ».
-• Fin de leçon, question avec image : « Valider » se voit au-dessus des onglets.
 • Finir une leçon > « S’entraîner sur cette notion » > la croix : retour sur « Leçon faite ».
 
 Pourboire (TestFlight : bac à sable)
