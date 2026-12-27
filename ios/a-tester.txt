@@ -28,7 +28,7 @@ Examen
 
 Entraînement et leçons
 • Question à deux bonnes réponses, n’en cocher qu’une : l’autre porte « oubliée », le titre dit « Faux, il en manquait une ».
-• Dix questions d’un thème : « Encore 10 » se voit sans défiler. Cours fini, rien à revoir, sans date : l’Accueil propose l’examen blanc.
+• Dix questions d’un thème : « Encore 10 » se voit sans défiler.
 • Longue explication, défiler : la croix, le rail et le compteur restent visibles ; dans une leçon, « Leçon n / m » colle sous « Retour ».
 • Finir une leçon > « S’entraîner sur cette notion » > la croix : retour sur « Leçon faite ».
 
