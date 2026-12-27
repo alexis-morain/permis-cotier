@@ -12,7 +12,7 @@ import { nomDuTheme } from '../lib/themes-client';
 import { POUR_APP } from '../lib/cible';
 import { vibrer } from '../lib/natif';
 import { revenirOuAller } from '../lib/historique-onglet';
-import { defilerSec, degagerLEnonce, remonterAuBloc } from '../lib/defilement';
+import { defilerSec, degagerLEnonce, libererLaBarre, remonterAuBloc } from '../lib/defilement';
 import { banqueGardee, chercherMiseAJour, plusRecente } from '../lib/banque-locale';
 import BoutonSignal from './BoutonSignal';
 import Depart from './quiz/Depart';
@@ -255,6 +255,7 @@ function Partie({
       remonterAuBloc(jeu, 16);
       degagerLEnonce(noeud, jeu, 16);
     }
+    if (jeu) libererLaBarre(noeud, jeu);
     noeud.focus({ preventScroll: true });
   }, []);
 

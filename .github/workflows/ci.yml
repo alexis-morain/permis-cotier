@@ -201,6 +201,11 @@ jobs:
       - name: Accessibilité de la cible app
         run: node scripts/verifier-accessibilite.mjs dist-app
 
+      # À 200 % de zoom sur un écran bas (330 px), la barre du bas couvrait la
+      # fin d'un énoncé long. Site et app, avec l'énoncé le plus long.
+      - name: Énoncé long sur écran très bas
+        run: node scripts/verifier-petit-ecran.mjs --bas dist dist-app
+
       # La page de soutien est sur le site seulement ; les quatre liens de don
       # sont aussi dans la Fiche de l'app, et nulle part ailleurs dans l'app.
       - name: Soutien, page du site et liens de don de la Fiche
